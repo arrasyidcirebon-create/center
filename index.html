@@ -164,9 +164,9 @@
 </head>
 <body class="relative min-h-screen flex flex-col antialiased">
   <!-- Lapisan latar belakang global (warna/gradasi/wallpaper, pola, dan overlay) -->
-  <div id="page-bg-layer" class="fixed inset-0 pointer-events-none" style="z-index:-30;"></div>
-  <div id="page-bg-pattern" class="fixed inset-0 pointer-events-none" style="z-index:-20;"></div>
-  <div id="page-bg-overlay" class="fixed inset-0 pointer-events-none" style="z-index:-10;"></div>
+  <div id="page-bg-layer" class="fixed inset-0 -z-30 pointer-events-none" style="z-index:-30;"></div>
+  <div id="page-bg-pattern" class="fixed inset-0 -z-20 pointer-events-none" style="z-index:-20;"></div>
+  <div id="page-bg-overlay" class="fixed inset-0 -z-10 pointer-events-none" style="z-index:-10;"></div>
 
   <!-- Root aplikasi utama SPA -->
   <div id="app" class="min-h-screen flex flex-col"></div>
@@ -1818,17 +1818,36 @@ hitung();
       const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
       const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
 
-      // Jangan timpa tampilan Admin Dashboard agar selalu jernih terbaca
+      // Selalu pertahankan z-index negatif agar lapisan latar tidak pernah menutupi konten atau Pengaturan
+      bgLayer.style.zIndex = '-30';
+      patLayer.style.zIndex = '-20';
+      ovLayer.style.zIndex = '-10';
+
+      // Sembunyikan lapisan latar publik saat berada di Admin Dashboard agar seluruh Pengaturan tampil jernih
       if (ui.view === 'admin') {
-        bgLayer.style.cssText = 'background:#f1f5f9;';
-        patLayer.style.cssText = 'background-image:none;';
-        ovLayer.style.cssText = 'background:transparent;';
+        bgLayer.style.display = 'none';
+        patLayer.style.display = 'none';
+        ovLayer.style.display = 'none';
+        bgLayer.style.backgroundImage = 'none';
+        bgLayer.style.backgroundColor = '#f1f5f9';
+        bgLayer.style.filter = 'none';
+        bgLayer.style.transform = 'none';
+        patLayer.style.backgroundImage = 'none';
+        ovLayer.style.backgroundColor = 'transparent';
         return;
       }
+
+      bgLayer.style.display = '';
+      patLayer.style.display = '';
+      ovLayer.style.display = '';
 
       if (bg.mode === 'gradient') {
         bgLayer.style.backgroundImage = `linear-gradient(${Number(bg.gradAngle) || 135}deg, ${bg.gradStart || '#ecfdf5'}, ${bg.gradEnd || '#f4f7f5'})`;
         bgLayer.style.backgroundColor = t.bgSurface || '#f4f7f5';
+        bgLayer.style.backgroundSize = '';
+        bgLayer.style.backgroundPosition = '';
+        bgLayer.style.backgroundRepeat = '';
+        bgLayer.style.backgroundAttachment = '';
         bgLayer.style.filter = 'none';
         bgLayer.style.transform = 'none';
         ovLayer.style.backgroundColor = 'transparent';
@@ -1846,6 +1865,10 @@ hitung();
       } else {
         bgLayer.style.backgroundImage = 'none';
         bgLayer.style.backgroundColor = t.bgSurface || '#f4f7f5';
+        bgLayer.style.backgroundSize = '';
+        bgLayer.style.backgroundPosition = '';
+        bgLayer.style.backgroundRepeat = '';
+        bgLayer.style.backgroundAttachment = '';
         bgLayer.style.filter = 'none';
         bgLayer.style.transform = 'none';
         ovLayer.style.backgroundColor = 'transparent';
@@ -3491,7 +3514,7 @@ hitung();
       else contentHtml = renderAdminTab5Pendaftar();
 
       return `
-      <div class="min-h-screen flex flex-col bg-slate-100 text-slate-800">
+      <div class="relative min-h-screen flex flex-col bg-slate-100 text-slate-800">
         <header class="sticky top-0 z-40 bg-[#022c22] text-white border-b-2 border-amber-500 shadow-md">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -3546,7 +3569,7 @@ hitung();
           </div>
         </header>
 
-        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+        <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
           ${contentHtml}
         </main>
       </div>`;
@@ -3558,16 +3581,23 @@ hitung();
         const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
         const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
         const pat = getPatternCss(bg.pattern || 'none', bg.patternColor || t.primary, bg.patternOpacity ?? 0.08);
-        let styleStr = `background-color:${esc(t.bgSurface || '#f4f7f5')};`;
-        if (bg.mode === 'gradient') styleStr = `background:linear-gradient(${Number(bg.gradAngle) || 135}deg, ${esc(bg.gradStart)}, ${esc(bg.gradEnd)});`;
-        else if (bg.mode === 'image' && bg.imageUrl) styleStr = `background:url("${String(bg.imageUrl).replace(/"/g, '%22')}") ${esc(bg.imagePosition)}/${esc(bg.imageSize)} no-repeat;`;
+        const blur = Number(bg.blurPx) || 0;
+        let bgLayerHtml = `<div class="absolute inset-0" style="background-color:${esc(t.bgSurface || '#f4f7f5')};"></div>`;
+        if (bg.mode === 'gradient') {
+          bgLayerHtml = `<div class="absolute inset-0" style="background:linear-gradient(${Number(bg.gradAngle) || 135}deg, ${esc(bg.gradStart || '#ecfdf5')}, ${esc(bg.gradEnd || '#f4f7f5')});"></div>`;
+        } else if (bg.mode === 'image' && bg.imageUrl) {
+          const safeUrl = esc(String(bg.imageUrl).replace(/"/g, '%22'));
+          const repeat = bg.imageSize === 'auto' ? 'repeat' : 'no-repeat';
+          bgLayerHtml = `<div class="absolute inset-0" style="background-color:${esc(t.bgSurface || '#f4f7f5')}; background-image:url(&quot;${safeUrl}&quot;); background-position:${esc(bg.imagePosition || 'center')}; background-size:${esc(bg.imageSize || 'cover')}; background-repeat:${repeat}; ${blur > 0 ? `filter:blur(${blur}px); transform:scale(1.06);` : ''}"></div>`;
+        }
         bgBox.innerHTML = `
-          <div class="relative h-36 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center p-4" style="${styleStr}">
-            <div class="absolute inset-0" style="background-image:${pat};"></div>
-            ${bg.mode === 'image' && bg.imageUrl ? `<div class="absolute inset-0" style="background:${hexToRgba(bg.overlayColor || '#fff', bg.overlayOpacity ?? 0.72)};"></div>` : ''}
+          <div class="relative h-36 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center p-4">
+            ${bgLayerHtml}
+            <div class="absolute inset-0" style="background-image:${pat}; background-repeat:repeat;"></div>
+            ${bg.mode === 'image' && bg.imageUrl ? `<div class="absolute inset-0" style="background:${hexToRgba(bg.overlayColor || '#ffffff', bg.overlayOpacity ?? 0.72)};"></div>` : ''}
             <div class="relative z-10 surface-card border border-slate-200/80 px-5 py-3 text-center max-w-xs">
               <div class="font-heading font-bold text-sm" style="color:var(--primary-dark)">Contoh Kartu</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Pratinjau latar, pola &amp; sudut kartu</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${bg.mode === 'image' && !bg.imageUrl ? 'Belum ada gambar wallpaper dipilih' : 'Pratinjau latar, pola &amp; sudut kartu'}</div>
               <span class="inline-block mt-2 px-3 py-1 rounded-lg text-[10px] font-bold text-white" style="background:var(--primary)">Tombol Utama</span>
             </div>
           </div>`;
@@ -3589,7 +3619,7 @@ hitung();
             <h3 class="font-bold text-sm text-primary-dark inline-flex items-center gap-2">${icon('palette', 'w-4 h-4 text-primary')} Preset Tema &amp; Palet Warna Website</h3>
             <div class="flex flex-wrap gap-2">
               ${COLOR_PRESETS.map((p, idx) => `
-                <button type="button" onclick="applyThemePreset(${idx})" class="px-3 py-1.5 rounded-xl font-bold border shadow-sm hover:opacity-90 transition" style="background:${p.primary}; color:${p.heroText}; border-color:${p.accent}">
+                <button type="button" onclick="applyThemePreset(${idx})" class="px-3 py-1.5 rounded-xl font-bold border shadow-sm hover:opacity-90 transition" style="background:${p.primary}; color:#ffffff; border-color:${p.accent}">
                   ${esc(p.name)}
                 </button>
               `).join('')}
@@ -3624,14 +3654,33 @@ hitung();
             </div>
           </div>
 
-          <!-- Pengaturan Latar Belakang Halaman Lengkap -->
+          <!-- Pengaturan Latar Belakang Halaman (Polos / Gradasi / Wallpaper) -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-            <h3 class="font-bold text-sm text-primary-dark inline-flex items-center gap-2">${icon('wallpaper', 'w-4 h-4 text-primary')} Pengaturan Latar Belakang Halaman Lengkap</h3>
+            <h3 class="font-bold text-sm text-primary-dark inline-flex items-center gap-2">${icon('image', 'w-4 h-4 text-primary')} Pengaturan Latar Belakang Halaman</h3>
             <div class="grid grid-cols-3 gap-2">
-              ${[['solid', 'Warna Polos'], ['gradient', 'Gradasi 2 Warna'], ['image', 'Gambar Wallpaper']].map(([m, lbl]) => `
-                <button type="button" onclick="siteConfig.background.mode='${m}'; markDirty(true); render();" class="py-2.5 px-2 rounded-xl border font-bold transition ${bg.mode === m ? 'bg-primary text-white border-primary shadow-sm' : 'bg-slate-50 text-slate-700 hover:border-primary'}">${lbl}</button>
+              ${[
+                ['solid', 'Warna Polos', 'square'],
+                ['gradient', 'Gradasi 2 Warna', 'layers'],
+                ['image', 'Gambar Wallpaper', 'image'],
+              ].map(([mVal, mLbl, mIc]) => `
+                <button type="button" onclick="siteConfig.background.mode='${mVal}'; markDirty(true); render();" class="p-2.5 rounded-xl border text-center font-bold flex flex-col items-center gap-1 transition ${bg.mode === mVal ? 'bg-primary text-white border-primary shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-primary'}">
+                  ${icon(mIc, 'w-4 h-4')}
+                  <span>${mLbl}</span>
+                </button>
               `).join('')}
             </div>
+            ${bg.mode === 'solid' ? `
+              <div class="flex flex-wrap items-center gap-3 p-3.5 rounded-xl bg-slate-50 border">
+                <div class="flex-1 min-w-[180px]">
+                  <label class="font-bold text-slate-700">Warna Latar Polos Halaman</label>
+                  <div class="flex items-center gap-2 mt-1">
+                    <input type="color" value="${esc(String(t.bgSurface || '#f4f7f5').startsWith('#') ? t.bgSurface : '#f4f7f5')}" oninput="siteConfig.theme.bgSurface=this.value; markDirty(true);" class="w-10 h-9 rounded-lg border cursor-pointer shrink-0" />
+                    <input type="text" value="${esc(t.bgSurface || '#f4f7f5')}" onchange="siteConfig.theme.bgSurface=this.value; markDirty(true);" class="w-full border rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+                  </div>
+                </div>
+                <p class="text-[11px] text-slate-500 max-w-xs">Pilih mode <strong>Gradasi 2 Warna</strong> atau <strong>Gambar Wallpaper</strong> di atas bila ingin latar belakang bergradasi atau bergambar.</p>
+              </div>
+            ` : ''}
 
             ${bg.mode === 'gradient' ? `
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50 border">
