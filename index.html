@@ -19,16 +19,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- =========================================================================
-       PANDUAN KONEKSI SUPABASE (OPSIONAL — UNTUK DEPLOY PRODUKSI ONLINE)
-       1. Hapus tanda komentar pada tag <script> Supabase JS di bawah ini.
-       2. Isi SUPABASE_URL dan SUPABASE_ANON_KEY, lalu ubah USE_SUPABASE menjadi true
-          pada objek SUPABASE_CONFIG di bagian <script> utama.
-       3. Jalankan SQL Schema di Supabase SQL Editor (tersedia di komentar kode
-          dan dapat disalin langsung dari tombol "Supabase" di Admin Dashboard).
+       PANDUAN KONEKSI SUPABASE (SUDAH DIAKTIFKAN — PROYEK AR RASYID)
+       1. SDK Supabase JS di bawah ini sudah diaktifkan.
+       2. SUPABASE_URL, SUPABASE_ANON_KEY (publishable key), dan USE_SUPABASE: true
+          sudah diisi pada SUPABASE_CONFIG (dan dapat diubah lewat modal Supabase di Admin).
+       3. Pastikan tabel site_settings, registrations, bucket 'berkas-pendaftaran',
+          serta publikasi Realtime sudah aktif di Supabase SQL Editor.
        ========================================================================= -->
-  <!-- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
+    /* Variabel tema default — diperbarui dinamis oleh applyThemeVariables() */
     :root {
       --primary: #065f46;
       --primary-dark: #064e3b;
@@ -58,41 +59,37 @@
       --banner-h-m: 300px;
     }
 
-    html, body {
+    body {
       font-family: var(--font-main);
       font-size: var(--body-size);
-      background-color: var(--bg-surface);
       color: var(--text-main);
+      background-color: var(--bg-surface);
       overflow-x: hidden;
-      line-height: 1.62;
     }
 
+    /* Utilitas warna & tipografi dinamis berbasis CSS Variables */
     .font-heading { font-family: var(--font-heading); }
-    .font-arabic {
-      font-family: var(--font-arabic);
-      direction: rtl;
-      unicode-bidi: isolate;
-    }
-
+    .font-arabic { font-family: var(--font-arabic); }
     .text-primary { color: var(--primary); }
     .text-primary-dark { color: var(--primary-dark); }
-    .text-accent { color: var(--accent); }
     .bg-primary { background-color: var(--primary); }
-    .bg-primary-dark { background-color: var(--primary-dark); }
-    .bg-accent { background-color: var(--accent); }
     .border-primary { border-color: var(--primary); }
-    .border-accent { border-color: var(--accent); }
+    .hover\:bg-primary:hover { background-color: var(--primary); }
+    .hover\:text-primary:hover { color: var(--primary); }
+    .hover\:border-primary:hover { border-color: var(--primary); }
 
-    .hero-gradient {
-      background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
-      color: var(--hero-text);
-    }
-
+    /* Kontainer responsif, kartu, gradasi hero & pola ornamen */
     .site-container {
       width: 100%;
       max-width: var(--container-max);
       margin-left: auto;
       margin-right: auto;
+    }
+
+    .section-heading {
+      font-family: var(--font-heading);
+      font-size: calc(clamp(1.5rem, 3vw, 2.15rem) * var(--heading-scale));
+      line-height: 1.25;
     }
 
     .surface-card {
@@ -101,13 +98,16 @@
       box-shadow: var(--card-shadow);
     }
 
-    .section-heading {
-      font-family: var(--font-heading);
-      font-size: calc(clamp(1.4rem, 2.7vw, 2.05rem) * var(--heading-scale));
-      line-height: 1.28;
+    .hero-gradient {
+      background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
     }
 
-    /* Tinggi banner responsif */
+    .islamic-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fbbf24' fill-opacity='0.12'%3E%3Cpath d='M30 0l8.66 15H21.34L30 0zm0 60l8.66-15H21.34L30 60zM0 30l15-8.66v17.32L0 30zm60 0l-15-8.66v17.32L60 30zM15 15l15 8.66L45 15 36.34 30 45 45l-15-8.66L15 45l8.66-15L15 15z'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    /* Tinggi slider banner responsif */
     .banner-stage {
       height: var(--banner-h-m);
     }
@@ -117,134 +117,110 @@
       }
     }
 
-    /* Animasi Running Text / Ticker Pengumuman */
-    @keyframes tickerMarquee {
-      0% { transform: translateX(0%); }
+    /* Animasi teks berjalan (ticker) */
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
     }
     .ticker-track {
-      display: flex;
+      display: inline-flex;
       width: max-content;
-      animation: tickerMarquee var(--ticker-speed, 28s) linear infinite;
+      animation: tickerScroll var(--ticker-speed, 28s) linear infinite;
     }
     .ticker-track:hover {
       animation-play-state: paused;
     }
 
-    /* Pola geometris Islami halus berbasis SVG inline */
-    .islamic-pattern {
-      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d97706' fill-opacity='0.14'%3E%3Cpath d='M30 0l8.66 15H21.34L30 0zm0 60l8.66-15H21.34L30 60zM0 30l15-8.66v17.32L0 30zm60 0l-15-8.66v17.32L60 30zM15 15l15 8.66L45 15 36.34 30 45 45l-15-8.66L15 45l8.66-15L15 15z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-    }
-
-    /* Lapisan latar belakang dinamis global */
-    #page-bg-layer, #page-bg-overlay, #page-bg-pattern {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Scrollbar rapi */
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #e2e8f0; }
-    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
-
+    /* Animasi muncul modal & toast */
     @keyframes modalPop {
-      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .animate-modal { animation: modalPop 0.18s ease-out; }
+    .animate-modal {
+      animation: modalPop 0.2s ease-out both;
+    }
 
-    /* Styling khusus cetak Kartu Bukti Pendaftaran A4 */
-    #print-root { display: none; }
+    /* Mode cetak kartu bukti pendaftaran */
+    #print-root {
+      display: none;
+    }
     @media print {
-      @page { size: A4 portrait; margin: 12mm; }
-      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
-      body > *:not(#print-root) { display: none !important; }
-      #print-root { display: block !important; width: 100%; }
+      body > *:not(#print-root) {
+        display: none !important;
+      }
+      #print-root {
+        display: block !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="relative min-h-screen flex flex-col antialiased">
+  <!-- Lapisan latar belakang global (warna/gradasi/wallpaper, pola, dan overlay) -->
+  <div id="page-bg-layer" class="fixed inset-0 pointer-events-none" style="z-index:-30;"></div>
+  <div id="page-bg-pattern" class="fixed inset-0 pointer-events-none" style="z-index:-20;"></div>
+  <div id="page-bg-overlay" class="fixed inset-0 pointer-events-none" style="z-index:-10;"></div>
 
-  <!-- Lapisan Latar Belakang Global (Warna / Gradasi / Wallpaper / Pola / Overlay) -->
-  <div id="page-bg-layer" aria-hidden="true"></div>
-  <div id="page-bg-pattern" aria-hidden="true"></div>
-  <div id="page-bg-overlay" aria-hidden="true"></div>
+  <!-- Root aplikasi utama SPA -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
 
-  <!-- Container Notifikasi Toast -->
-  <div id="toast-root" class="fixed bottom-5 right-5 z-[230] flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+  <!-- Tombol WhatsApp mengambang -->
+  <div id="floating-wa-root" class="fixed bottom-5 right-5 z-40"></div>
 
-  <!-- Container Tombol WhatsApp Mengambang -->
-  <div id="floating-wa-root" class="fixed bottom-5 left-5 z-[110]"></div>
+  <!-- Root modal umum -->
+  <div id="modal-root" class="fixed inset-0 z-[150] hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"></div>
 
-  <!-- Container Modal Global (Login, Berita, Bukti Daftar, Editor Banner/Program/Aplikasi/Berita, Konfirmasi, Supabase) -->
-  <div id="modal-root" class="fixed inset-0 z-[150] hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeModal();"></div>
-
-  <!-- Container Modal Layar Penuh Eksekusi Aplikasi HTML (iframe srcDoc) -->
+  <!-- Root runner aplikasi HTML (iframe srcDoc layar penuh) -->
   <div id="app-runner-root" class="fixed inset-0 z-[200] hidden flex-col bg-slate-950/85 backdrop-blur-sm"></div>
 
-  <!-- Container Khusus Cetak Kartu Bukti Pendaftaran (A4) -->
-  <div id="print-root"></div>
+  <!-- Root notifikasi toast -->
+  <div id="toast-root" class="fixed top-5 right-5 z-[250] flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"></div>
 
-  <!-- Akar Aplikasi SPA -->
-  <div id="app" class="relative z-10 flex-1 flex flex-col"></div>
+  <!-- Root khusus cetak Kartu Bukti Pendaftaran -->
+  <div id="print-root"></div>
 
   <script>
     // =========================================================================
-    // BAGIAN 1: KONFIGURASI SUPABASE & LAPISAN PENYIMPANAN MODULAR
+    // BAGIAN 1: KONFIGURASI & KONEKSI SUPABASE CLOUD
     // =========================================================================
-    /**
-     * SQL Schema & Storage Bucket siap pakai di Supabase SQL Editor:
-     *
-     * -- 1) Tabel Pengaturan Terpusat Website, Berita & Aplikasi HTML (site_settings)
-     * CREATE TABLE IF NOT EXISTS public.site_settings (
-     *   id TEXT PRIMARY KEY,
-     *   config JSONB NOT NULL,
-     *   updated_at TIMESTAMPTZ DEFAULT NOW()
-     * );
-     *
-     * -- 2) Tabel Data Pendaftaran Online (registrations)
-     * CREATE TABLE IF NOT EXISTS public.registrations (
-     *   id TEXT PRIMARY KEY,
-     *   program_id TEXT NOT NULL,
-     *   full_name TEXT NOT NULL,
-     *   birth_place TEXT,
-     *   birth_date TEXT,
-     *   gender TEXT,
-     *   guardian_name TEXT,
-     *   whatsapp TEXT,
-     *   address TEXT,
-     *   notes TEXT,
-     *   files JSONB DEFAULT '{}'::jsonb,
-     *   status TEXT DEFAULT 'Menunggu Verifikasi',
-     *   admin_note TEXT DEFAULT '',
-     *   created_at TIMESTAMPTZ DEFAULT NOW()
-     * );
-     *
-     * -- 3) Storage Bucket: buat bucket bernama 'berkas-pendaftaran'
-     * --    di menu Storage Supabase Dashboard (set Public atau Signed URL).
-     *
-     * -- 4) Aktifkan Row Level Security (RLS)
-     * ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
-     * ALTER TABLE public.registrations ENABLE ROW LEVEL SECURITY;
-     *
-     * CREATE POLICY "Public Read site_settings" ON public.site_settings
-     *   FOR SELECT USING (true);
-     * CREATE POLICY "Admin Manage site_settings" ON public.site_settings
-     *   FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
-     *
-     * CREATE POLICY "Public Insert registrations" ON public.registrations
-     *   FOR INSERT WITH CHECK (true);
-     * CREATE POLICY "Admin Manage registrations" ON public.registrations
-     *   FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
-     */
+    const STORAGE_KEY_SUPABASE_OVERRIDE = 'arRasyid_supabaseOverride_v1';
+    const DEFAULT_SUPABASE_DEFAULTS = {
+      USE_SUPABASE: true,
+      SUPABASE_URL: 'https://twdiyflzdyenmygewvfg.supabase.co',
+      SUPABASE_ANON_KEY: 'sb_publishable_tL7uSLx-XpoVW_8bvjtbbQ_6IWdn4dH',
+    };
 
+    // Baca override pengaturan Supabase jika Admin pernah mengubahnya lewat Dashboard
+    function loadSupabaseOverride() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SUPABASE_OVERRIDE);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      } catch (err) {
+        console.warn('Gagal membaca override Supabase:', err);
+      }
+      return null;
+    }
+
+    const _sbOverride = loadSupabaseOverride();
     const SUPABASE_CONFIG = {
-      USE_SUPABASE: false, // <-- Ubah menjadi true setelah CDN Supabase & kredensial diisi
-      SUPABASE_URL: 'https://YOUR_PROJECT_ID.supabase.co', // <-- Tempelkan Supabase URL di sini
-      SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',       // <-- Tempelkan Supabase Anon Key di sini
+      USE_SUPABASE: _sbOverride && typeof _sbOverride.USE_SUPABASE === 'boolean'
+        ? _sbOverride.USE_SUPABASE
+        : DEFAULT_SUPABASE_DEFAULTS.USE_SUPABASE,
+      SUPABASE_URL: _sbOverride && typeof _sbOverride.SUPABASE_URL === 'string'
+        ? _sbOverride.SUPABASE_URL
+        : DEFAULT_SUPABASE_DEFAULTS.SUPABASE_URL,
+      SUPABASE_ANON_KEY: _sbOverride && typeof _sbOverride.SUPABASE_ANON_KEY === 'string'
+        ? _sbOverride.SUPABASE_ANON_KEY
+        : DEFAULT_SUPABASE_DEFAULTS.SUPABASE_ANON_KEY,
       TABLES: {
         settings: 'site_settings',
         registrations: 'registrations',
@@ -256,39 +232,352 @@
     const STORAGE_KEY_CONFIG = 'arRasyid_siteConfig_v4';
     const STORAGE_KEY_REGS = 'arRasyid_registrations_v3';
 
+    // State indikator sinyal & sinkronisasi real-time Cloud Supabase
+    const cloudState = {
+      status: SUPABASE_CONFIG.USE_SUPABASE ? 'connecting' : 'disabled', // 'disabled' | 'connecting' | 'connected' | 'syncing' | 'error'
+      realtimeSubscribed: false,
+      realtimeBlocked: false,
+      lastSync: '',
+      lastRemoteUpdatedAt: '',
+      lastLocalWriteIso: '',
+      isSaving: false,
+      latencyMs: null,
+      detail: SUPABASE_CONFIG.USE_SUPABASE ? 'Menghubungkan ke Supabase Cloud...' : 'Mode Lokal (Supabase dinonaktifkan)',
+      errorHint: '',
+      channel: null,
+      pollTimer: null,
+      pendingRemote: null,
+    };
+
     let supabaseClient = null;
-    if (
-      SUPABASE_CONFIG.USE_SUPABASE &&
-      window.supabase &&
-      SUPABASE_CONFIG.SUPABASE_URL.startsWith('https://') &&
-      !SUPABASE_CONFIG.SUPABASE_URL.includes('YOUR_PROJECT_ID')
-    ) {
+
+    // Deteksi lingkungan sandbox / Canvas yang membatasi koneksi WebSocket (wss://)
+    function isWebSocketBlockedEnvironment() {
       try {
-        supabaseClient = window.supabase.createClient(
-          SUPABASE_CONFIG.SUPABASE_URL,
-          SUPABASE_CONFIG.SUPABASE_ANON_KEY
-        );
+        if (typeof window === 'undefined' || typeof window.WebSocket !== 'function') return true;
+        const proto = String(window.location?.protocol || '').toLowerCase();
+        const host = String(window.location?.hostname || '').toLowerCase();
+        const origin = String(window.location?.origin || '').toLowerCase();
+        const href = String(window.location?.href || '').toLowerCase();
+
+        // Protokol non-HTTP(S) atau sandbox iframe srcdoc/blob/null-origin
+        if ((proto !== 'https:' && proto !== 'http:') || origin === 'null' || !host) return true;
+
+        // Domain pratinjau Canvas / Google sandbox
+        if (
+          host.includes('usercontent.goog') ||
+          host.includes('googleusercontent.com') ||
+          host.includes('gstatic.com') ||
+          (href.includes('canvas') && window.self !== window.top)
+        ) {
+          return true;
+        }
+
+        // Periksa ancestorOrigins / referrer bila berjalan dalam iframe pratinjau Google/Canvas
+        if (window.self !== window.top) {
+          const ancestors = Array.from(window.location?.ancestorOrigins || []).join(' ');
+          const ref = String(document.referrer || '');
+          if (/gemini\.google\.com|aistudio\.google\.com|makersuite\.google\.com|googleusercontent\.com|usercontent\.goog/i.test(`${ancestors} ${ref}`)) {
+            return true;
+          }
+        }
+
+        // Cek jika konstruktor WebSocket ditimpa oleh sandbox Canvas
+        try {
+          const wsSrc = Function.prototype.toString.call(window.WebSocket);
+          if (/not allowed in canvas|websocket.*blocked|realtime.*disabled/i.test(wsSrc)) return true;
+        } catch (e) {}
+      } catch (err) {
+        return true;
+      }
+      return false;
+    }
+
+    // Tangani SecurityError WebSocket (mis. blokir Canvas) agar berhenti retry & beralih ke Polling HTTPS
+    function handleWebSocketSecurityError(errOrMsg) {
+      const msg = String(errOrMsg?.message || errOrMsg?.reason?.message || errOrMsg?.reason || errOrMsg || '');
+      const name = String(errOrMsg?.name || errOrMsg?.reason?.name || '');
+      if (
+        (name === 'SecurityError' || /SecurityError/i.test(msg)) &&
+        /websocket|wss:\/\/|realtime/i.test(msg)
+      ) {
+        if (!cloudState.realtimeBlocked) {
+          cloudState.realtimeBlocked = true;
+          cloudState.realtimeSubscribed = false;
+          stopSupabaseRealtime();
+          if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient && cloudState.status !== 'error') {
+            cloudState.status = 'connected';
+            cloudState.detail = 'Cloud Aktif • Sinkronisasi Polling HTTPS (WebSocket dibatasi sandbox)';
+          }
+          startRealtimePollingFallback();
+          updateCloudSignalBadges();
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function initSupabaseClient() {
+      supabaseClient = null;
+      cloudState.realtimeBlocked = isWebSocketBlockedEnvironment();
+      if (!SUPABASE_CONFIG.USE_SUPABASE) {
+        cloudState.status = 'disabled';
+        cloudState.realtimeSubscribed = false;
+        cloudState.latencyMs = null;
+        cloudState.detail = 'Mode Lokal (Supabase dinonaktifkan)';
+        cloudState.errorHint = '';
+        return null;
+      }
+      const cleanUrl = String(SUPABASE_CONFIG.SUPABASE_URL || '').trim();
+      const cleanKey = String(SUPABASE_CONFIG.SUPABASE_ANON_KEY || '').trim();
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        cloudState.status = 'error';
+        cloudState.detail = 'SDK Supabase JS gagal dimuat';
+        cloudState.errorHint = 'Periksa koneksi internet atau akses CDN jsDelivr.';
+        return null;
+      }
+      if (!cleanUrl.startsWith('https://') || cleanUrl.includes('YOUR_PROJECT_ID') || !cleanKey || cleanKey.includes('YOUR_SUPABASE_ANON_KEY')) {
+        cloudState.status = 'error';
+        cloudState.detail = 'URL atau Anon Key belum valid';
+        cloudState.errorHint = 'Isi SUPABASE_URL (https://...) dan SUPABASE_ANON_KEY melalui Pengaturan Supabase.';
+        return null;
+      }
+      try {
+        supabaseClient = window.supabase.createClient(cleanUrl, cleanKey);
+        return supabaseClient;
       } catch (err) {
         console.warn('Inisialisasi Supabase gagal, beralih ke localStorage:', err);
+        cloudState.status = 'error';
+        cloudState.detail = 'Inisialisasi client gagal';
+        cloudState.errorHint = String(err?.message || err);
         supabaseClient = null;
+        return null;
       }
+    }
+
+    initSupabaseClient();
+
+    function mapSupabaseError(err, fallback = 'Koneksi Supabase bermasalah') {
+      const msg = String(err?.message || err?.error_description || err || '');
+      const code = String(err?.code || '');
+      if (!navigator.onLine) {
+        return { detail: 'Perangkat Offline', hint: 'Tidak ada koneksi internet. Perubahan sementara disimpan di localStorage.' };
+      }
+      if (code === '42P01' || code === 'PGRST205' || /could not find the table/i.test(msg)) {
+        return { detail: 'Tabel belum dibuat di Supabase', hint: 'Jalankan SQL Schema (site_settings & registrations) di Supabase SQL Editor.' };
+      }
+      if (code === '42501' || /row-level security|permission denied/i.test(msg)) {
+        return { detail: 'Akses ditolak kebijakan RLS', hint: 'Sesuaikan RLS Policy pada tabel site_settings/registrations atau aktifkan Supabase Auth.' };
+      }
+      if (/invalid api key|jwt|401/i.test(msg)) {
+        return { detail: 'API Key tidak valid', hint: 'Pastikan SUPABASE_ANON_KEY adalah Publishable/Anon Key yang benar.' };
+      }
+      return { detail: fallback, hint: msg || 'Periksa URL, key, dan status proyek Supabase.' };
+    }
+
+    function setCloudErrorState(err, fallback) {
+      const mapped = mapSupabaseError(err, fallback);
+      cloudState.status = 'error';
+      cloudState.detail = mapped.detail;
+      cloudState.errorHint = mapped.hint;
+      cloudState.realtimeSubscribed = false;
+    }
+
+    function getCloudSignalMeta() {
+      const syncSuffix = cloudState.lastSync ? ` (${cloudState.lastSync})` : '';
+      switch (cloudState.status) {
+        case 'disabled':
+          return {
+            level: 0,
+            barCls: 'bg-slate-400',
+            dotCls: 'bg-slate-400',
+            ping: false,
+            text: 'Mode Lokal',
+            shortText: 'Lokal',
+            badgeCls: 'bg-slate-100 text-slate-600 border-slate-300',
+            adminCls: 'bg-slate-800/80 text-slate-200 border-slate-600',
+          };
+        case 'connecting':
+          return {
+            level: 2,
+            barCls: 'bg-amber-400 animate-pulse',
+            dotCls: 'bg-amber-400 animate-pulse',
+            ping: false,
+            text: 'Menghubungkan Cloud...',
+            shortText: 'Cek...',
+            badgeCls: 'bg-amber-50 text-amber-800 border-amber-300',
+            adminCls: 'bg-amber-500/20 text-amber-200 border-amber-400/50',
+          };
+        case 'syncing':
+          return {
+            level: 2,
+            barCls: 'bg-sky-400 animate-pulse',
+            dotCls: 'bg-sky-400 animate-pulse',
+            ping: false,
+            text: 'Sinkronisasi Cloud...',
+            shortText: 'Sync...',
+            badgeCls: 'bg-sky-50 text-sky-800 border-sky-300',
+            adminCls: 'bg-sky-500/20 text-sky-200 border-sky-400/50',
+          };
+        case 'connected':
+          return {
+            level: cloudState.realtimeSubscribed ? 3 : 2,
+            barCls: 'bg-emerald-500',
+            dotCls: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]',
+            ping: Boolean(cloudState.realtimeSubscribed),
+            text: (cloudState.realtimeSubscribed ? 'Sinyal Live' : 'Cloud Aktif') + syncSuffix,
+            shortText: cloudState.realtimeSubscribed ? 'Live' : 'Cloud',
+            badgeCls: 'bg-emerald-50 text-emerald-800 border-emerald-300',
+            adminCls: 'bg-emerald-500/20 text-emerald-100 border-emerald-400/60',
+          };
+        default:
+          return {
+            level: 1,
+            barCls: 'bg-rose-500',
+            dotCls: 'bg-rose-500',
+            ping: false,
+            text: 'Sinyal Terputus (Lokal)',
+            shortText: 'Offline',
+            badgeCls: 'bg-rose-50 text-rose-700 border-rose-300',
+            adminCls: 'bg-rose-500/25 text-rose-100 border-rose-400/60',
+          };
+      }
+    }
+
+    function buildSignalBarsHtml(level, activeCls) {
+      const inactiveCls = 'bg-current opacity-20';
+      return `
+        <span class="inline-flex items-end gap-[2px] h-3.5 shrink-0" aria-hidden="true">
+          <span class="w-[3px] h-[5px] rounded-full ${level >= 1 ? activeCls : inactiveCls}"></span>
+          <span class="w-[3px] h-[9px] rounded-full ${level >= 2 ? activeCls : inactiveCls}"></span>
+          <span class="w-[3px] h-[13px] rounded-full ${level >= 3 ? activeCls : inactiveCls}"></span>
+        </span>`;
+    }
+
+    function renderCloudSignalInner(meta, variant = 'header') {
+      const dot = meta.ping
+        ? `<span class="relative flex h-2 w-2 shrink-0"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 ${meta.dotCls}"></span></span>`
+        : `<span class="inline-flex rounded-full h-2 w-2 shrink-0 ${meta.dotCls}"></span>`;
+      const label = variant === 'admin'
+        ? `<span class="hidden sm:inline">${esc(meta.text)}</span><span class="sm:hidden">${esc(meta.shortText)}</span>`
+        : `<span class="hidden xl:inline">${esc(meta.shortText)}</span>`;
+      return `${dot}${buildSignalBarsHtml(meta.level, meta.barCls)}${label}`;
+    }
+
+    function renderCloudSignalHtml(variant = 'header') {
+      const meta = getCloudSignalMeta();
+      const title = `${cloudState.detail}${cloudState.latencyMs !== null ? ` • ${cloudState.latencyMs} ms` : ''}${cloudState.errorHint ? ` — ${cloudState.errorHint}` : ''}`;
+      if (variant === 'admin') {
+        return `<button type="button" id="sb-signal-admin" onclick="openSupabaseGuideModal()" title="${esc(title)}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border transition hover:brightness-110 ${meta.adminCls}">${renderCloudSignalInner(meta, 'admin')}</button>`;
+      }
+      return `<button type="button" id="sb-signal-header" onclick="handleCloudSignalClick()" title="${esc(title)}" aria-label="Status Sinyal Supabase: ${esc(meta.text)}" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold border transition hover:brightness-95 ${meta.badgeCls}">${renderCloudSignalInner(meta, 'header')}</button>`;
+    }
+
+    function renderSupabaseModalSignalPanel() {
+      const meta = getCloudSignalMeta();
+      const modeText = SUPABASE_CONFIG.USE_SUPABASE && supabaseClient
+        ? 'Supabase Cloud + Cache Lokal'
+        : 'Hanya LocalStorage (Lokal)';
+      const rtText = cloudState.realtimeSubscribed
+        ? 'Aktif (WebSocket Live)'
+        : (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient
+          ? (cloudState.realtimeBlocked
+            ? 'Polling HTTPS (12 dtk) • WebSocket dibatasi di Canvas'
+            : 'Mode Polling Cadangan (12 dtk)')
+          : 'Nonaktif');
+      return `
+        <div class="rounded-2xl border p-4 space-y-2.5 ${meta.badgeCls}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2 font-extrabold text-xs sm:text-sm">
+              ${meta.ping ? `<span class="relative flex h-2.5 w-2.5 shrink-0"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 ${meta.dotCls}"></span></span>` : `<span class="inline-flex rounded-full h-2.5 w-2.5 shrink-0 ${meta.dotCls}"></span>`}
+              ${buildSignalBarsHtml(meta.level, meta.barCls)}
+              <span>${esc(meta.text)}</span>
+            </div>
+            ${cloudState.latencyMs !== null ? `<span class="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-white/70 border border-current/20">${cloudState.latencyMs} ms</span>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] opacity-90">
+            <div>Mode Penyimpanan: <strong>${esc(modeText)}</strong></div>
+            <div>Realtime: <strong>${esc(rtText)}</strong></div>
+            <div class="sm:col-span-2">Status Detail: <strong>${esc(cloudState.detail)}</strong></div>
+          </div>
+          ${cloudState.errorHint ? `<div class="text-[10.5px] bg-white/75 rounded-lg px-2.5 py-1.5 border border-current/20 leading-relaxed"><strong>Catatan:</strong> ${esc(cloudState.errorHint)}</div>` : ''}
+        </div>`;
+    }
+
+    function updateCloudSignalBadges() {
+      const meta = getCloudSignalMeta();
+      const title = `${cloudState.detail}${cloudState.latencyMs !== null ? ` • ${cloudState.latencyMs} ms` : ''}${cloudState.errorHint ? ` — ${cloudState.errorHint}` : ''}`;
+
+      const hdrBtn = document.getElementById('sb-signal-header');
+      if (hdrBtn) {
+        hdrBtn.className = `inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold border transition hover:brightness-95 ${meta.badgeCls}`;
+        hdrBtn.title = title;
+        hdrBtn.setAttribute('aria-label', `Status Sinyal Supabase: ${meta.text}`);
+        hdrBtn.innerHTML = renderCloudSignalInner(meta, 'header');
+      }
+
+      const admBtn = document.getElementById('sb-signal-admin');
+      if (admBtn) {
+        admBtn.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border transition hover:brightness-110 ${meta.adminCls}`;
+        admBtn.title = title;
+        admBtn.innerHTML = renderCloudSignalInner(meta, 'admin');
+      }
+
+      const modalPanel = document.getElementById('sb-modal-signal-panel');
+      if (modalPanel) {
+        modalPanel.innerHTML = renderSupabaseModalSignalPanel();
+      }
+    }
+
+    function isUserBusyTyping() {
+      const ae = document.activeElement;
+      if (!ae) return false;
+      const tag = ae.tagName ? ae.tagName.toLowerCase() : '';
+      return tag === 'input' || tag === 'textarea' || tag === 'select';
+    }
+
+    function mapDbRegistrations(rows) {
+      return rows.map((r) => ({
+        id: r.id,
+        createdAt: r.created_at,
+        programId: r.program_id,
+        fullName: r.full_name,
+        birthPlace: r.birth_place || '',
+        birthDate: r.birth_date || '',
+        gender: r.gender || 'Laki-laki',
+        guardianName: r.guardian_name || '',
+        whatsapp: r.whatsapp || '',
+        address: r.address || '',
+        notes: r.notes || '',
+        files: r.files || {},
+        status: r.status || 'Menunggu Verifikasi',
+        adminNote: r.admin_note || '',
+      }));
     }
 
     /**
      * Memuat objek siteConfig dan registrations dari Supabase (bila aktif),
      * atau fallback otomatis ke localStorage / data bawaan.
      */
-    async function loadConfigFromSupabase() {
+    async function loadConfigFromSupabase(manual = false) {
       let loadedCfg = null;
       let loadedRegs = null;
       let mode = 'local';
+      let resultMessage = '';
+      const ts = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
       if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient) {
+        if (manual || cloudState.status !== 'connected') {
+          cloudState.status = 'connecting';
+          cloudState.detail = 'Memeriksa sinyal Supabase Cloud...';
+          updateCloudSignalBadges();
+        }
+        const t0 = performance.now();
         try {
           const [cfgRes, regRes] = await Promise.all([
             supabaseClient
               .from(SUPABASE_CONFIG.TABLES.settings)
-              .select('config')
+              .select('config, updated_at')
               .eq('id', SUPABASE_CONFIG.SETTINGS_ROW_ID)
               .single(),
             supabaseClient
@@ -296,32 +585,44 @@
               .select('*')
               .order('created_at', { ascending: false }),
           ]);
+          cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
 
-          if (!cfgRes.error && cfgRes.data?.config) {
+          const cfgNotFound = cfgRes.error && cfgRes.error.code === 'PGRST116';
+          if (cfgRes.error && !cfgNotFound) throw cfgRes.error;
+          if (regRes.error) throw regRes.error;
+
+          mode = 'supabase';
+          cloudState.status = 'connected';
+          cloudState.lastSync = ts;
+          cloudState.errorHint = '';
+
+          if (cfgRes.data?.config) {
+            if (cfgRes.data.updated_at) cloudState.lastRemoteUpdatedAt = cfgRes.data.updated_at;
             loadedCfg = cfgRes.data.config;
-            mode = 'supabase';
+            cloudState.detail = 'Terhubung ke Supabase Cloud';
+            try { localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(loadedCfg)); } catch (err) {}
+          } else {
+            cloudState.detail = 'Terhubung (baris konfigurasi belum ada di cloud)';
           }
-          if (!regRes.error && Array.isArray(regRes.data)) {
-            loadedRegs = regRes.data.map((r) => ({
-              id: r.id,
-              createdAt: r.created_at,
-              programId: r.program_id,
-              fullName: r.full_name,
-              birthPlace: r.birth_place || '',
-              birthDate: r.birth_date || '',
-              gender: r.gender || 'Laki-laki',
-              guardianName: r.guardian_name || '',
-              whatsapp: r.whatsapp || '',
-              address: r.address || '',
-              notes: r.notes || '',
-              files: r.files || {},
-              status: r.status || 'Menunggu Verifikasi',
-              adminNote: r.admin_note || '',
-            }));
+
+          if (Array.isArray(regRes.data)) {
+            loadedRegs = mapDbRegistrations(regRes.data);
+            try { localStorage.setItem(STORAGE_KEY_REGS, JSON.stringify(loadedRegs)); } catch (err) {}
           }
+          resultMessage = `Sinyal Supabase terhubung (${cloudState.latencyMs} ms)`;
         } catch (err) {
+          cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           console.warn('loadConfigFromSupabase gagal, menggunakan cache localStorage:', err);
+          setCloudErrorState(err, 'Gagal membaca dari Supabase');
+          resultMessage = `${cloudState.detail} — ${cloudState.errorHint}`;
         }
+      } else if (!SUPABASE_CONFIG.USE_SUPABASE) {
+        cloudState.status = 'disabled';
+        cloudState.detail = 'Mode Lokal (Supabase dinonaktifkan)';
+        resultMessage = 'Supabase sedang nonaktif (Mode Lokal).';
+      } else {
+        cloudState.status = 'error';
+        resultMessage = `${cloudState.detail} — ${cloudState.errorHint}`;
       }
 
       if (!loadedCfg) {
@@ -342,10 +643,175 @@
         }
       }
 
-      siteConfig = loadedCfg ? deepMerge(DEFAULT_SITE_CONFIG, loadedCfg) : deepClone(DEFAULT_SITE_CONFIG);
-      registrations = Array.isArray(loadedRegs) ? loadedRegs : deepClone(SAMPLE_REGISTRATIONS);
-      applyThemeVariables();
-      return { ok: true, mode };
+      // Jangan timpa perubahan yang sedang diketik/belum disimpan di Admin
+      const protectDraft = manual === false && ui.view === 'admin' && (ui.dirty || isUserBusyTyping());
+      if (!protectDraft) {
+        siteConfig = loadedCfg ? deepMerge(DEFAULT_SITE_CONFIG, loadedCfg) : deepClone(DEFAULT_SITE_CONFIG);
+        registrations = Array.isArray(loadedRegs) ? loadedRegs : deepClone(SAMPLE_REGISTRATIONS);
+        applyThemeVariables();
+      } else {
+        cloudState.pendingRemote = { loadedCfg, loadedRegs };
+      }
+
+      updateCloudSignalBadges();
+      return { ok: true, mode, message: resultMessage };
+    }
+
+    function stopSupabaseRealtime() {
+      clearInterval(cloudState.pollTimer);
+      cloudState.pollTimer = null;
+      if (supabaseClient && cloudState.channel) {
+        try {
+          supabaseClient.removeChannel(cloudState.channel);
+        } catch (err) {}
+      }
+      // Putuskan klien realtime sepenuhnya bila WebSocket dibatasi sandbox agar tidak melakukan retry otomatis
+      if (cloudState.realtimeBlocked && supabaseClient?.realtime && typeof supabaseClient.realtime.disconnect === 'function') {
+        try {
+          supabaseClient.realtime.disconnect();
+        } catch (err) {}
+      }
+      cloudState.channel = null;
+      cloudState.realtimeSubscribed = false;
+    }
+
+    function initRealtimeSubscription() {
+      stopSupabaseRealtime();
+      if (!SUPABASE_CONFIG.USE_SUPABASE || !supabaseClient || typeof supabaseClient.channel !== 'function') {
+        updateCloudSignalBadges();
+        return;
+      }
+      // Lewati pembuatan koneksi WebSocket di Canvas/sandbox & gunakan Polling HTTPS fallback
+      if (cloudState.realtimeBlocked || isWebSocketBlockedEnvironment()) {
+        cloudState.realtimeBlocked = true;
+        cloudState.realtimeSubscribed = false;
+        if (cloudState.status === 'connected') {
+          cloudState.detail = 'Terhubung • Sinkronisasi Polling HTTPS (WebSocket dibatasi di Canvas)';
+        }
+        updateCloudSignalBadges();
+        return;
+      }
+      try {
+        cloudState.channel = supabaseClient
+          .channel('yayasan-ar-rasyid-realtime')
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: SUPABASE_CONFIG.TABLES.settings,
+              filter: `id=eq.${SUPABASE_CONFIG.SETTINGS_ROW_ID}`,
+            },
+            (payload) => {
+              if (!payload?.new?.config || cloudState.isSaving) return;
+              const remUpd = payload.new.updated_at || '';
+              if (remUpd && remUpd === cloudState.lastLocalWriteIso) return;
+              if (remUpd) cloudState.lastRemoteUpdatedAt = remUpd;
+              cloudState.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+              cloudState.status = 'connected';
+              cloudState.detail = 'Pembaruan real-time diterima dari Cloud';
+              if ((ui.view === 'admin' && ui.dirty) || isUserBusyTyping()) {
+                cloudState.pendingRemote = { loadedCfg: payload.new.config };
+                updateCloudSignalBadges();
+                showToast('Pembaruan Cloud tersedia — akan dimuat setelah selesai mengedit.', 'info');
+                return;
+              }
+              siteConfig = deepMerge(DEFAULT_SITE_CONFIG, payload.new.config);
+              try { localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(siteConfig)); } catch (err) {}
+              render();
+              showToast('Tampilan diperbarui real-time dari Cloud.', 'info');
+            }
+          )
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: SUPABASE_CONFIG.TABLES.registrations,
+            },
+            async () => {
+              if (cloudState.isSaving) return;
+              try {
+                const { data, error } = await supabaseClient
+                  .from(SUPABASE_CONFIG.TABLES.registrations)
+                  .select('*')
+                  .order('created_at', { ascending: false });
+                if (!error && Array.isArray(data)) {
+                  registrations = mapDbRegistrations(data);
+                  try { localStorage.setItem(STORAGE_KEY_REGS, JSON.stringify(registrations)); } catch (err) {}
+                  cloudState.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                  if (!isUserBusyTyping() && (ui.view === 'admin' || ui.programTab === 'cek')) render();
+                  else updateCloudSignalBadges();
+                }
+              } catch (err) {}
+            }
+          )
+          .subscribe((status, err) => {
+            if (err && handleWebSocketSecurityError(err)) return;
+            cloudState.realtimeSubscribed = status === 'SUBSCRIBED';
+            if (status === 'SUBSCRIBED' && cloudState.status !== 'error') {
+              cloudState.status = 'connected';
+              cloudState.detail = 'Terhubung • WebSocket Realtime Aktif';
+            }
+            updateCloudSignalBadges();
+          });
+      } catch (err) {
+        if (handleWebSocketSecurityError(err)) return;
+        console.warn('Langganan Realtime Supabase tidak tersedia:', err);
+        cloudState.realtimeSubscribed = false;
+        updateCloudSignalBadges();
+      }
+    }
+
+    function startRealtimePollingFallback() {
+      clearInterval(cloudState.pollTimer);
+      cloudState.pollTimer = setInterval(async () => {
+        if (!SUPABASE_CONFIG.USE_SUPABASE || !supabaseClient || document.visibilityState !== 'visible' || cloudState.isSaving || !navigator.onLine) return;
+        const t0 = performance.now();
+        try {
+          const { data, error } = await supabaseClient
+            .from(SUPABASE_CONFIG.TABLES.settings)
+            .select('updated_at')
+            .eq('id', SUPABASE_CONFIG.SETTINGS_ROW_ID)
+            .single();
+          cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
+          if (error && error.code !== 'PGRST116') throw error;
+          if (cloudState.status === 'error') {
+            cloudState.status = 'connected';
+            cloudState.detail = 'Koneksi Supabase pulih';
+            cloudState.errorHint = '';
+          }
+          if (data?.updated_at && data.updated_at !== cloudState.lastRemoteUpdatedAt && data.updated_at !== cloudState.lastLocalWriteIso) {
+            await loadConfigFromSupabase(false);
+            if (!ui.dirty && !isUserBusyTyping()) render();
+          } else {
+            updateCloudSignalBadges();
+          }
+        } catch (err) {
+          setCloudErrorState(err, 'Polling sinyal Supabase gagal');
+          updateCloudSignalBadges();
+        }
+      }, 12000);
+    }
+
+    async function handleCloudSignalClick() {
+      if (ui.view === 'admin' && ui.adminLoggedIn) {
+        openSupabaseGuideModal();
+        return;
+      }
+      await manualCheckCloudSignal();
+    }
+
+    async function manualCheckCloudSignal() {
+      const res = await loadConfigFromSupabase(true);
+      if (res.mode === 'supabase') {
+        initRealtimeSubscription();
+        startRealtimePollingFallback();
+        if (ui.view !== 'admin' || !ui.dirty) render();
+        showToast(res.message, 'success');
+      } else {
+        showToast(res.message, SUPABASE_CONFIG.USE_SUPABASE ? 'warning' : 'info');
+      }
     }
 
     /**
@@ -365,23 +831,41 @@
       }
 
       if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient) {
+        const nowIso = new Date().toISOString();
+        const t0 = performance.now();
+        cloudState.isSaving = true;
+        cloudState.status = 'syncing';
+        cloudState.detail = 'Menyimpan konfigurasi ke Supabase...';
+        cloudState.lastLocalWriteIso = nowIso;
+        updateCloudSignalBadges();
         try {
           const { error } = await supabaseClient
             .from(SUPABASE_CONFIG.TABLES.settings)
             .upsert({
               id: SUPABASE_CONFIG.SETTINGS_ROW_ID,
               config: siteConfig,
-              updated_at: new Date().toISOString(),
+              updated_at: nowIso,
             });
+          cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           if (error) throw error;
+          cloudState.lastRemoteUpdatedAt = nowIso;
+          cloudState.lastSync = ts;
+          cloudState.status = 'connected';
+          cloudState.detail = 'Tersinkron ke Supabase Cloud';
+          cloudState.errorHint = '';
           return { ok: true, mode: 'supabase', message: `Tersimpan (${ts}) • LocalStorage & Supabase` };
         } catch (err) {
+          cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           console.warn('saveConfigToSupabase error:', err);
+          setCloudErrorState(err, 'Gagal simpan ke Supabase');
           return {
             ok: true,
             mode: 'local',
-            message: `Tersimpan lokal (${ts}) • Sinkron Supabase tertunda`,
+            message: `Tersimpan lokal (${ts}) • ${cloudState.detail}`,
           };
+        } finally {
+          cloudState.isSaving = false;
+          updateCloudSignalBadges();
         }
       }
 
@@ -428,6 +912,11 @@
       }
 
       if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient && record) {
+        const t0 = performance.now();
+        cloudState.isSaving = true;
+        cloudState.status = 'syncing';
+        cloudState.detail = 'Mengirim data pendaftaran ke Supabase...';
+        updateCloudSignalBadges();
         try {
           const { error } = await supabaseClient
             .from(SUPABASE_CONFIG.TABLES.registrations)
@@ -447,11 +936,21 @@
               admin_note: record.adminNote || '',
               created_at: record.createdAt,
             });
+          cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           if (error) throw error;
+          cloudState.lastSync = ts;
+          cloudState.status = 'connected';
+          cloudState.detail = 'Data pendaftaran tersinkron';
+          cloudState.errorHint = '';
           return { ok: true, mode: 'supabase', message: `Data pendaftaran tersinkron (${ts}) • Supabase` };
         } catch (err) {
+          cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           console.warn('submitRegistrationToSupabase error:', err);
-          return { ok: true, mode: 'local', message: `Tersimpan lokal (${ts}) • Sinkron Supabase tertunda` };
+          setCloudErrorState(err, 'Gagal kirim pendaftaran ke Supabase');
+          return { ok: true, mode: 'local', message: `Tersimpan lokal (${ts}) • ${cloudState.detail}` };
+        } finally {
+          cloudState.isSaving = false;
+          updateCloudSignalBadges();
         }
       }
 
@@ -1973,6 +2472,7 @@ hitung();
                 <span>Daftar / Layanan</span>
               </button>
             ` : ''}
+            ${renderCloudSignalHtml('header')}
             ${showAdm ? `
               <button type="button" onclick="openAdminLoginModal()" title="Login Admin CMS (Ctrl+Shift+A)" aria-label="Login Admin" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-300/70 opacity-75 hover:opacity-100 hover:text-primary hover:border-primary hover:bg-emerald-50 transition">
                 ${icon('lock', 'w-4 h-4')}
@@ -3003,6 +3503,7 @@ hitung();
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+              ${renderCloudSignalHtml('admin')}
               <span id="admin-save-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${ui.dirty ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}">
                 ${icon(ui.dirty ? 'alert-circle' : 'check-circle-2', 'w-3.5 h-3.5')}
                 <span>${esc(ui.saveStatus)}</span>
@@ -4784,10 +5285,21 @@ hitung();
           localStorage.setItem(STORAGE_KEY_REGS, JSON.stringify(registrations));
         } catch (err) {}
         if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient) {
+          cloudState.status = 'syncing';
+          cloudState.isSaving = true;
+          updateCloudSignalBadges();
           try {
-            await supabaseClient.from(SUPABASE_CONFIG.TABLES.registrations).delete().eq('id', regId);
+            const { error } = await supabaseClient.from(SUPABASE_CONFIG.TABLES.registrations).delete().eq('id', regId);
+            if (error) throw error;
+            cloudState.status = 'connected';
+            cloudState.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            cloudState.errorHint = '';
           } catch (err) {
             console.warn('Hapus di Supabase gagal:', err);
+            setCloudErrorState(err, 'Gagal menghapus data di Supabase');
+          } finally {
+            cloudState.isSaving = false;
+            updateCloudSignalBadges();
           }
         }
         showToast(`Data ${regId} berhasil dihapus.`);
@@ -4924,47 +5436,161 @@ CREATE TABLE IF NOT EXISTS public.registrations (
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.registrations ENABLE ROW LEVEL SECURITY;
 
+-- Kebijakan akses publik untuk membaca site_settings & mengirim pendaftaran
 CREATE POLICY "Public Read site_settings" ON public.site_settings
   FOR SELECT USING (true);
-CREATE POLICY "Admin Manage site_settings" ON public.site_settings
-  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
-
 CREATE POLICY "Public Insert registrations" ON public.registrations
   FOR INSERT WITH CHECK (true);
+
+-- Untuk mode produksi dengan Supabase Auth, gunakan policy authenticated:
+CREATE POLICY "Admin Manage site_settings" ON public.site_settings
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
 CREATE POLICY "Admin Manage registrations" ON public.registrations
-  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');`;
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+
+-- Aktifkan WebSocket Realtime agar sinyal langsung berstatus Live lintas perangkat:
+ALTER PUBLICATION supabase_realtime ADD TABLE public.site_settings;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.registrations;`;
+
+    async function saveSupabaseSettingsForm(e) {
+      e.preventDefault();
+      const useSb = Boolean(document.getElementById('sb-cfg-enabled')?.checked);
+      const url = String(document.getElementById('sb-cfg-url')?.value || '').trim().replace(/\/+$/, '');
+      const key = String(document.getElementById('sb-cfg-key')?.value || '').trim();
+
+      if (useSb && (!url.startsWith('https://') || !key)) {
+        showToast('Isi SUPABASE_URL (diawali https://) dan SUPABASE_ANON_KEY dengan lengkap.', 'warning');
+        return;
+      }
+
+      SUPABASE_CONFIG.USE_SUPABASE = useSb;
+      SUPABASE_CONFIG.SUPABASE_URL = url;
+      SUPABASE_CONFIG.SUPABASE_ANON_KEY = key;
+      try {
+        localStorage.setItem(STORAGE_KEY_SUPABASE_OVERRIDE, JSON.stringify({
+          USE_SUPABASE: useSb,
+          SUPABASE_URL: url,
+          SUPABASE_ANON_KEY: key,
+        }));
+      } catch (err) {}
+
+      stopSupabaseRealtime();
+      initSupabaseClient();
+
+      if (useSb && supabaseClient) {
+        const res = await loadConfigFromSupabase(true);
+        initRealtimeSubscription();
+        startRealtimePollingFallback();
+        updateCloudSignalBadges();
+        showToast(res.message || 'Pengaturan Supabase diperbarui.', res.mode === 'supabase' ? 'success' : 'warning');
+      } else {
+        updateCloudSignalBadges();
+        showToast(useSb ? 'Gagal menghubungkan ke Supabase.' : 'Supabase dinonaktifkan (Mode Lokal).', useSb ? 'error' : 'info');
+      }
+    }
+
+    async function resetSupabaseSettingsDefault() {
+      try { localStorage.removeItem(STORAGE_KEY_SUPABASE_OVERRIDE); } catch (err) {}
+      SUPABASE_CONFIG.USE_SUPABASE = DEFAULT_SUPABASE_DEFAULTS.USE_SUPABASE;
+      SUPABASE_CONFIG.SUPABASE_URL = DEFAULT_SUPABASE_DEFAULTS.SUPABASE_URL;
+      SUPABASE_CONFIG.SUPABASE_ANON_KEY = DEFAULT_SUPABASE_DEFAULTS.SUPABASE_ANON_KEY;
+      stopSupabaseRealtime();
+      initSupabaseClient();
+      await loadConfigFromSupabase(true);
+      initRealtimeSubscription();
+      startRealtimePollingFallback();
+      openSupabaseGuideModal();
+      showToast('Pengaturan Supabase dikembalikan ke default kode.', 'info');
+    }
+
+    async function pushLocalDataToSupabase() {
+      if (!SUPABASE_CONFIG.USE_SUPABASE || !supabaseClient) {
+        showToast('Aktifkan & hubungkan Supabase terlebih dahulu.', 'warning');
+        return;
+      }
+      const resCfg = await saveConfigToSupabase();
+      let okReg = 0;
+      let errReg = 0;
+      for (const r of (registrations || [])) {
+        const res = await submitRegistrationToSupabase(r);
+        if (res.mode === 'supabase') okReg++;
+        else errReg++;
+      }
+      updateCloudSignalBadges();
+      if (resCfg.mode === 'supabase' && errReg === 0) {
+        showToast(`Berhasil unggah konfigurasi & ${okReg} data pendaftar ke Supabase!`, 'success');
+      } else {
+        showToast(`Unggah parsial/gagal — periksa panel sinyal & kebijakan RLS (${okReg} berhasil, ${errReg} tertunda).`, 'warning');
+      }
+    }
 
     function openSupabaseGuideModal() {
-      const isOnline = Boolean(SUPABASE_CONFIG.USE_SUPABASE && supabaseClient);
       openModal(`
         <div class="p-6 space-y-4 text-xs">
           <div class="flex justify-between items-center border-b pb-3">
-            <div class="flex items-center gap-2">
-              <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">${icon('database', 'w-5 h-5')}</div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">${icon('database', 'w-5 h-5')}</div>
               <div>
-                <h3 class="font-heading text-lg font-bold text-slate-900">Arsitektur &amp; Panduan Supabase</h3>
-                <div class="text-[11px] font-bold ${isOnline ? 'text-emerald-700' : 'text-amber-700'}">
-                  Status Saat Ini: ${isOnline ? 'Terhubung ke Supabase Cloud' : 'Mode Lokal (localStorage Otomatis)'}
-                </div>
+                <h3 class="font-heading text-lg font-bold text-slate-900">Pengaturan &amp; Sinyal Supabase</h3>
+                <div class="text-[11px] text-slate-500">Kelola URL, Publishable/Anon Key, saklar USE_SUPABASE &amp; pantau sinyal real-time</div>
               </div>
             </div>
             <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">${icon('x', 'w-5 h-5')}</button>
           </div>
-          <ol class="list-decimal list-inside space-y-1.5 text-slate-700 leading-relaxed">
-            <li>Jalankan skema SQL di bawah ini pada menu <strong>SQL Editor</strong> di proyek Supabase Anda.</li>
-            <li>Buat Storage Bucket bernama <code class="font-mono text-primary">berkas-pendaftaran</code> untuk menampung Pas Foto, KK, dan Akta.</li>
-            <li>Hapus komentar tag <code class="font-mono">&lt;script&gt;</code> Supabase JS di bagian <code class="font-mono">&lt;head&gt;</code> file HTML ini.</li>
-            <li>Isi <code class="font-mono">SUPABASE_URL</code> dan <code class="font-mono">SUPABASE_ANON_KEY</code> lalu ubah <code class="font-mono">USE_SUPABASE</code> menjadi <code class="font-mono">true</code>.</li>
-          </ol>
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <span class="font-bold text-slate-700">SQL Schema Siap Pakai</span>
-              <button type="button" onclick="copyToClipboard(SUPABASE_SQL_SCHEMA,'SQL Schema Supabase')" class="px-3 py-1 rounded-lg bg-sky-600 text-white font-bold inline-flex items-center gap-1">${icon('copy', 'w-3 h-3')} Salin SQL</button>
+
+          <div id="sb-modal-signal-panel">${renderSupabaseModalSignalPanel()}</div>
+
+          <form onsubmit="saveSupabaseSettingsForm(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer">
+              <div>
+                <div class="font-bold text-slate-900">Aktifkan Supabase (USE_SUPABASE)</div>
+                <div class="text-[10.5px] text-slate-500">Jika aktif, data otomatis disinkronkan ke Cloud Supabase</div>
+              </div>
+              <input id="sb-cfg-enabled" type="checkbox" ${SUPABASE_CONFIG.USE_SUPABASE ? 'checked' : ''} class="w-5 h-5 accent-emerald-700" />
+            </label>
+
+            <div>
+              <label class="font-bold text-slate-700">SUPABASE_URL</label>
+              <input id="sb-cfg-url" type="url" value="${esc(SUPABASE_CONFIG.SUPABASE_URL)}" placeholder="https://xxxxx.supabase.co" class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 font-mono text-[11.5px] bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
             </div>
-            <textarea id="supabase-sql-box" readonly rows="11" class="w-full rounded-xl border bg-slate-900 text-sky-100 p-3 font-mono text-[10.5px] leading-relaxed"></textarea>
-          </div>
+
+            <div>
+              <label class="font-bold text-slate-700">SUPABASE_ANON_KEY (Publishable Key — aman untuk browser)</label>
+              <div class="relative mt-1">
+                <input id="sb-cfg-key" type="password" value="${esc(SUPABASE_CONFIG.SUPABASE_ANON_KEY)}" placeholder="sb_publishable_... atau eyJ..." class="w-full border border-slate-300 rounded-xl px-3 py-2 pr-10 font-mono text-[11.5px] bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <button type="button" onclick="const inp=document.getElementById('sb-cfg-key'); inp.type=inp.type==='password'?'text':'password';" title="Tampilkan/Sembunyikan Key" class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700">${icon('eye', 'w-4 h-4')}</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-primary hover:opacity-95 text-white font-bold shadow inline-flex items-center gap-1.5">
+                ${icon('wifi', 'w-3.5 h-3.5')} Simpan &amp; Hubungkan
+              </button>
+              <button type="button" onclick="manualCheckCloudSignal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold inline-flex items-center gap-1.5">
+                ${icon('refresh-cw', 'w-3.5 h-3.5')} Uji Sinyal &amp; Tarik
+              </button>
+              <button type="button" onclick="pushLocalDataToSupabase()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold inline-flex items-center gap-1.5">
+                ${icon('cloud-upload', 'w-3.5 h-3.5')} Unggah Lokal → Cloud
+              </button>
+              <button type="button" onclick="resetSupabaseSettingsDefault()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold ml-auto">
+                Reset Default
+              </button>
+            </div>
+          </form>
+
+          <details class="rounded-xl border border-slate-200 bg-white p-3">
+            <summary class="font-bold text-slate-700 cursor-pointer flex items-center justify-between gap-2">
+              <span>Lihat SQL Schema, Bucket &amp; Publikasi Realtime</span>
+              <button type="button" onclick="event.preventDefault(); copyToClipboard(SUPABASE_SQL_SCHEMA,'SQL Schema Supabase')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold inline-flex items-center gap-1">${icon('copy', 'w-3 h-3')} Salin SQL</button>
+            </summary>
+            <textarea id="supabase-sql-box" readonly rows="10" class="w-full mt-2 rounded-xl border bg-slate-900 text-sky-100 p-3 font-mono text-[10.5px] leading-relaxed"></textarea>
+            <p class="text-[10.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2 leading-relaxed">
+              <strong>Penting:</strong> Jangan masukkan <em>Secret / service_role key</em> ke kode browser. Bila Admin belum memakai login <em>Supabase Auth</em>, sesuaikan policy RLS agar proses tulis dapat berjalan (atau aktifkan Supabase Auth untuk produksi).
+            </p>
+          </details>
+
           <div class="flex justify-end pt-2 border-t">
-            <button type="button" onclick="closeModal()" class="px-5 py-2 rounded-xl bg-primary text-white font-bold">Tutup</button>
+            <button type="button" onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-800 text-white font-bold">Tutup</button>
           </div>
         </div>
       `, 'max-w-2xl');
@@ -4994,6 +5620,7 @@ CREATE POLICY "Admin Manage registrations" ON public.registrations
 
       renderFloatingWa();
       refreshIcons();
+      updateCloudSignalBadges();
 
       if (ui.view === 'home' && !siteConfig.maintenance?.enabled) {
         bindBannerSwipe();
@@ -5025,6 +5652,56 @@ CREATE POLICY "Admin Manage registrations" ON public.registrations
 
     window.addEventListener('hashchange', checkAdminRouteTrigger);
 
+    // Tangkap SecurityError WebSocket di lingkungan sandbox/Canvas & alihkan otomatis ke Polling HTTPS
+    window.addEventListener('error', (ev) => {
+      if (handleWebSocketSecurityError(ev.error || ev.message)) {
+        ev.preventDefault();
+      }
+    });
+
+    window.addEventListener('unhandledrejection', (ev) => {
+      if (handleWebSocketSecurityError(ev.reason)) {
+        ev.preventDefault();
+      }
+    });
+
+    // Pantau perubahan koneksi internet & tab aktif agar sinyal selalu akurat
+    window.addEventListener('offline', () => {
+      if (SUPABASE_CONFIG.USE_SUPABASE) {
+        cloudState.status = 'error';
+        cloudState.realtimeSubscribed = false;
+        cloudState.detail = 'Perangkat Offline';
+        cloudState.errorHint = 'Koneksi internet terputus. Perubahan disimpan sementara secara lokal.';
+        updateCloudSignalBadges();
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient) {
+        loadConfigFromSupabase(false).then(() => {
+          initRealtimeSubscription();
+          startRealtimePollingFallback();
+        });
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && SUPABASE_CONFIG.USE_SUPABASE && supabaseClient && !cloudState.isSaving) {
+        loadConfigFromSupabase(false);
+      }
+    });
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEY_CONFIG && ev.newValue && !(ui.view === 'admin' && ui.dirty) && !isUserBusyTyping()) {
+        try {
+          siteConfig = deepMerge(DEFAULT_SITE_CONFIG, JSON.parse(ev.newValue));
+          render();
+        } catch (err) {}
+      }
+    });
+
+    window.addEventListener('beforeunload', stopSupabaseRealtime);
+
     window.onload = async function () {
       try {
         await loadConfigFromSupabase();
@@ -5034,6 +5711,8 @@ CREATE POLICY "Admin Manage registrations" ON public.registrations
         registrations = deepClone(SAMPLE_REGISTRATIONS);
       }
       render();
+      initRealtimeSubscription();
+      startRealtimePollingFallback();
       checkAdminRouteTrigger();
     };
   </script>
