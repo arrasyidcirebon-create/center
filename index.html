@@ -1,0 +1,3156 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yayasan Ar Rasyid Cirebon — Dakwah, Pendidikan, Sosial &amp; Kemanusiaan</title>
+  <meta name="description" content="Website resmi Yayasan Ar Rasyid Cirebon yang bergerak di bidang dakwah, pendidikan formal & non-formal, sosial, keagamaan, dan kemanusiaan." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Google Fonts: Poppins, Inter, Merriweather, Amiri, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Noto+Naskh+Arabic:wght@400;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js CDN untuk grafik dashboard admin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- =========================================================================
+       PANDUAN KONEKSI SUPABASE (OPSIONAL):
+       1. Hapus komentar pada tag <script> di bawah ini.
+       2. Isi SUPABASE_URL, SUPABASE_ANON_KEY, dan ubah USE_SUPABASE: true
+          di dalam objek SUPABASE_CONFIG pada bagian <script> utama.
+       ========================================================================= -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> -->
+
+  <style>
+    :root {
+      --primary: #065f46;
+      --primary-dark: #064e3b;
+      --accent: #d4af37;
+      --bg-surface: #f4f7f5;
+      --card-surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --nav-text: #1e293b;
+      --footer-bg: #022c22;
+      --footer-text: #ecfdf5;
+      --btn-bg: #065f46;
+      --btn-text: #ffffff;
+      --hero-start: #022c22;
+      --hero-end: #065f46;
+      --hero-overlay: 0.45;
+      --font-main: 'Poppins', sans-serif;
+      --font-heading: 'Merriweather', serif;
+      --font-arabic: 'Amiri', serif;
+      --heading-scale: 1;
+      --body-size: 15px;
+      --line-height: 1.6;
+      --card-radius: 16px;
+      --btn-radius: 12px;
+      --shadow-card: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+      --container-max: 1280px;
+    }
+
+    html, body {
+      font-family: var(--font-main);
+      font-size: var(--body-size);
+      line-height: var(--line-height);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    .font-heading {
+      font-family: var(--font-heading);
+    }
+
+    .font-arabic {
+      font-family: var(--font-arabic);
+      direction: rtl;
+      unicode-bidi: isolate;
+    }
+
+    .text-primary { color: var(--primary); }
+    .text-primary-dark { color: var(--primary-dark); }
+    .text-accent { color: var(--accent); }
+    .bg-primary { background-color: var(--primary); }
+    .bg-primary-dark { background-color: var(--primary-dark); }
+    .bg-accent { background-color: var(--accent); }
+    .border-primary { border-color: var(--primary); }
+    .border-accent { border-color: var(--accent); }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
+    }
+
+    .hero-title-scaled {
+      font-family: var(--font-heading);
+      font-size: calc(clamp(1.75rem, 4.4vw, 3.1rem) * var(--heading-scale));
+      line-height: 1.2;
+    }
+
+    .section-title-scaled {
+      font-family: var(--font-heading);
+      font-size: calc(clamp(1.35rem, 2.8vw, 2rem) * var(--heading-scale));
+      line-height: 1.3;
+    }
+
+    /* Pola geometris Islami SVG halus */
+    .islamic-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.11'%3E%3Cpath d='M30 0l8.66 15H21.34L30 0zm0 60l8.66-15H21.34L30 60zM0 30l15-8.66v17.32L0 30zm60 0l-15-8.66v17.32L60 30zM15 15l15 8.66L45 15 36.34 30 45 45l-15-8.66L15 45l8.66-15L15 15z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Scrollbar halus */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+    /* Modal animasi ringan */
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal { animation: modalPop 0.18s ease-out; }
+  </style>
+  <style id="custom-theme-css"></style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-[180] flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- Global Modal Container -->
+  <div id="modal-root" class="fixed inset-0 z-[140] hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeModal();"></div>
+
+  <!-- App Root -->
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI SUPABASE & LAYER PENYIMPANAN TERPISAH
+    // =========================================================================
+    /**
+     * SQL Schema siap pakai di Supabase SQL Editor:
+     *
+     * CREATE TABLE IF NOT EXISTS public.site_config (
+     *   id TEXT PRIMARY KEY,
+     *   config JSONB NOT NULL,
+     *   updated_at TIMESTAMPTZ DEFAULT NOW()
+     * );
+     *
+     * ALTER TABLE public.site_config ENABLE ROW LEVEL SECURITY;
+     *
+     * -- Izinkan publik membaca konfigurasi website
+     * CREATE POLICY "Public Read Site Config"
+     *   ON public.site_config FOR SELECT
+     *   USING (true);
+     *
+     * -- Untuk produksi, batasi INSERT/UPDATE hanya untuk user terautentikasi:
+     * CREATE POLICY "Authenticated Upsert Site Config"
+     *   ON public.site_config FOR ALL
+     *   USING (auth.role() = 'authenticated')
+     *   WITH CHECK (auth.role() = 'authenticated');
+     */
+    const SUPABASE_CONFIG = {
+      USE_SUPABASE: false, // Ubah ke true setelah script CDN & kredensial diisi
+      SUPABASE_URL: 'https://YOUR_PROJECT_ID.supabase.co',
+      SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
+      TABLE_NAME: 'site_config',
+      RECORD_ID: 'yayasan_ar_rasyid_main',
+    };
+
+    const CONFIG_STORAGE_KEY = 'arRasyid_siteConfig_v1';
+    const DATA_STORAGE_KEY = 'arRasyid_operasional_v1';
+
+    let supabaseClient = null;
+    if (SUPABASE_CONFIG.USE_SUPABASE && window.supabase && SUPABASE_CONFIG.SUPABASE_URL.startsWith('https://')) {
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.SUPABASE_URL, SUPABASE_CONFIG.SUPABASE_ANON_KEY);
+      } catch (e) {
+        supabaseClient = null;
+      }
+    }
+
+    const FONT_CHOICES = [
+      { label: 'Plus Jakarta Sans (Profesional)', value: "'Plus Jakarta Sans', sans-serif" },
+      { label: 'Poppins (Modern & Ramah)', value: "'Poppins', sans-serif" },
+      { label: 'Inter (Bersih & Tajam)', value: "'Inter', sans-serif" },
+      { label: 'Merriweather (Klasik & Elegan)', value: "'Merriweather', serif" },
+      { label: 'Playfair Display (Mewah)', value: "'Playfair Display', serif" },
+      { label: 'Amiri (Kaligrafi Islami)', value: "'Amiri', serif" },
+    ];
+
+    const ARABIC_FONT_CHOICES = [
+      { label: 'Amiri (Klasik Islami)', value: "'Amiri', serif" },
+      { label: 'Noto Naskh Arabic (Bersih)', value: "'Noto Naskh Arabic', serif" },
+    ];
+
+    const THEME_PRESETS = [
+      {
+        name: 'Hijau Zamrud Klasik',
+        primary: '#065f46', primaryDark: '#064e3b', accent: '#d4af37',
+        bgSurface: '#f4f7f5', cardSurface: '#ffffff', surfaceAlt: '#f8fafc',
+        textMain: '#1e293b', textMuted: '#64748b', borderColor: '#e2e8f0',
+        navBg: '#ffffff', navText: '#1e293b', footerBg: '#022c22', footerText: '#ecfdf5',
+        btnBg: '#065f46', btnText: '#ffffff', heroStart: '#022c22', heroEnd: '#065f46',
+      },
+      {
+        name: 'Biru Navy Akademik',
+        primary: '#0f2e5a', primaryDark: '#174180', accent: '#facc15',
+        bgSurface: '#f8fafc', cardSurface: '#ffffff', surfaceAlt: '#f1f5f9',
+        textMain: '#0f172a', textMuted: '#475569', borderColor: '#cbd5e1',
+        navBg: '#ffffff', navText: '#0f2e5a', footerBg: '#0a1d3a', footerText: '#f8fafc',
+        btnBg: '#0f2e5a', btnText: '#ffffff', heroStart: '#0a1d3a', heroEnd: '#174180',
+      },
+      {
+        name: 'Tosca Islami Modern',
+        primary: '#0f766e', primaryDark: '#115e59', accent: '#f59e0b',
+        bgSurface: '#f0fdfa', cardSurface: '#ffffff', surfaceAlt: '#ccfbf1',
+        textMain: '#134e4a', textMuted: '#4b5563', borderColor: '#99f6e4',
+        navBg: '#ffffff', navText: '#115e59', footerBg: '#042f2e', footerText: '#f0fdfa',
+        btnBg: '#0f766e', btnText: '#ffffff', heroStart: '#042f2e', heroEnd: '#0f766e',
+      },
+      {
+        name: 'Cokelat Emas Klasik',
+        primary: '#78350f', primaryDark: '#451a03', accent: '#d4af37',
+        bgSurface: '#fffbeb', cardSurface: '#ffffff', surfaceAlt: '#fef3c7',
+        textMain: '#292524', textMuted: '#57534e', borderColor: '#fde68a',
+        navBg: '#ffffff', navText: '#451a03', footerBg: '#291002', footerText: '#fef3c7',
+        btnBg: '#78350f', btnText: '#ffffff', heroStart: '#291002', heroEnd: '#78350f',
+      },
+      {
+        name: 'Mode Gelap Zamrud',
+        primary: '#10b981', primaryDark: '#047857', accent: '#facc15',
+        bgSurface: '#0b1220', cardSurface: '#111c2d', surfaceAlt: '#0f172a',
+        textMain: '#f1f5f9', textMuted: '#94a3b8', borderColor: '#1e293b',
+        navBg: '#0f172a', navText: '#f1f5f9', footerBg: '#020617', footerText: '#e2e8f0',
+        btnBg: '#10b981', btnText: '#022c22', heroStart: '#022c22', heroEnd: '#065f46',
+      },
+    ];
+
+    const EMPTY_HERO_INITIAL = Object.freeze({
+      enabled: false,
+      arabicText: '',
+      badgeText: '',
+      titleLine1: '',
+      titleLine2: '',
+      subtitle: '',
+      description: '',
+      cta1Label: '',
+      cta1Link: '',
+      cta2Label: '',
+      cta2Link: '',
+      captionText: '',
+      showCard: false,
+      cardTitle: '',
+      cardSubtitle: '',
+      cardListText: '',
+      imageCaption: '',
+      miniStats: [],
+      showIllustration: false,
+      bgMode: 'gradient',
+      bgColor1: '#022c22',
+      bgColor2: '#065f46',
+      bgAngle: 135,
+      bgImageUrl: '',
+      overlayColor: '#022c22',
+      overlayOpacity: 0.45,
+      textColor: '#ffffff',
+      titleColor1: '#ffffff',
+      titleColor2: '#d4af37',
+      align: 'left',
+    });
+
+    const SAMPLE_HERO_INITIAL = {
+      enabled: true,
+      arabicText: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
+      badgeText: 'Bojong Wetan, Jamblang — Kabupaten Cirebon',
+      titleLine1: 'Yayasan Ar Rasyid',
+      titleLine2: 'Cirebon',
+      subtitle: 'Dakwah • Pendidikan • Sosial • Kemanusiaan',
+      description: 'Membangun generasi Qur’ani yang berilmu dan beradab melalui dakwah yang sejuk, pendidikan Islam formal & non-formal, serta layanan kemanusiaan yang amanah.',
+      cta1Label: 'Daftar Program',
+      cta1Link: 'modal:pendaftaran',
+      cta2Label: 'Layanan Baitul Mal / Donasi',
+      cta2Link: '#donasi',
+      captionText: 'Terdaftar & Berizin Resmi • {TAHUN}',
+      showCard: true,
+      cardTitle: 'Layanan Unggulan',
+      cardSubtitle: 'Terbuka untuk seluruh masyarakat',
+      cardListText: 'TKQ / TPQ & MDTU\nPondok Pesantren & Tahfidz\nKBIH (Haji & Umrah)\nBaitul Mal & Kesehatan Umat',
+      imageCaption: '',
+      miniStats: [
+        { value: '185+', label: 'Santri Aktif' },
+        { value: '10', label: 'Unit Program' },
+        { value: '450+', label: 'Penerima Manfaat' },
+      ],
+      showIllustration: true,
+      bgMode: 'gradient',
+      bgColor1: '#022c22',
+      bgColor2: '#065f46',
+      bgAngle: 135,
+      bgImageUrl: '',
+      overlayColor: '#022c22',
+      overlayOpacity: 0.45,
+      textColor: '#ffffff',
+      titleColor1: '#ffffff',
+      titleColor2: '#d4af37',
+      align: 'left',
+    };
+
+    // =========================================================================
+    // 2. STRUKTUR KONFIGURASI TERPUSAT: DEFAULT_SITE_CONFIG (IMMUTABLE)
+    // =========================================================================
+    const DEFAULT_SITE_CONFIG = Object.freeze({
+      brand: {
+        name: 'Yayasan Ar Rasyid Cirebon',
+        slogan: 'Dakwah • Pendidikan • Sosial • Kemanusiaan',
+        logoUrl: '',
+        monogram: 'أر',
+      },
+      theme: {
+        primary: '#065f46',
+        primaryDark: '#064e3b',
+        accent: '#d4af37',
+        bgSurface: '#f4f7f5',
+        cardSurface: '#ffffff',
+        surfaceAlt: '#f8fafc',
+        textMain: '#1e293b',
+        textMuted: '#64748b',
+        borderColor: '#e2e8f0',
+        navBg: '#ffffff',
+        navText: '#1e293b',
+        footerBg: '#022c22',
+        footerText: '#ecfdf5',
+        btnBg: '#065f46',
+        btnText: '#ffffff',
+        heroStart: '#022c22',
+        heroEnd: '#065f46',
+        heroOverlay: 0.45,
+        fontMain: "'Poppins', sans-serif",
+        fontHeading: "'Merriweather', serif",
+        fontArabic: "'Amiri', serif",
+        headingScale: 1,
+        bodySize: 15,
+        lineHeight: 1.6,
+        cardRadius: 16,
+        btnRadius: 12,
+        shadowLevel: 'soft',
+        containerMax: '1280px',
+        navMode: 'sticky',
+        customCss: '',
+      },
+      // Banner Awal KOSONG secara default agar tidak memengaruhi Banner Tambahan
+      heroInitial: deepClone(EMPTY_HERO_INITIAL),
+      sliderSettings: {
+        autoplay: true,
+        intervalSec: 6,
+        showArrows: true,
+        showDots: true,
+      },
+      // Banner Tambahan 100% independen dari heroInitial
+      extraBanners: [
+        {
+          id: 'bn-1',
+          enabled: true,
+          arabicText: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
+          badgeText: 'Bojong Wetan, Jamblang — Kabupaten Cirebon',
+          titleLine1: 'Yayasan Ar Rasyid',
+          titleLine2: 'Cirebon',
+          subtitle: 'Dakwah • Pendidikan • Sosial • Kemanusiaan',
+          description: 'Membangun generasi Qur’ani yang berilmu dan beradab melalui dakwah yang sejuk, pendidikan Islam formal & non-formal, pemberdayaan sosial, serta layanan kemanusiaan yang amanah.',
+          cta1Label: 'Daftar Program',
+          cta1Link: 'modal:pendaftaran',
+          cta2Label: 'Layanan Baitul Mal / Donasi',
+          cta2Link: '#donasi',
+          captionText: 'Melayani Umat dengan Amanah, Ikhlas & Profesional',
+          bgMode: 'gradient',
+          bgColor1: '#022c22',
+          bgColor2: '#065f46',
+          bgAngle: 135,
+          imageUrl: '',
+          overlayColor: '#022c22',
+          overlayOpacity: 0.2,
+          textColor: '#ecfdf5',
+          titleColor1: '#ffffff',
+          titleColor2: '#d4af37',
+          accentColor: '#d4af37',
+          align: 'left',
+          minHeight: 500,
+          showIllustration: true,
+        },
+        {
+          id: 'bn-2',
+          enabled: true,
+          arabicText: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
+          badgeText: 'Pendidikan Terpadu & Layanan Digital',
+          titleLine1: 'Generasi Qur’ani',
+          titleLine2: 'Berilmu & Beradab',
+          subtitle: 'TKQ/TPQ • MDTU/W/Ulya • Pondok Pesantren • KBIH',
+          description: 'Akses mudah pendaftaran santri baru, kalkulator zakat interaktif, jadwal bimbingan manasik KBIH, hingga portal aplikasi pembelajaran digital dalam satu website.',
+          cta1Label: 'Jelajahi Aplikasi Digital',
+          cta1Link: '#aplikasi',
+          cta2Label: 'Lihat Program Pendidikan',
+          cta2Link: '#pendidikan',
+          captionText: 'Terintegrasi dengan e-Raport & Sistem Administrasi Yayasan',
+          bgMode: 'gradient',
+          bgColor1: '#064e3b',
+          bgColor2: '#0f766e',
+          bgAngle: 120,
+          imageUrl: '',
+          overlayColor: '#022c22',
+          overlayOpacity: 0.2,
+          textColor: '#ecfdf5',
+          titleColor1: '#ffffff',
+          titleColor2: '#facc15',
+          accentColor: '#facc15',
+          align: 'left',
+          minHeight: 500,
+          showIllustration: true,
+        },
+      ],
+      hero: {
+        bgMode: 'gradient',
+        bgImageUrl: '',
+        bismillah: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
+        badge: 'Bojong Wetan, Jamblang — Kabupaten Cirebon',
+        title: 'Yayasan Ar Rasyid Cirebon',
+        subtitle: 'Membangun generasi Qur’ani yang berilmu dan beradab melalui dakwah yang sejuk, pendidikan Islam formal & non-formal, pemberdayaan sosial, serta layanan kemanusiaan yang amanah.',
+        align: 'left',
+        cta1Text: 'Daftar Program',
+        cta1Action: 'modal:pendaftaran',
+        cta2Text: 'Layanan Baitul Mal / Donasi',
+        cta2Action: '#donasi',
+      },
+      navigation: [
+        { id: 'nav-1', label: 'Beranda', type: 'section', target: 'hero', newTab: false, visible: true },
+        { id: 'nav-2', label: 'Tentang Kami', type: 'section', target: 'tentang', newTab: false, visible: true },
+        { id: 'nav-3', label: 'Program', type: 'section', target: 'pendidikan', newTab: false, visible: true },
+        { id: 'nav-4', label: 'Aplikasi & Layanan', type: 'section', target: 'aplikasi', newTab: false, visible: true },
+        { id: 'nav-5', label: 'Baitul Mal', type: 'section', target: 'donasi', newTab: false, visible: true },
+        { id: 'nav-6', label: 'Berita', type: 'section', target: 'berita', newTab: false, visible: true },
+        { id: 'nav-7', label: 'Kontak', type: 'section', target: 'kontak', newTab: false, visible: true },
+      ],
+      sections: [
+        { id: 'hero', label: 'Banner Utama (Hero)', visible: true },
+        { id: 'stats', label: 'Ringkasan Statistik Yayasan', visible: true },
+        { id: 'tentang', label: 'Tentang Kami & Legalitas', visible: true },
+        { id: 'dakwah', label: 'Pilar Dakwah & Pembinaan Umat', visible: true },
+        { id: 'pendidikan', label: 'Pilar Pendidikan Formal & Non-Formal', visible: true },
+        { id: 'sosial', label: 'Pilar Sosial, KBIH & Kesehatan', visible: true },
+        { id: 'aplikasi', label: 'Aplikasi & Layanan Digital (Web App Hub)', visible: true },
+        { id: 'donasi', label: 'Layanan Baitul Mal & Donasi', visible: true },
+        { id: 'berita', label: 'Berita & Galeri Kegiatan', visible: true },
+        { id: 'kontak', label: 'Kontak & Lokasi', visible: true },
+      ],
+      stats: [
+        { label: 'Santri & Siswa Aktif', value: '185+', icon: 'fa-user-graduate', note: 'TKQ/TPQ s.d. Pesantren' },
+        { label: 'Unit Program Aktif', value: '10', icon: 'fa-layer-group', note: 'Sesuai akta pendirian' },
+        { label: 'Jamaah Binaan', value: '260+', icon: 'fa-users', note: 'Majelis Ta’lim & KBIH' },
+        { label: 'Penerima Manfaat', value: '450+', icon: 'fa-hand-holding-heart', note: 'Yatim, dhuafa & warga' },
+      ],
+      about: {
+        sejarah: 'Yayasan Ar Rasyid Cirebon lahir dari semangat kebersamaan para ulama, tokoh masyarakat, dan pendidik di Desa Bojong Wetan, Kecamatan Jamblang, Kabupaten Cirebon. Berawal dari majelis ta’lim dan madrasah diniyah, kini yayasan terus bertumbuh menaungi pendidikan Al-Qur’an, pesantren, pembinaan pemuda, KBIH, Baitul Mal, serta pelayanan kesehatan umat.',
+        visi: 'Menjadi yayasan Islam yang unggul, amanah, dan profesional dalam dakwah, pendidikan terpadu, serta pemberdayaan sosial kemanusiaan menuju masyarakat yang religius dan sejahtera.',
+        misi: [
+          'Menyelenggarakan pendidikan Islam formal dan non-formal yang bermutu dan berakhlak mulia.',
+          'Menghidupkan syiar dakwah yang sejuk melalui majelis ta’lim dan pembinaan pemuda.',
+          'Memberikan bimbingan ibadah haji dan umrah (KBIH) sesuai tuntunan sunnah.',
+          'Mengelola dana ZISWAF Baitul Mal secara transparan dan tepat sasaran.',
+          'Menghadirkan pelayanan kesehatan dan aksi sosial kemanusiaan bagi masyarakat luas.',
+        ],
+        nilaiInti: ['Amanah', 'Ikhlas', 'Ukhuwah', 'Profesional', 'Bermanfaat'],
+        legalitas: [
+          { label: 'Akta Notaris Pendirian', value: 'Terdaftar & Aktif (Dapat diedit di CMS)' },
+          { label: 'SK Kemenkumham RI', value: 'AHU-00834.50.10.2014 (26 April 2014)' },
+          { label: 'NPWP Yayasan', value: 'Terdaftar (Dapat diedit di CMS)' },
+          { label: 'NSDT / Izin Operasional MDTU', value: '311232092224' },
+        ],
+        struktur: [
+          { kelompok: 'Pembina', jabatan: 'Ketua Pembina', nama: 'H. Pembina Yayasan' },
+          { kelompok: 'Pengawas', jabatan: 'Ketua Pengawas', nama: 'Pengawas Yayasan' },
+          { kelompok: 'Pengurus', jabatan: 'Ketua Yayasan', nama: 'Ketua Yayasan Ar Rasyid' },
+          { kelompok: 'Pengurus', jabatan: 'Sekretaris', nama: 'Sekretaris Yayasan' },
+          { kelompok: 'Pengurus', jabatan: 'Bendahara', nama: 'Bendahara Yayasan' },
+          { kelompok: 'Kepala Unit', jabatan: 'Kepala MDTU & Pendidikan', nama: 'Suparno' },
+        ],
+      },
+      pillars: {
+        dakwah: {
+          title: 'Dakwah & Pembinaan Umat',
+          subtitle: 'Menghidupkan syiar Islam yang sejuk, moderat, dan membumi bagi seluruh lapisan masyarakat Cirebon.',
+          items: [
+            { id: 'dk1', nama: 'Majelis Ta’lim Rutin', kategori: 'Dakwah', icon: 'fa-mosque', ringkas: 'Pengajian rutin bapak-bapak, ibu-ibu, dan kajian umum bersama para asatidz.', jadwal: 'Kamis Malam (19.30) & Jumat Siang (13.30)', syarat: 'Terbuka untuk umum', deskripsi: 'Kajian tafsir, fiqih ibadah sehari-hari, dzikir bersama, dan pembinaan akhlak keluarga untuk mempererat ukhuwah Islamiyah.' },
+            { id: 'dk2', nama: 'Pembinaan Pemuda & Olahraga', kategori: 'Kepemudaan', icon: 'fa-futbol', ringkas: 'Remaja masjid, latihan futsal, bulu tangkis, kepemimpinan, dan turnamen.', jadwal: 'Sabtu & Ahad Sore (15.30 WIB)', syarat: 'Usia 13–30 tahun', deskripsi: 'Wadah positif bagi generasi muda Bojong Wetan untuk menyalurkan bakat olahraga sekaligus aktif memakmurkan masjid.' },
+          ],
+        },
+        pendidikan: {
+          title: 'Pendidikan Formal & Non-Formal',
+          subtitle: 'Pendidikan Islam berjenjang untuk mencetak generasi Qur’ani, berilmu luas, dan berakhlakul karimah.',
+          items: [
+            { id: 'pd1', nama: 'TKQ / TPQ Ar Rasyid', kategori: 'Non-Formal', icon: 'fa-book-quran', ringkas: 'Pembelajaran Al-Qur’an usia dini metode Iqro/Tilawah, doa harian, dan adab.', jadwal: 'Senin–Sabtu, 14.00–16.00 WIB', syarat: 'Usia 4–12 th, FC KK & Akta', deskripsi: 'Membimbing anak-anak mencintai Al-Qur’an sejak dini dengan metode menyenangkan dan guru yang sabar.' },
+            { id: 'pd2', nama: 'MDTU Ar Rasyid', kategori: 'Non-Formal', icon: 'fa-school', ringkas: 'Madrasah Diniyah Takmiliyah Ula (Kelas 1–4) pelengkap SD/MI.', jadwal: 'Senin–Sabtu, 14.00–16.30 WIB', syarat: 'Siswa SD/MI, FC KK, Akta, Pas Foto', deskripsi: 'Kurikulum diniyah terpadu mencakup Al-Qur’an, Hadits, Aqidah, Akhlak, Fiqih, Tarikh Islam, dan Bahasa Arab.' },
+            { id: 'pd3', nama: 'MDTW & MDTUlya', kategori: 'Non-Formal', icon: 'fa-book-open', ringkas: 'Jenjang Wustha (SMP/MTs) dan Ulya (SMA/MA) pendalaman kitab & dakwah.', jadwal: 'Sore & Ba’da Maghrib', syarat: 'Lulusan MDTU / Siswa SMP-SMA', deskripsi: 'Memperkuat pemahaman fiqih, nahwu-sharaf, dan kaderisasi dai muda yang siap terjun di masyarakat.' },
+            { id: 'pd4', nama: 'Pondok Pesantren & Tahfidz', kategori: 'Pesantren', icon: 'fa-mosque', ringkas: 'Program asrama dan halaqah tahfidz Al-Qur’an intensif (ziyadah & muraja’ah).', jadwal: 'Halaqah Subuh & Maghrib', syarat: 'FC KK, Akta, KTP Wali', deskripsi: 'Pendampingan hafalan Juz 30 hingga 30 Juz dengan penguatan tajwid, fashahah, dan pembinaan karakter santri.' },
+            { id: 'pd5', nama: 'PAUD / TK & SD/MI Islam', kategori: 'Formal', icon: 'fa-child', ringkas: 'Pengembangan pendidikan formal berbasis karakter Islami dan sains dasar.', jadwal: 'Pengembangan Tahap Berikutnya', syarat: 'Menyusul sesuai pengumuman', deskripsi: 'Rencana strategis yayasan untuk menghadirkan sekolah formal terpadu bagi masyarakat Kecamatan Jamblang.' },
+            { id: 'pd6', nama: 'SMP/MTs & SMA/MA Terpadu', kategori: 'Formal', icon: 'fa-graduation-cap', ringkas: 'Rencana pendidikan menengah terpadu berbasis pesantren modern.', jadwal: 'Pengembangan Tahap Berikutnya', syarat: 'Menyusul sesuai pengumuman', deskripsi: 'Integrasi kurikulum nasional dengan penguatan tahfidz Al-Qur’an dan kepemimpinan.' },
+          ],
+        },
+        sosial: {
+          title: 'Sosial, Kemanusiaan, KBIH & Kesehatan',
+          subtitle: 'Hadir nyata memberi solusi melalui bimbingan ibadah haji, pengelolaan ZISWAF amanah, dan layanan kesehatan umat.',
+          items: [
+            { id: 'so1', nama: 'KBIH (Haji & Umrah)', kategori: 'Haji & Umrah', icon: 'fa-kaaba', ringkas: 'Kelompok Bimbingan Ibadah Haji & Umrah teori dan praktik lapangan.', jadwal: 'Bulanan & Intensif Pra-Keberangkatan', syarat: 'FC KTP, KK, Pas Foto, Bukti Porsi', deskripsi: 'Membimbing jamaah agar memahami rukun, wajib, dan sunnah haji/umrah sehingga ibadah menjadi mabrur.' },
+            { id: 'so2', nama: 'Baitul Mal (ZISWAF & Sosial)', kategori: 'ZISWAF', icon: 'fa-hand-holding-dollar', ringkas: 'Pengelolaan Zakat, Infak, Sedekah, Wakaf, beasiswa santri & santunan yatim.', jadwal: 'Layanan Setiap Hari', syarat: 'Terbuka untuk donatur & mustahik', deskripsi: 'Penyaluran amanah dan transparan untuk meringankan beban saudara yang membutuhkan dan mendukung pendidikan santri.' },
+            { id: 'so3', nama: 'Pelayanan Kesehatan & Ambulans', kategori: 'Kesehatan', icon: 'fa-notes-medical', ringkas: 'Bakti sosial cek tensi & gula darah gratis, penyuluhan, dan ambulans umat.', jadwal: 'Baksos Berkala & Siaga Darurat', syarat: 'Terbuka untuk masyarakat umum', deskripsi: 'Kolaborasi bersama tenaga medis relawan untuk menghadirkan akses kesehatan dasar gratis bagi warga sekitar.' },
+          ],
+        },
+      },
+      apps: [
+        {
+          id: 'app-1',
+          name: 'Pendaftaran Santri & Jamaah Online',
+          category: 'PPDB & Layanan',
+          badge: 'Aktif',
+          icon: 'fa-user-plus',
+          color: '#065f46',
+          description: 'Formulir terpadu untuk pendaftaran santri TKQ/TPQ, MDTU/W/Ulya, Pesantren, Jamaah KBIH, serta Pemuda & Olahraga.',
+          mode: 'builtin:pendaftaran', // builtin:pendaftaran | builtin:zakat | builtin:kbih | builtin:donasi | iframe | new_tab
+          url: '',
+          active: true,
+        },
+        {
+          id: 'app-2',
+          name: 'Kalkulator Zakat & Baitul Mal',
+          category: 'Keuangan & ZISWAF',
+          badge: 'Interaktif',
+          icon: 'fa-calculator',
+          color: '#b45309',
+          description: 'Hitung kewajiban Zakat Penghasilan, Zakat Mal, dan Zakat Fitrah secara cepat lengkap dengan rekening resmi yayasan.',
+          mode: 'builtin:zakat',
+          url: '',
+          active: true,
+        },
+        {
+          id: 'app-3',
+          name: 'Aplikasi Pembelajaran & Administrasi',
+          category: 'Pendidikan',
+          badge: 'Web App',
+          icon: 'fa-laptop-code',
+          color: '#0f766e',
+          description: 'Portal terpadu e-Raport, e-Tahfidz, dan administrasi guru MDTU Ar Rasyid. Hubungkan URL aplikasi Anda melalui CMS.',
+          mode: 'iframe',
+          url: '',
+          active: true,
+        },
+        {
+          id: 'app-4',
+          name: 'Perpustakaan Digital Ar Rasyid',
+          category: 'Literasi',
+          badge: 'Baru',
+          icon: 'fa-book-open-reader',
+          color: '#1d4ed8',
+          description: 'Koleksi e-book keislaman, kitab kuning PDF, dan modul belajar santri. Ganti tautan di CMS sesuai URL perpustakaan Anda.',
+          mode: 'new_tab',
+          url: 'https://example.com',
+          active: true,
+        },
+        {
+          id: 'app-5',
+          name: 'Bimbingan & Jadwal Manasik KBIH',
+          category: 'Haji & Umrah',
+          badge: 'Info Resmi',
+          icon: 'fa-kaaba',
+          color: '#047857',
+          description: 'Informasi tahapan bimbingan manasik teori & praktik bagi calon jamaah haji dan umrah binaan Yayasan Ar Rasyid.',
+          mode: 'builtin:kbih',
+          url: '',
+          active: true,
+        },
+        {
+          id: 'app-6',
+          name: 'Transparansi Donasi & Wakaf',
+          category: 'Keuangan & ZISWAF',
+          badge: 'Amanah',
+          icon: 'fa-hand-holding-heart',
+          color: '#9333ea',
+          description: 'Pantau perkembangan kampanye beasiswa santri, pembangunan ruang kelas, dan konfirmasi transfer donasi Anda.',
+          mode: 'builtin:donasi',
+          url: '',
+          active: true,
+        },
+      ],
+      campaigns: [
+        { id: 'c1', title: 'Beasiswa Santri Yatim & Dhuafa', category: 'Sedekah', description: 'Bantuan syahriah dan kitab belajar bagi santri berprestasi yang membutuhkan.', target: 25000000, collected: 15250000, donors: 31 },
+        { id: 'c2', title: 'Pembangunan Ruang Kelas Diniyah', category: 'Wakaf', description: 'Perluasan ruang belajar yang nyaman dan layak untuk santri TKQ/TPQ & MDTU.', target: 100000000, collected: 44500000, donors: 48 },
+        { id: 'c3', title: 'Wakaf Mushaf Al-Qur’an & Kitab', category: 'Wakaf', description: 'Pengadaan mushaf tahfidz dan kitab rujukan santri Pondok Pesantren.', target: 15000000, collected: 9800000, donors: 22 },
+      ],
+      bankAccounts: [
+        { bank: 'Bank Syariah Indonesia (BSI)', number: '7123456789', holder: 'Yayasan Ar Rasyid Cirebon' },
+        { bank: 'Bank BJB Syariah', number: '0098765432100', holder: 'Baitul Mal Ar Rasyid Cirebon' },
+      ],
+      news: [
+        { id: 'n1', title: 'Evaluasi Hafalan Al-Qur’an Santri Berlangsung Khidmat', category: 'Belajar Santri', date: '2026-12-18', icon: 'fa-book-quran', summary: 'Puluhan santri TKQ/TPQ dan Rumah Tahfidz mengikuti evaluasi muraja’ah akhir tahun bersama wali santri.', content: 'Kegiatan evaluasi hafalan akhir tahun di Yayasan Ar Rasyid Cirebon berlangsung penuh semangat dan kekeluargaan. Para santri membacakan hafalan surat pendek dan Juz 30 di hadapan para ustadz serta orang tua yang turut hadir memberikan doa.' },
+        { id: 'n2', title: 'Bakti Sosial Kesehatan Gratis Melayani Warga Jamblang', category: 'Baksos Kesehatan', date: '2026-12-10', icon: 'fa-notes-medical', summary: 'Pemeriksaan tensi, gula darah, dan pembagian vitamin diberikan gratis kepada lansia dan warga.', content: 'Sebagai wujud nyata pilar kemanusiaan, Yayasan Ar Rasyid bersama tim relawan medis menyelenggarakan pemeriksaan kesehatan gratis di halaman aula yayasan di Desa Bojong Wetan, Kecamatan Jamblang, Kabupaten Cirebon.' },
+        { id: 'n3', title: 'KBIH Ar Rasyid Buka Bimbingan Manasik Haji Terpadu', category: 'Manasik Haji', date: '2026-12-02', icon: 'fa-kaaba', summary: 'Pendaftaran bimbingan manasik teori dan praktik lapangan resmi dibuka bagi calon jamaah.', content: 'Kelompok Bimbingan Ibadah Haji dan Umrah (KBIH) Ar Rasyid kembali membuka kelas bimbingan manasik terstruktur guna membekali calon jamaah dengan pemahaman ilmu manasik serta kesiapan mental dan fisik.' },
+        { id: 'n4', title: 'Turnamen Futsal Persahabatan Pemuda Ar Rasyid', category: 'Olahraga Pemuda', date: '2026-11-24', icon: 'fa-futbol', summary: 'Puluhan tim pemuda sekitar Jamblang berpartisipasi mempererat ukhuwah Islamiyah.', content: 'Divisi Pembinaan Pemuda & Olahraga Yayasan Ar Rasyid Cirebon sukses menggelar turnamen futsal persahabatan yang menjunjung tinggi sportivitas dan persaudaraan antar remaja masjid.' },
+      ],
+      contact: {
+        address: 'Jl. Swakarya No. 9 RT 002 RW 002, Desa Bojong Wetan, Kecamatan Jamblang, Kabupaten Cirebon, Jawa Barat',
+        email: 'info@yayasanarrasyidcirebon.org',
+        hours: 'Senin – Sabtu: 08.00 – 16.00 WIB',
+        mapsEmbedUrl: 'https://maps.google.com/maps?q=Bojong%20Wetan%20Jamblang%20Cirebon&t=&z=14&ie=UTF8&iwloc=&output=embed',
+        whatsappUnits: [
+          { unit: 'Layanan Utama / Sekretariat', number: '6281234567890' },
+          { unit: 'Pendidikan (TKQ/TPQ & MDTU)', number: '6281234567891' },
+          { unit: 'KBIH (Haji & Umrah)', number: '6281234567892' },
+          { unit: 'Baitul Mal & ZISWAF', number: '6281234567893' },
+          { unit: 'Kesehatan & Ambulans', number: '6281234567894' },
+        ],
+        social: {
+          instagram: 'https://instagram.com/',
+          youtube: 'https://youtube.com/',
+          facebook: 'https://facebook.com/',
+          tiktok: 'https://tiktok.com/',
+        },
+      },
+      security: {
+        adminPassword: 'admin123', // Untuk uji coba lokal. Produksi: gunakan Supabase Auth.
+      },
+    });
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function deepMerge(base, override) {
+      if (!override || typeof override !== 'object' || Array.isArray(override)) return deepClone(base);
+      const out = deepClone(base);
+      for (const key of Object.keys(override)) {
+        const bVal = out[key];
+        const oVal = override[key];
+        if (Array.isArray(oVal)) {
+          out[key] = deepClone(oVal);
+        } else if (oVal && typeof oVal === 'object' && bVal && typeof bVal === 'object' && !Array.isArray(bVal)) {
+          out[key] = deepMerge(bVal, oVal);
+        } else if (oVal !== undefined) {
+          out[key] = oVal;
+        }
+      }
+      return out;
+    }
+
+    let siteConfig = deepClone(DEFAULT_SITE_CONFIG);
+    let operationalData = loadOperationalData();
+
+    function loadOperationalData() {
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        registrations: [
+          { id: 'REG-2026-1001', date: '2026-12-20', unit: 'MDTU Ar Rasyid', name: 'Salma Aulia Putri', gender: 'Perempuan', ttl: 'Cirebon, 12 Mei 2016', wa: '081234567001', parent: 'Hidayat', address: 'Bojong Wetan', status: 'Menunggu', docs: {} },
+        ],
+        donations: [
+          { id: 'DON-2026-101', date: '2026-12-22', name: 'Hamba Allah', wa: '081234567099', campaignId: 'c1', program: 'Beasiswa Santri Yatim & Dhuafa', category: 'Sedekah', amount: 500000, status: 'Menunggu' },
+        ],
+        messages: [
+          { id: 'MSG-101', date: '2026-12-21', name: 'Bpk. Hendra', wa: '081234567022', subject: 'Info Pendaftaran MDTU', text: 'Assalamu’alaikum, apakah pendaftaran santri baru MDTU masih dibuka untuk semester depan?', status: 'Belum Dibaca' },
+        ],
+      };
+    }
+
+    function saveOperationalData() {
+      try {
+        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(operationalData));
+      } catch (e) {
+        showToast('Penyimpanan data lokal penuh. Hapus sebagian lampiran besar.', 'error');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // FUNGSI TERPISAH: loadConfigFromDatabase & saveConfigToDatabase
+    // -------------------------------------------------------------------------
+    async function loadConfigFromDatabase() {
+      let loaded = null;
+      let mode = 'local';
+
+      if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from(SUPABASE_CONFIG.TABLE_NAME)
+            .select('config')
+            .eq('id', SUPABASE_CONFIG.RECORD_ID)
+            .single();
+          if (!error && data && data.config) {
+            loaded = data.config;
+            mode = 'supabase';
+          }
+        } catch (err) {
+          console.warn('Supabase load gagal, fallback ke localStorage:', err);
+        }
+      }
+
+      if (!loaded) {
+        try {
+          const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (err) {
+          console.warn('localStorage parse gagal, gunakan default:', err);
+        }
+      }
+
+      siteConfig = loaded ? deepMerge(DEFAULT_SITE_CONFIG, loaded) : deepClone(DEFAULT_SITE_CONFIG);
+      applyCssVariables();
+      return { ok: true, mode };
+    }
+
+    async function saveConfigToDatabase(configObj) {
+      const timestamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      try {
+        localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(configObj));
+      } catch (err) {
+        return {
+          ok: false,
+          mode: 'local',
+          message: 'Kuota localStorage penuh! Kecilkan ukuran gambar banner/logo.',
+          timestamp,
+        };
+      }
+
+      if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient) {
+        try {
+          const { error } = await supabaseClient
+            .from(SUPABASE_CONFIG.TABLE_NAME)
+            .upsert({
+              id: SUPABASE_CONFIG.RECORD_ID,
+              config: configObj,
+              updated_at: new Date().toISOString(),
+            });
+          if (error) throw error;
+          return {
+            ok: true,
+            mode: 'supabase',
+            message: 'Tersimpan ke LocalStorage & Supabase Cloud.',
+            timestamp,
+          };
+        } catch (err) {
+          return {
+            ok: true,
+            mode: 'local',
+            message: 'Tersimpan lokal (sinkronisasi Supabase tertunda: ' + (err.message || 'error') + ').',
+            timestamp,
+          };
+        }
+      }
+
+      return {
+        ok: true,
+        mode: 'local',
+        message: 'Tersimpan Otomatis • LocalStorage',
+        timestamp,
+      };
+    }
+
+    // =========================================================================
+    // 3. STATE UI & UTILITAS
+    // =========================================================================
+    const ui = {
+      mobileMenuOpen: false,
+      appFilter: 'Semua',
+      appSearch: '',
+      newsFilter: 'Semua',
+      zakatTab: 'mal',
+      cmsOpen: false,
+      cmsLoggedIn: false,
+      cmsTab: 'dashboard', // dashboard | appearance | heroInitial | extraBanners | layout | menu | apps | content | contact | security | inbox
+      cmsSidebarOpen: false,
+      cmsContentSub: 'dakwah',
+      autoSave: true,
+      dirty: false,
+      saveLabel: 'Tersimpan Otomatis • LocalStorage',
+      logoClicks: 0,
+      logoTimer: null,
+      editingAppId: null,
+      editingNewsId: null,
+      iframeFullscreen: false,
+      activeSlide: 0,
+      editingBannerId: null,
+    };
+
+    let _sliderTimer = null;
+
+    function exactStr(v) {
+      return v !== undefined && v !== null ? String(v) : '';
+    }
+
+    function resolveText(tpl) {
+      const s = exactStr(tpl);
+      if (!s) return '';
+      const map = {
+        YAYASAN: exactStr(siteConfig.brand?.name),
+        LOKASI: 'Bojong Wetan, Jamblang, Cirebon',
+        TAHUN: String(new Date().getFullYear()),
+        TELEPON: exactStr(siteConfig.contact?.whatsappUnits?.[0]?.number),
+      };
+      return s.replace(/\{([A-Z_]+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(map, k) ? map[k] : m));
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[m]));
+    }
+
+    function rp(num) {
+      return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function applyCssVariables() {
+      const t = siteConfig.theme;
+      const root = document.documentElement;
+      const shadowMap = {
+        none: 'none',
+        soft: '0 4px 16px -4px rgba(15, 23, 42, 0.08)',
+        medium: '0 10px 25px -5px rgba(15, 23, 42, 0.14)',
+        strong: '0 20px 35px -8px rgba(15, 23, 42, 0.22)',
+      };
+      root.style.setProperty('--primary', t.primary || '#065f46');
+      root.style.setProperty('--primary-dark', t.primaryDark || '#064e3b');
+      root.style.setProperty('--accent', t.accent || '#d4af37');
+      root.style.setProperty('--bg-surface', t.bgSurface || '#f4f7f5');
+      root.style.setProperty('--card-surface', t.cardSurface || '#ffffff');
+      root.style.setProperty('--surface-alt', t.surfaceAlt || '#f8fafc');
+      root.style.setProperty('--text-main', t.textMain || '#1e293b');
+      root.style.setProperty('--text-muted', t.textMuted || '#64748b');
+      root.style.setProperty('--border-color', t.borderColor || '#e2e8f0');
+      root.style.setProperty('--nav-bg', t.navBg || '#ffffff');
+      root.style.setProperty('--nav-text', t.navText || '#1e293b');
+      root.style.setProperty('--footer-bg', t.footerBg || '#022c22');
+      root.style.setProperty('--footer-text', t.footerText || '#ecfdf5');
+      root.style.setProperty('--btn-bg', t.btnBg || t.primary || '#065f46');
+      root.style.setProperty('--btn-text', t.btnText || '#ffffff');
+      root.style.setProperty('--hero-start', t.heroStart || '#022c22');
+      root.style.setProperty('--hero-end', t.heroEnd || '#065f46');
+      root.style.setProperty('--hero-overlay', String(t.heroOverlay ?? 0.45));
+      root.style.setProperty('--font-main', t.fontMain || "'Poppins', sans-serif");
+      root.style.setProperty('--font-heading', t.fontHeading || "'Merriweather', serif");
+      root.style.setProperty('--font-arabic', t.fontArabic || "'Amiri', serif");
+      root.style.setProperty('--heading-scale', String(t.headingScale ?? 1));
+      root.style.setProperty('--body-size', (t.bodySize || 15) + 'px');
+      root.style.setProperty('--line-height', String(t.lineHeight || 1.6));
+      root.style.setProperty('--card-radius', (t.cardRadius ?? 16) + 'px');
+      root.style.setProperty('--btn-radius', (t.btnRadius ?? 12) + 'px');
+      root.style.setProperty('--shadow-card', shadowMap[t.shadowLevel] || shadowMap.soft);
+      root.style.setProperty('--container-max', t.containerMax || '1280px');
+
+      const cssEl = document.getElementById('custom-theme-css');
+      if (cssEl) cssEl.textContent = exactStr(t.customCss);
+    }
+
+    async function markConfigChanged(refreshPreview = true) {
+      applyCssVariables();
+      ui.dirty = true;
+      if (ui.autoSave) {
+        const res = await saveConfigToDatabase(siteConfig);
+        ui.dirty = !res.ok;
+        ui.saveLabel = res.ok ? `${res.mode === 'supabase' ? 'Tersimpan • Supabase' : 'Tersimpan Otomatis • LocalStorage'} (${res.timestamp})` : res.message;
+      } else {
+        ui.saveLabel = 'Perubahan Belum Disimpan';
+      }
+      updateSaveStatusBadge();
+      if (refreshPreview) refreshHeroMiniPreview();
+    }
+
+    function updateSaveStatusBadge() {
+      const el = document.getElementById('cms-save-badge');
+      if (!el) return;
+      el.innerHTML = `<i class="fa-solid ${ui.dirty ? 'fa-circle-exclamation text-amber-500' : 'fa-circle-check text-emerald-600'}"></i> <span>${esc(ui.saveLabel)}</span>`;
+      el.className = `inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full border ${
+        ui.dirty ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      }`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-root');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-800 border-amber-400 text-white',
+        error: 'bg-rose-700 border-rose-300 text-white',
+        warning: 'bg-amber-600 border-amber-200 text-white',
+        info: 'bg-slate-800 border-sky-400 text-white',
+      };
+      const icon = type === 'error' ? 'fa-circle-xmark' : type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-check';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto animate-modal border-l-4 rounded-xl px-4 py-3 shadow-xl text-xs font-semibold flex items-center gap-2.5 ${styles[type] || styles.success}`;
+      el.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span class="flex-1">${esc(message)}</span><button type="button" onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    function openModal(html, maxWidthClass = 'max-w-2xl', extraClass = '') {
+      const root = document.getElementById('modal-root');
+      root.className = 'fixed inset-0 z-[140] flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-2 sm:p-5 overflow-y-auto';
+      root.innerHTML = `<div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full ${maxWidthClass} max-h-[94vh] overflow-y-auto my-auto ${extraClass}">${html}</div>`;
+    }
+
+    function closeModal() {
+      ui.iframeFullscreen = false;
+      const root = document.getElementById('modal-root');
+      root.className = 'fixed inset-0 z-[140] hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto';
+      root.innerHTML = '';
+    }
+
+    function openConfirmModal(title, message, onConfirm, confirmText = 'Ya, Lanjutkan') {
+      window._pendingConfirmFn = onConfirm;
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">${esc(title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">${esc(message)}</p>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">Batal</button>
+            <button type="button" onclick="const fn=window._pendingConfirmFn; closeModal(); if(fn) fn();" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">${esc(confirmText)}</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function copyText(text, label = 'Teks') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} berhasil disalin ke clipboard.`);
+      } catch (e) {
+        showToast('Gagal menyalin otomatis. Silakan salin manual.', 'warning');
+      }
+      ta.remove();
+    }
+
+    function compressImageFile(file, maxWidth = 1280, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve('');
+          img.src = e.target.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderLogo(size = 42) {
+      if (siteConfig.brand.logoUrl) {
+        return `<img src="${esc(siteConfig.brand.logoUrl)}" alt="Logo" style="width:${size}px;height:${size}px" class="object-contain rounded-xl shrink-0 bg-white/90 p-0.5 shadow-sm" />`;
+      }
+      return `
+      <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0 drop-shadow-sm">
+        <rect width="64" height="64" rx="16" fill="var(--primary)"/>
+        <rect x="3" y="3" width="58" height="58" rx="13" stroke="var(--accent)" stroke-width="2" stroke-opacity="0.9"/>
+        <text x="32" y="42" text-anchor="middle" fill="var(--accent)" font-family="Amiri, serif" font-size="29" font-weight="700">${esc(siteConfig.brand.monogram || 'أر')}</text>
+      </svg>`;
+    }
+
+    function renderHeroIllustrationSvg() {
+      return `
+      <svg viewBox="0 0 460 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto max-w-md mx-auto drop-shadow-2xl">
+        <circle cx="230" cy="155" r="130" fill="#ffffff" fill-opacity="0.06"/>
+        <circle cx="230" cy="155" r="102" stroke="var(--accent)" stroke-opacity="0.35" stroke-dasharray="6 6"/>
+        <!-- Bulan Sabit & Bintang -->
+        <path d="M352 60c-12 2-22 12-22 25 0 14 11 25 25 25 8 0 15-4 20-10-4 2-8 3-13 3-14 0-25-11-25-25 0-8 4-14 15-18Z" fill="var(--accent)"/>
+        <circle cx="378" cy="70" r="3" fill="var(--accent)"/>
+        <!-- Menara Kiri & Kanan -->
+        <rect x="82" y="135" width="22" height="135" rx="3" fill="#ecfdf5" stroke="var(--accent)" stroke-width="1.5"/>
+        <path d="M78 135l15-26 15 26H78Z" fill="var(--accent)"/>
+        <rect x="356" y="135" width="22" height="135" rx="3" fill="#ecfdf5" stroke="var(--accent)" stroke-width="1.5"/>
+        <path d="M352 135l15-26 15 26h-30Z" fill="var(--accent)"/>
+        <!-- Kubah Utama -->
+        <path d="M135 190C135 118 188 86 230 62C272 86 325 118 325 190H135Z" fill="#047857" stroke="var(--accent)" stroke-width="2.5"/>
+        <circle cx="230" cy="46" r="5" fill="var(--accent)"/>
+        <line x1="230" y1="51" x2="230" y2="62" stroke="var(--accent)" stroke-width="3"/>
+        <!-- Bangunan Utama -->
+        <rect x="112" y="190" width="236" height="80" rx="6" fill="#ecfdf5" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M198 270v-44c0-17 14-29 32-29s32 12 32 29v44h-64Z" fill="var(--primary-dark)"/>
+        <path d="M142 246v-20c0-8 7-14 15-14s15 6 15 14v20h-30Z" fill="var(--primary)" fill-opacity="0.85"/>
+        <path d="M288 246v-20c0-8 7-14 15-14s15 6 15 14v20h-30Z" fill="var(--primary)" fill-opacity="0.85"/>
+        <!-- Lentera Emas -->
+        <line x1="158" y1="155" x2="158" y2="178" stroke="var(--accent)" stroke-width="1.5"/>
+        <circle cx="158" cy="182" r="5" fill="var(--accent)"/>
+        <line x1="302" y1="155" x2="302" y2="178" stroke="var(--accent)" stroke-width="1.5"/>
+        <circle cx="302" cy="182" r="5" fill="var(--accent)"/>
+        <!-- Dasar Emas -->
+        <rect x="52" y="268" width="356" height="9" rx="4.5" fill="var(--accent)"/>
+      </svg>`;
+    }
+
+    function scrollToSection(id) {
+      ui.mobileMenuOpen = false;
+      const el = document.getElementById('sec-' + id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      render();
+    }
+
+    function handleActionString(action) {
+      ui.mobileMenuOpen = false;
+      if (!action) return;
+      if (action === 'modal:pendaftaran') return openRegistrationModal();
+      if (action === 'modal:zakat') return openZakatModal();
+      if (action === 'modal:kbih') return openKbihModal();
+      if (action === 'modal:donasi') return scrollToSection('donasi');
+      if (action.startsWith('#')) return scrollToSection(action.slice(1));
+      if (action.startsWith('http://') || action.startsWith('https://')) {
+        window.open(action, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function handleNavMenuClick(menu) {
+      ui.mobileMenuOpen = false;
+      if (menu.type === 'section') {
+        scrollToSection(menu.target);
+      } else if (menu.type === 'modal') {
+        handleActionString('modal:' + menu.target);
+      } else if (menu.type === 'url') {
+        if (menu.newTab) window.open(menu.target, '_blank', 'noopener,noreferrer');
+        else window.location.href = menu.target;
+      }
+    }
+
+    function handleLogoClick() {
+      ui.logoClicks++;
+      clearTimeout(ui.logoTimer);
+      if (ui.logoClicks >= 3) {
+        ui.logoClicks = 0;
+        openAdminEntry();
+      } else {
+        ui.logoTimer = setTimeout(() => { ui.logoClicks = 0; }, 750);
+      }
+    }
+
+    // =========================================================================
+    // 4. FRONT-END WEBSITE PUBLIK (HEADER, SECTIONS, FOOTER)
+    // =========================================================================
+    function renderHeader() {
+      const navMode = siteConfig.theme?.navMode === 'static' ? 'relative' : 'sticky top-0';
+      const navItems = (siteConfig.navigation || [])
+        .map((m, idx) => ({ m, idx }))
+        .filter(({ m }) => m && m.visible);
+
+      return `
+      <header class="${navMode} z-50 border-b backdrop-blur-md shadow-sm" style="background-color:var(--nav-bg); color:var(--nav-text); border-color:var(--border-color);">
+        <div class="mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4" style="max-width:var(--container-max);">
+          <button type="button" onclick="handleLogoClick()" class="flex items-center gap-2.5 text-left min-w-0 shrink-0 focus:outline-none">
+            ${renderLogo(40)}
+            <div class="min-w-0 leading-tight">
+              <div class="font-heading font-bold text-sm sm:text-base truncate" style="color:var(--nav-text);">${esc(siteConfig.brand.name)}</div>
+              <div class="text-[10px] font-medium truncate opacity-75">${esc(siteConfig.brand.slogan || 'Bojong Wetan, Jamblang — Cirebon')}</div>
+            </div>
+          </button>
+
+          <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 text-xs font-semibold">
+            ${navItems.map(({ m, idx }) => `
+              <button type="button" onclick="handleNavMenuClick(siteConfig.navigation[${idx}])" class="px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-primary transition whitespace-nowrap">
+                ${esc(m.label)}
+              </button>
+            `).join('')}
+          </nav>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openRegistrationModal()" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold shadow-sm hover:opacity-95 transition" style="background-color:var(--btn-bg); color:var(--btn-text); border-radius:var(--btn-radius);">
+              <i class="fa-solid fa-file-signature"></i> Daftar
+            </button>
+            <button type="button" onclick="ui.mobileMenuOpen=!ui.mobileMenuOpen; render();" aria-label="Menu navigasi" class="lg:hidden w-10 h-10 rounded-xl border flex items-center justify-center text-sm" style="border-color:var(--border-color);">
+              <i class="fa-solid ${ui.mobileMenuOpen ? 'fa-xmark' : 'fa-bars'}"></i>
+            </button>
+          </div>
+        </div>
+
+        ${ui.mobileMenuOpen ? `
+          <div class="lg:hidden border-t px-4 py-3 space-y-1 shadow-lg" style="background-color:var(--nav-bg); border-color:var(--border-color);">
+            ${navItems.map(({ m, idx }) => `
+              <button type="button" onclick="handleNavMenuClick(siteConfig.navigation[${idx}])" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-50 hover:text-primary transition">
+                ${esc(m.label)}
+              </button>
+            `).join('')}
+            <button type="button" onclick="ui.mobileMenuOpen=false; openRegistrationModal();" class="w-full mt-2 py-2.5 text-sm font-bold shadow-sm" style="background-color:var(--btn-bg); color:var(--btn-text); border-radius:var(--btn-radius);">
+              <i class="fa-solid fa-file-signature mr-1.5"></i> Daftar Program
+            </button>
+          </div>
+        ` : ''}
+      </header>`;
+    }
+
+    function renderHeroInitialHtml(isMini = false) {
+      const h = siteConfig.heroInitial || EMPTY_HERO_INITIAL;
+      if (!isMini && !h.enabled) return '';
+
+      const arabic = resolveText(h.arabicText);
+      const badge = resolveText(h.badgeText);
+      const t1 = resolveText(h.titleLine1);
+      const t2 = resolveText(h.titleLine2);
+      const sub = resolveText(h.subtitle);
+      const desc = resolveText(h.description);
+      const c1Label = resolveText(h.cta1Label);
+      const c2Label = resolveText(h.cta2Label);
+      const caption = resolveText(h.captionText);
+      const imgCap = resolveText(h.imageCaption);
+      const cardTitle = resolveText(h.cardTitle);
+      const cardSub = resolveText(h.cardSubtitle);
+      const cardLines = exactStr(h.cardListText).split('\n').map((x) => x.trim()).filter(Boolean);
+      const miniStats = Array.isArray(h.miniStats) ? h.miniStats.filter((st) => exactStr(st?.value).trim() || exactStr(st?.label).trim()) : [];
+
+      const hasAnyContent = Boolean(
+        arabic || badge || t1 || t2 || sub || desc || c1Label || c2Label || caption ||
+        h.bgImageUrl || miniStats.length || (h.showCard && (cardTitle || cardSub || cardLines.length)) || h.showIllustration
+      );
+      if (!hasAnyContent) {
+        return isMini ? `<div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-500">Banner Awal sedang kosong (tidak akan merender elemen atau jarak apa pun di halaman utama).</div>` : '';
+      }
+
+      const alignCls = h.align === 'center' ? 'text-center items-center' : h.align === 'right' ? 'text-right items-end' : 'text-left items-start';
+      const btnJustify = h.align === 'center' ? 'justify-center' : h.align === 'right' ? 'justify-end' : 'justify-start';
+      const bgStyle = h.bgMode === 'solid'
+        ? `background-color: ${esc(h.bgColor1 || '#022c22')};`
+        : `background: linear-gradient(${Number(h.bgAngle || 135)}deg, ${esc(h.bgColor1 || '#022c22')}, ${esc(h.bgColor2 || '#065f46')});`;
+      const showRightCol = !isMini && h.align !== 'center' && ((h.showCard && (cardTitle || cardSub || cardLines.length)) || h.showIllustration);
+
+      return `
+      <section class="relative overflow-hidden ${isMini ? 'rounded-2xl p-5' : 'py-14 sm:py-20'}" style="${bgStyle} color:${esc(h.textColor || '#ffffff')};">
+        ${h.bgMode === 'image' && h.bgImageUrl ? `<img src="${esc(h.bgImageUrl)}" alt="${esc(imgCap || t1)}" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+        <div class="absolute inset-0 islamic-pattern" style="background-color:${esc(h.overlayColor || '#022c22')}; opacity:${Number(h.overlayOpacity ?? 0.45)};"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 ${showRightCol ? 'lg:grid-cols-12' : ''} gap-8 items-center">
+          <div class="${showRightCol ? 'lg:col-span-7' : 'max-w-3xl ' + (h.align === 'center' ? 'mx-auto' : '')} flex flex-col ${alignCls} gap-3">
+            ${arabic ? `<div class="font-arabic ${isMini ? 'text-xl' : 'text-2xl sm:text-4xl'}" style="color:${esc(h.titleColor2 || '#d4af37')}">${esc(arabic)}</div>` : ''}
+            ${badge ? `<div class="inline-flex items-center gap-2 bg-white/10 border border-white/25 rounded-full px-3.5 py-1 text-[11px] font-semibold backdrop-blur-sm"><span>${esc(badge)}</span></div>` : ''}
+            ${(t1 || t2) ? `
+              <h1 class="${isMini ? 'text-xl' : 'hero-title-scaled'} font-extrabold leading-tight drop-shadow-sm">
+                ${t1 ? `<span class="block" style="color:${esc(h.titleColor1 || '#ffffff')}">${esc(t1)}</span>` : ''}
+                ${t2 ? `<span class="block whitespace-nowrap ${isMini ? 'text-lg' : 'text-[clamp(1.4rem,3.6vw,3.4rem)]'}" style="color:${esc(h.titleColor2 || '#d4af37')}">${esc(t2)}</span>` : ''}
+              </h1>` : ''}
+            ${sub ? `<div class="${isMini ? 'text-xs' : 'text-sm sm:text-lg'} font-bold tracking-wide opacity-95">${esc(sub)}</div>` : ''}
+            ${desc ? `<p class="${isMini ? 'text-xs' : 'text-sm sm:text-base'} opacity-90 max-w-2xl leading-relaxed">${esc(desc)}</p>` : ''}
+            ${(c1Label || c2Label) ? `
+              <div class="flex flex-wrap ${btnJustify} gap-3 pt-1">
+                ${c1Label ? `<button type="button" ${isMini ? '' : `onclick="handleActionString('${esc(h.cta1Link)}')"`} class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-emerald-950 shadow-lg hover:brightness-105 transition" style="background-color:${esc(h.titleColor2 || '#d4af37')}">${esc(c1Label)}</button>` : ''}
+                ${c2Label ? `<button type="button" ${isMini ? '' : `onclick="handleActionString('${esc(h.cta2Link)}')"`} class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 border border-white/30 transition">${esc(c2Label)}</button>` : ''}
+              </div>` : ''}
+            ${caption ? `<div class="text-[11px] opacity-80 pt-1">${esc(caption)}</div>` : ''}
+            ${miniStats.length ? `
+              <div class="flex flex-wrap ${btnJustify} gap-3 pt-2">
+                ${miniStats.map((st) => `
+                  <div class="bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 backdrop-blur-sm text-center">
+                    ${exactStr(st.value) ? `<div class="text-base font-extrabold" style="color:${esc(h.titleColor2 || '#d4af37')}">${esc(st.value)}</div>` : ''}
+                    ${exactStr(st.label) ? `<div class="text-[10px] opacity-90">${esc(st.label)}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>` : ''}
+          </div>
+          ${showRightCol ? `
+            <div class="lg:col-span-5 space-y-4">
+              ${(h.showCard && (cardTitle || cardSub || cardLines.length)) ? `
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 shadow-xl space-y-2.5 text-left">
+                  ${cardTitle ? `<div class="font-bold text-base" style="color:${esc(h.titleColor2 || '#d4af37')}">${esc(cardTitle)}</div>` : ''}
+                  ${cardSub ? `<div class="text-xs opacity-85">${esc(cardSub)}</div>` : ''}
+                  ${cardLines.length ? `<ul class="space-y-1.5 text-xs pt-1">${cardLines.map((ln) => `<li class="flex items-start gap-2"><i class="fa-solid fa-circle-check mt-0.5" style="color:${esc(h.titleColor2 || '#d4af37')}"></i><span>${esc(ln)}</span></li>`).join('')}</ul>` : ''}
+                </div>` : ''}
+              ${h.showIllustration ? renderHeroIllustrationSvg() : ''}
+            </div>` : ''}
+        </div>
+        ${imgCap ? `<div class="absolute bottom-2 right-4 text-[10px] bg-black/40 text-white px-2.5 py-0.5 rounded-full backdrop-blur-sm">${esc(imgCap)}</div>` : ''}
+      </section>`;
+    }
+
+    function renderExtraBannerSlideHtml(b, isMini = false) {
+      const arabic = resolveText(b.arabicText);
+      const badge = resolveText(b.badgeText);
+      const t1 = resolveText(b.titleLine1);
+      const t2 = resolveText(b.titleLine2);
+      const sub = resolveText(b.subtitle);
+      const desc = resolveText(b.description);
+      const c1 = resolveText(b.cta1Label);
+      const c2 = resolveText(b.cta2Label);
+      const cap = resolveText(b.captionText);
+
+      const alignCls = b.align === 'center' ? 'text-center items-center' : b.align === 'right' ? 'text-right items-end' : 'text-left items-start';
+      const btnJustify = b.align === 'center' ? 'justify-center' : b.align === 'right' ? 'justify-end' : 'justify-start';
+      const bgStyle = b.bgMode === 'solid'
+        ? `background-color: ${esc(b.bgColor1 || '#022c22')};`
+        : `background: linear-gradient(${Number(b.bgAngle || 135)}deg, ${esc(b.bgColor1 || '#022c22')}, ${esc(b.bgColor2 || '#065f46')});`;
+      const showSvg = !isMini && b.align !== 'center' && b.showIllustration && !(b.bgMode === 'image' && b.imageUrl);
+
+      return `
+      <div class="relative overflow-hidden flex items-center ${isMini ? 'rounded-2xl p-5' : 'py-14 sm:py-20'}" style="${bgStyle} color:${esc(b.textColor || '#ecfdf5')}; min-height:${isMini ? '200' : Number(b.minHeight || 480)}px;">
+        ${b.bgMode === 'image' && b.imageUrl ? `<img src="${esc(b.imageUrl)}" alt="${esc(t1)}" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+        <div class="absolute inset-0 islamic-pattern" style="background-color:${esc(b.overlayColor || '#022c22')}; opacity:${Number(b.overlayOpacity ?? 0.2)};"></div>
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 ${showSvg ? 'lg:grid-cols-12' : ''} gap-8 items-center">
+          <div class="${showSvg ? 'lg:col-span-7' : 'max-w-3xl ' + (b.align === 'center' ? 'mx-auto' : '')} flex flex-col ${alignCls} gap-3">
+            ${arabic ? `<div class="font-arabic ${isMini ? 'text-xl' : 'text-2xl sm:text-4xl'}" style="color:${esc(b.accentColor || '#d4af37')}">${esc(arabic)}</div>` : ''}
+            ${badge ? `<div class="inline-flex items-center gap-2 bg-white/10 border border-white/25 rounded-full px-3.5 py-1 text-[11px] font-semibold backdrop-blur-sm"><span>${esc(badge)}</span></div>` : ''}
+            ${(t1 || t2) ? `
+              <h2 class="${isMini ? 'text-xl' : 'hero-title-scaled'} font-extrabold leading-tight drop-shadow-sm">
+                ${t1 ? `<span class="block" style="color:${esc(b.titleColor1 || '#ffffff')}">${esc(t1)}</span>` : ''}
+                ${t2 ? `<span class="block whitespace-nowrap ${isMini ? 'text-lg' : 'text-[clamp(1.4rem,3.6vw,3.4rem)]'}" style="color:${esc(b.titleColor2 || '#d4af37')}">${esc(t2)}</span>` : ''}
+              </h2>` : ''}
+            ${sub ? `<div class="${isMini ? 'text-xs' : 'text-sm sm:text-base'} font-bold opacity-95">${esc(sub)}</div>` : ''}
+            ${desc ? `<p class="${isMini ? 'text-xs' : 'text-sm sm:text-base'} opacity-90 max-w-2xl leading-relaxed">${esc(desc)}</p>` : ''}
+            ${(c1 || c2) ? `
+              <div class="flex flex-wrap ${btnJustify} gap-3 pt-1">
+                ${c1 ? `<button type="button" ${isMini ? '' : `onclick="handleActionString('${esc(b.cta1Link)}')"`} class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-emerald-950 shadow-lg hover:brightness-105 transition" style="background-color:${esc(b.accentColor || '#d4af37')}">${esc(c1)}</button>` : ''}
+                ${c2 ? `<button type="button" ${isMini ? '' : `onclick="handleActionString('${esc(b.cta2Link)}')"`} class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 border border-white/30 transition">${esc(c2)}</button>` : ''}
+              </div>` : ''}
+            ${cap ? `<div class="text-[11px] opacity-80 pt-1">${esc(cap)}</div>` : ''}
+          </div>
+          ${showSvg ? `<div class="lg:col-span-5 hidden lg:block">${renderHeroIllustrationSvg()}</div>` : ''}
+        </div>
+      </div>`;
+    }
+
+    function renderExtraBannersCarousel() {
+      const list = (siteConfig.extraBanners || []).filter((b) => b.enabled);
+      if (!list.length) return '';
+      if (ui.activeSlide >= list.length) ui.activeSlide = 0;
+      const ss = siteConfig.sliderSettings || { showArrows: true, showDots: true };
+      const cur = list[ui.activeSlide];
+      return `
+      <div class="relative overflow-hidden group" data-carousel="extra-banners">
+        ${renderExtraBannerSlideHtml(cur, false)}
+        ${list.length > 1 && ss.showArrows ? `
+          <button type="button" onclick="stepBannerSlide(-1)" aria-label="Slide sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition"><i class="fa-solid fa-chevron-left"></i></button>
+          <button type="button" onclick="stepBannerSlide(1)" aria-label="Slide berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition"><i class="fa-solid fa-chevron-right"></i></button>
+        ` : ''}
+        ${list.length > 1 && ss.showDots ? `
+          <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+            ${list.map((_, i) => `<button type="button" onclick="ui.activeSlide=${i}; render();" aria-label="Slide ${i + 1}" class="h-2.5 rounded-full transition-all ${ui.activeSlide === i ? 'w-7 bg-amber-400' : 'w-2.5 bg-white/50 hover:bg-white/80'}"></button>`).join('')}
+          </div>
+        ` : ''}
+      </div>`;
+    }
+
+    function stepBannerSlide(dir) {
+      const list = (siteConfig.extraBanners || []).filter((b) => b.enabled);
+      if (list.length <= 1) return;
+      ui.activeSlide = (ui.activeSlide + dir + list.length) % list.length;
+      const car = document.querySelector('[data-carousel="extra-banners"]');
+      if (car) car.outerHTML = renderExtraBannersCarousel();
+      else render();
+    }
+
+    function renderHeroHtml(isMini = false) {
+      if (isMini) return renderHeroInitialHtml(true);
+      const initial = renderHeroInitialHtml(false);
+      const extra = renderExtraBannersCarousel();
+      if (!initial && !extra) return '';
+      return `<div id="sec-hero">${initial}${extra}</div>`;
+    }
+
+    function renderStatsSection() {
+      return `
+      <section id="sec-stats" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 mb-10">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          ${siteConfig.stats.map((st) => `
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200/70 flex flex-col sm:flex-row items-center sm:items-start gap-3 text-center sm:text-left">
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 text-primary flex items-center justify-center shrink-0">
+                <i class="fa-solid ${esc(st.icon || 'fa-star')} text-lg"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-2xl sm:text-3xl font-extrabold text-primary leading-tight">${esc(st.value)}</div>
+                <div class="text-xs font-bold text-slate-800 mt-0.5">${esc(st.label)}</div>
+                <div class="text-[10px] text-slate-400">${esc(st.note || '')}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>`;
+    }
+
+    function renderTentangSection() {
+      const a = siteConfig.about;
+      return `
+      <section id="sec-tentang" class="py-14 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div class="text-center max-w-3xl mx-auto">
+            <div class="text-xs font-bold uppercase tracking-widest mb-1" style="color:var(--accent)">Profil Yayasan</div>
+            <h2 class="section-title-scaled font-bold text-primary-dark">Tentang ${esc(siteConfig.brand.name)}</h2>
+            <p class="text-slate-600 mt-3 leading-relaxed">${esc(a.sejarah)}</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="hero-gradient islamic-pattern text-white rounded-3xl p-6 sm:p-8 shadow-md flex flex-col justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-widest mb-2" style="color:var(--accent)">Visi Yayasan</div>
+                <p class="font-heading text-lg sm:text-xl leading-relaxed">"${esc(a.visi)}"</p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-3 border-t border-white/15">
+                ${(a.nilaiInti || []).map((v) => `<span class="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold border border-white/20">${esc(v)}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-200/80">
+              <div class="text-xs font-bold uppercase tracking-widest text-primary mb-3">Misi Yayasan</div>
+              <ul class="space-y-2.5 text-sm text-slate-700">
+                ${(a.misi || []).map((m, i) => `
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <span>${esc(m)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="px-5 py-3.5 bg-primary text-white font-bold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-file-shield text-accent"></i> Legalitas &amp; Akta Pendirian
+              </div>
+              <div class="divide-y divide-slate-100">
+                ${(a.legalitas || []).map((l) => `
+                  <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                    <span class="font-bold text-slate-700">${esc(l.label)}</span>
+                    <span class="font-mono text-primary font-semibold bg-emerald-50 px-2.5 py-1 rounded-lg">${esc(l.value)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="px-5 py-3.5 bg-primary-dark text-white font-bold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-sitemap text-accent"></i> Struktur Organisasi
+              </div>
+              <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${(a.struktur || []).map((st) => `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase" style="color:var(--accent)">${esc(st.kelompok)}</div>
+                    <div class="text-xs font-bold text-slate-900 mt-0.5">${esc(st.jabatan)}</div>
+                    <div class="text-xs text-slate-600">${esc(st.nama)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function renderPillarSection(id, pillar, bgClass, ctaLabel, ctaAction) {
+      return `
+      <section id="sec-${id}" class="py-14 ${bgClass}">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div class="max-w-2xl">
+              <div class="text-xs font-bold uppercase tracking-widest mb-1" style="color:var(--accent)">Pilar Program Yayasan</div>
+              <h2 class="section-title-scaled font-bold text-primary-dark">${esc(pillar.title)}</h2>
+              <p class="text-slate-600 text-sm mt-2">${esc(pillar.subtitle)}</p>
+            </div>
+            ${ctaLabel ? `
+              <button type="button" onclick="${ctaAction}" class="shrink-0 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow hover:opacity-95 inline-flex items-center gap-2 w-fit">
+                ${esc(ctaLabel)} <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 ${pillar.items.length >= 3 ? 'lg:grid-cols-3' : ''} gap-5">
+            ${(pillar.items || []).map((it) => `
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition flex flex-col">
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <div class="w-11 h-11 rounded-xl bg-emerald-50 text-primary flex items-center justify-center shrink-0">
+                    <i class="fa-solid ${esc(it.icon || 'fa-star')} text-lg"></i>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/60">${esc(it.kategori)}</span>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">${esc(it.nama)}</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed flex-1">${esc(it.ringkas)}</p>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                  <button type="button" onclick="openPillarDetailModal('${id}','${esc(it.id)}')" class="font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    Detail &amp; Jadwal <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                  </button>
+                  <button type="button" onclick="openRegistrationModal('${esc(it.nama)}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-primary hover:bg-primary hover:text-white font-bold transition">
+                    Daftar
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function openPillarDetailModal(pillarKey, itemId) {
+      const it = (siteConfig.pillars[pillarKey]?.items || []).find((x) => x.id === itemId);
+      if (!it) return;
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex justify-between items-start border-b pb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 text-primary flex items-center justify-center">
+                <i class="fa-solid ${esc(it.icon || 'fa-star')} text-lg"></i>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-amber-700">${esc(it.kategori)}</span>
+                <h3 class="font-heading text-lg font-bold text-primary-dark">${esc(it.nama)}</h3>
+              </div>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">${esc(it.deskripsi || it.ringkas)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70">
+              <div class="font-bold text-primary mb-0.5"><i class="fa-regular fa-clock mr-1"></i> Jadwal Kegiatan</div>
+              <div class="text-slate-700">${esc(it.jadwal || '-')}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/70">
+              <div class="font-bold text-amber-800 mb-0.5"><i class="fa-solid fa-clipboard-list mr-1"></i> Persyaratan</div>
+              <div class="text-slate-700">${esc(it.syarat || '-')}</div>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold text-slate-600">Tutup</button>
+            <button type="button" onclick="closeModal(); openRegistrationModal('${esc(it.nama)}');" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow">Daftar Unit Ini</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // -------------------------------------------------------------------------
+    // BAGIAN KHUSUS: APLIKASI & LAYANAN DIGITAL (WEB APP HUB)
+    // -------------------------------------------------------------------------
+    function renderAplikasiSection() {
+      const activeApps = (siteConfig.apps || []).filter((a) => a.active);
+      const categories = ['Semua', ...new Set(activeApps.map((a) => a.category))];
+      const filtered = activeApps.filter((a) => {
+        const matchCat = ui.appFilter === 'Semua' || a.category === ui.appFilter;
+        const q = ui.appSearch.trim().toLowerCase();
+        const matchQ = !q || a.name.toLowerCase().includes(q) || a.description.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      return `
+      <section id="sec-aplikasi" class="py-16 bg-gradient-to-b from-white to-emerald-50/60 border-y border-emerald-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="text-center max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-primary text-[11px] font-bold uppercase tracking-wider mb-2">
+              <i class="fa-solid fa-grid-2"></i> Portal Layanan Digital Terpadu
+            </div>
+            <h2 class="section-title-scaled font-bold text-primary-dark">Aplikasi &amp; Layanan Digital</h2>
+            <p class="text-slate-600 text-sm mt-2">Akses cepat berbagai web app resmi Yayasan Ar Rasyid Cirebon langsung di dalam halaman ini atau melalui tab baru.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${categories.map((cat) => `
+                <button type="button" onclick="ui.appFilter='${esc(cat)}'; render();" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${ui.appFilter === cat ? 'bg-primary text-white border-primary' : 'bg-white text-slate-600 border-slate-200 hover:border-primary'}">
+                  ${esc(cat)}
+                </button>
+              `).join('')}
+            </div>
+            <div class="relative sm:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              <input type="text" value="${esc(ui.appSearch)}" oninput="ui.appSearch=this.value; render();" placeholder="Cari aplikasi..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${filtered.length ? filtered.map((app) => {
+              const modeLabel = app.mode === 'iframe' ? 'Modal iFrame' : app.mode === 'new_tab' ? 'Tab Baru' : 'Modul Terpadu';
+              return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col">
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <div class="w-12 h-12 rounded-2xl text-white flex items-center justify-center shadow-sm shrink-0" style="background-color:${esc(app.color || '#065f46')}">
+                    <i class="fa-solid ${esc(app.icon || 'fa-rocket')} text-xl"></i>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${esc(app.badge || 'Layanan')}</span>
+                    <span class="text-[10px] text-slate-400 font-semibold">${esc(modeLabel)}</span>
+                  </div>
+                </div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-primary">${esc(app.category)}</div>
+                <h3 class="font-bold text-base text-slate-900 mt-0.5">${esc(app.name)}</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed flex-1">${esc(app.description)}</p>
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                  <button type="button" onclick="launchApp('${esc(app.id)}')" class="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:opacity-95 transition inline-flex items-center justify-center gap-2">
+                    <span>Buka Aplikasi</span>
+                    <i class="fa-solid ${app.mode === 'new_tab' ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right'}"></i>
+                  </button>
+                </div>
+              </div>`;
+            }).join('') : `
+              <div class="col-span-full bg-white rounded-2xl border p-8 text-center text-sm text-slate-500">
+                Tidak ada aplikasi yang cocok dengan pencarian Anda.
+              </div>
+            `}
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function launchApp(appId) {
+      const app = (siteConfig.apps || []).find((a) => a.id === appId);
+      if (!app) return;
+
+      if (app.mode === 'builtin:pendaftaran') return openRegistrationModal();
+      if (app.mode === 'builtin:zakat') return openZakatModal();
+      if (app.mode === 'builtin:kbih') return openKbihModal();
+      if (app.mode === 'builtin:donasi') return scrollToSection('donasi');
+
+      if (app.mode === 'new_tab') {
+        if (!app.url) {
+          showToast('URL aplikasi belum diatur. Silakan tambahkan URL di Panel Admin CMS.', 'warning');
+          return;
+        }
+        window.open(app.url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      // Mode iframe: Modal responsif besar
+      openIframeModal(app);
+    }
+
+    function openIframeModal(app) {
+      const hasUrl = Boolean(app.url && app.url.trim());
+      const safeUrl = hasUrl ? esc(app.url.trim()) : '';
+      openModal(`
+        <div id="iframe-modal-shell" class="flex flex-col w-full ${ui.iframeFullscreen ? 'h-[98vh]' : 'h-[86vh] sm:h-[88vh]'} bg-slate-100 rounded-2xl overflow-hidden">
+          <div class="shrink-0 bg-primary-dark text-white px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color:${esc(app.color || '#065f46')}">
+                <i class="fa-solid ${esc(app.icon || 'fa-laptop-code')} text-sm"></i>
+              </div>
+              <div class="min-w-0 leading-tight">
+                <div class="font-bold text-xs sm:text-sm truncate">${esc(app.name)}</div>
+                <div class="text-[10px] text-emerald-200 truncate">${hasUrl ? safeUrl : 'URL belum dikonfigurasi'}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${hasUrl ? `
+                <button type="button" onclick="const f=document.getElementById('app-iframe-el'); if(f) f.src=f.src;" title="Muat Ulang" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs"><i class="fa-solid fa-rotate-right"></i></button>
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Buka di Tab Baru" class="px-2.5 h-8 rounded-lg bg-amber-400 text-emerald-950 font-bold text-[11px] inline-flex items-center gap-1"><i class="fa-solid fa-arrow-up-right-from-square"></i><span class="hidden sm:inline">Tab Baru</span></a>
+              ` : ''}
+              <button type="button" onclick="closeModal()" title="Tutup (ESC)" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+
+          <div class="flex-1 min-h-0 relative bg-white">
+            ${hasUrl ? `
+              <iframe id="app-iframe-el" src="${safeUrl}" class="w-full h-full border-0" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+            ` : `
+              <div class="h-full flex flex-col items-center justify-center text-center p-8 space-y-3">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-primary flex items-center justify-center text-3xl">
+                  <i class="fa-solid fa-plug-circle-plus"></i>
+                </div>
+                <h4 class="font-heading text-lg font-bold text-primary-dark">Tautan Web App Belum Dihubungkan</h4>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-md">Aplikasi <strong>${esc(app.name)}</strong> siap menampilkan web app Anda yang sudah jadi. Masuk ke <strong>Panel Admin CMS → Aplikasi &amp; Layanan Digital</strong> lalu tempelkan URL aplikasi Anda.</p>
+                <button type="button" onclick="closeModal(); openAdminEntry('apps');" class="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow">
+                  <i class="fa-solid fa-gear mr-1.5"></i> Atur URL di Panel Admin
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `, 'max-w-[95vw]', '!p-0 !overflow-hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // BAITUL MAL, DONASI & KALKULATOR ZAKAT
+    // -------------------------------------------------------------------------
+    function renderDonasiSection() {
+      return `
+      <section id="sec-donasi" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div class="text-center max-w-3xl mx-auto">
+            <div class="text-xs font-bold uppercase tracking-widest mb-1" style="color:var(--accent)">Baitul Mal &amp; ZISWAF</div>
+            <h2 class="section-title-scaled font-bold text-primary-dark">Layanan Baitul Mal &amp; Donasi</h2>
+            <p class="text-slate-600 text-sm mt-2">Salurkan Zakat, Infak, Sedekah, dan Wakaf Anda secara amanah untuk beasiswa santri, dakwah, dan kemanusiaan.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${(siteConfig.campaigns || []).map((c) => {
+              const pct = Math.min(100, Math.round((Number(c.collected || 0) / Math.max(1, Number(c.target || 1))) * 100));
+              return `
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 w-fit">${esc(c.category)}</span>
+                <h3 class="font-bold text-base text-slate-900 mt-2">${esc(c.title)}</h3>
+                <p class="text-xs text-slate-600 mt-1 flex-1">${esc(c.description)}</p>
+                <div class="mt-4">
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-primary">${rp(c.collected)}</span>
+                    <span>${pct}%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary rounded-full" style="width:${pct}%"></div>
+                  </div>
+                  <div class="text-[10px] text-slate-500 mt-1">Target ${rp(c.target)} • ${Number(c.donors || 0)} donatur</div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Rekening Resmi & Kalkulator Mini -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="space-y-3">
+                ${(siteConfig.bankAccounts || []).map((b) => `
+                  <div class="hero-gradient islamic-pattern text-white rounded-2xl p-5 shadow-md space-y-1">
+                    <div class="text-xs font-bold" style="color:var(--accent)">${esc(b.bank)}</div>
+                    <div class="font-mono text-xl font-extrabold tracking-wide">${esc(b.number)}</div>
+                    <div class="text-xs text-emerald-100">a.n. ${esc(b.holder)}</div>
+                    <button type="button" onclick="copyText('${esc(b.number)}','Nomor rekening ${esc(b.bank)}')" class="mt-2 inline-flex items-center gap-1.5 text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg font-semibold transition">
+                      <i class="fa-regular fa-copy"></i> Salin Nomor Rekening
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="font-bold text-sm text-primary-dark"><i class="fa-solid fa-calculator text-primary mr-1.5"></i> Kalkulator Zakat Mini</div>
+                  <button type="button" onclick="openZakatModal()" class="text-[11px] font-bold text-primary hover:underline">Buka Penuh</button>
+                </div>
+                <div class="flex gap-2">
+                  <input id="mini-zakat-in" type="number" min="0" placeholder="Penghasilan bersih / bulan (Rp)" oninput="const v=Math.round((Number(this.value)||0)*0.025); document.getElementById('mini-zakat-out').textContent=rp(v);" class="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs" />
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-600">Zakat 2,5%:</span>
+                  <strong id="mini-zakat-out" class="text-base text-primary font-extrabold">Rp0</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Konfirmasi Transfer -->
+            <form onsubmit="submitDonationConfirm(event)" class="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
+              <h3 class="font-heading text-xl font-bold text-primary-dark">Konfirmasi Transfer Donasi</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="font-bold text-slate-700">Nama Donatur</label><input id="don-name" placeholder="Hamba Allah" class="w-full mt-1 rounded-xl border bg-white px-3 py-2.5" /></div>
+                <div><label class="font-bold text-slate-700">No. WhatsApp *</label><input id="don-wa" required placeholder="08xxxxxxxxxx" class="w-full mt-1 rounded-xl border bg-white px-3 py-2.5" /></div>
+                <div>
+                  <label class="font-bold text-slate-700">Program Tujuan</label>
+                  <select id="don-cmp" class="w-full mt-1 rounded-xl border bg-white px-3 py-2.5">
+                    ${(siteConfig.campaigns || []).map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="font-bold text-slate-700">Kategori</label>
+                  <select id="don-cat" class="w-full mt-1 rounded-xl border bg-white px-3 py-2.5">
+                    <option>Sedekah</option><option>Zakat</option><option>Infak</option><option>Wakaf</option>
+                  </select>
+                </div>
+              </div>
+              <div><label class="font-bold text-slate-700">Nominal Transfer (Rp) *</label><input id="don-amount" type="number" required min="1000" placeholder="100000" class="w-full mt-1 rounded-xl border bg-white px-3 py-2.5 font-bold text-sm" /></div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm shadow hover:opacity-95 transition">
+                <i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim Konfirmasi Donasi
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function submitDonationConfirm(e) {
+      e.preventDefault();
+      const cid = document.getElementById('don-cmp').value;
+      const cmp = (siteConfig.campaigns || []).find((c) => c.id === cid);
+      const item = {
+        id: 'DON-2026-' + Math.floor(100 + Math.random() * 900),
+        date: new Date().toISOString().slice(0, 10),
+        name: document.getElementById('don-name').value.trim() || 'Hamba Allah',
+        wa: document.getElementById('don-wa').value.trim(),
+        campaignId: cid,
+        program: cmp ? cmp.title : 'Umum',
+        category: document.getElementById('don-cat').value,
+        amount: Number(document.getElementById('don-amount').value || 0),
+        status: 'Menunggu',
+      };
+      operationalData.donations.unshift(item);
+      saveOperationalData();
+      showToast('Jazakumullahu khairan! Konfirmasi donasi Anda telah dicatat.');
+      e.target.reset();
+    }
+
+    // -------------------------------------------------------------------------
+    // BERITA & GALERI KEGIATAN
+    // -------------------------------------------------------------------------
+    function renderBeritaSection() {
+      const cats = ['Semua', ...new Set((siteConfig.news || []).map((n) => n.category))];
+      const items = (siteConfig.news || []).filter((n) => ui.newsFilter === 'Semua' || n.category === ui.newsFilter);
+
+      return `
+      <section id="sec-berita" class="py-16 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-widest mb-1" style="color:var(--accent)">Dokumentasi &amp; Artikel</div>
+              <h2 class="section-title-scaled font-bold text-primary-dark">Galeri &amp; Berita Terbaru</h2>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${cats.map((c) => `
+                <button type="button" onclick="ui.newsFilter='${esc(c)}'; render();" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${ui.newsFilter === c ? 'bg-primary text-white border-primary' : 'bg-white text-slate-600 border-slate-200'}">
+                  ${esc(c)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${items.map((n) => `
+              <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                <div class="h-36 hero-gradient islamic-pattern flex items-center justify-center text-white relative">
+                  <i class="fa-solid ${esc(n.icon || 'fa-newspaper')} text-4xl" style="color:var(--accent)"></i>
+                  <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur text-[10px] font-bold">${esc(n.category)}</span>
+                </div>
+                <div class="p-4 flex flex-col flex-1">
+                  <div class="text-[10px] text-slate-400 font-semibold mb-1">${esc(n.date)}</div>
+                  <h3 class="font-bold text-sm text-slate-900 leading-snug mb-2">${esc(n.title)}</h3>
+                  <p class="text-xs text-slate-600 flex-1 line-clamp-3">${esc(n.summary)}</p>
+                  <button type="button" onclick="openNewsDetailModal('${esc(n.id)}')" class="mt-3 text-xs font-bold text-primary hover:underline text-left">
+                    Baca Selengkapnya →
+                  </button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function openNewsDetailModal(id) {
+      const n = (siteConfig.news || []).find((x) => x.id === id);
+      if (!n) return;
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex justify-between items-start border-b pb-3">
+            <div>
+              <span class="text-[11px] font-bold text-primary uppercase">${esc(n.category)} • ${esc(n.date)}</span>
+              <h3 class="font-heading text-xl font-bold text-primary-dark mt-1">${esc(n.title)}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${esc(n.content)}</p>
+          <div class="flex justify-end pt-2 border-t">
+            <button type="button" onclick="closeModal()" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Tutup</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // -------------------------------------------------------------------------
+    // KONTAK & LOKASI
+    // -------------------------------------------------------------------------
+    function renderKontakSection() {
+      const c = siteConfig.contact;
+      return `
+      <section id="sec-kontak" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="text-center max-w-3xl mx-auto">
+            <div class="text-xs font-bold uppercase tracking-widest mb-1" style="color:var(--accent)">Hubungi Kami</div>
+            <h2 class="section-title-scaled font-bold text-primary-dark">Kontak &amp; Lokasi Yayasan</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-6 space-y-4">
+              <div class="bg-emerald-50/70 rounded-2xl p-5 border border-emerald-200/70 space-y-2 text-sm">
+                <div class="font-bold text-primary-dark"><i class="fa-solid fa-map-location-dot text-primary mr-1.5"></i> Alamat Lengkap</div>
+                <p class="text-slate-700 text-xs sm:text-sm leading-relaxed">${esc(c.address)}</p>
+                <div class="text-xs text-slate-600 pt-1 flex flex-wrap gap-4">
+                  <span><i class="fa-regular fa-envelope mr-1 text-primary"></i> ${esc(c.email)}</span>
+                  <span><i class="fa-regular fa-clock mr-1 text-primary"></i> ${esc(c.hours)}</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${(c.whatsappUnits || []).map((w) => `
+                  <a href="https://wa.me/${esc(String(w.number).replace(/[^0-9]/g, ''))}" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 bg-white flex items-center justify-between gap-2 transition">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-bold text-slate-800 truncate">${esc(w.unit)}</div>
+                      <div class="text-xs font-mono text-primary">${esc(w.number)}</div>
+                    </div>
+                    <i class="fa-brands fa-whatsapp text-xl text-emerald-600 shrink-0"></i>
+                  </a>
+                `).join('')}
+              </div>
+
+              <div class="rounded-2xl overflow-hidden border border-slate-200 h-60 bg-slate-100">
+                <iframe src="${esc(c.mapsEmbedUrl)}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              </div>
+            </div>
+
+            <form onsubmit="submitContactMessage(event)" class="lg:col-span-6 bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-4 h-fit text-xs">
+              <h3 class="font-heading text-xl font-bold text-primary-dark">Kirim Pesan Langsung</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="font-bold text-slate-700">Nama Lengkap *</label><input id="msg-name" required class="w-full mt-1 rounded-xl border bg-white px-3 py-2.5" /></div>
+                <div><label class="font-bold text-slate-700">No. WhatsApp *</label><input id="msg-wa" required placeholder="08xxxxxxxxxx" class="w-full mt-1 rounded-xl border bg-white px-3 py-2.5" /></div>
+              </div>
+              <div><label class="font-bold text-slate-700">Subjek *</label><input id="msg-subject" required placeholder="Contoh: Informasi Pendaftaran Santri" class="w-full mt-1 rounded-xl border bg-white px-3 py-2.5" /></div>
+              <div><label class="font-bold text-slate-700">Pesan *</label><textarea id="msg-text" required rows="4" class="w-full mt-1 rounded-xl border bg-white px-3 py-2.5"></textarea></div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm shadow hover:opacity-95 transition">
+                <i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim Pesan
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function submitContactMessage(e) {
+      e.preventDefault();
+      operationalData.messages.unshift({
+        id: 'MSG-' + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        name: document.getElementById('msg-name').value.trim(),
+        wa: document.getElementById('msg-wa').value.trim(),
+        subject: document.getElementById('msg-subject').value.trim(),
+        text: document.getElementById('msg-text').value.trim(),
+        status: 'Belum Dibaca',
+      });
+      saveOperationalData();
+      showToast('Pesan Anda telah dikirim dan masuk ke kotak masuk admin.');
+      e.target.reset();
+    }
+
+    function renderFooter() {
+      const s = siteConfig.contact.social || {};
+      return `
+      <footer class="border-t-4 mt-auto" style="background-color:var(--footer-bg); color:var(--footer-text); border-color:var(--accent)">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              ${renderLogo(40)}
+              <div>
+                <div class="font-heading font-bold text-white text-sm">${esc(siteConfig.brand.name)}</div>
+                <div class="text-[10px]" style="color:var(--accent)">Kabupaten Cirebon</div>
+              </div>
+            </div>
+            <p class="text-emerald-100/80 leading-relaxed">${esc(siteConfig.contact.address)}</p>
+          </div>
+          <div>
+            <h4 class="font-bold uppercase tracking-wider mb-3" style="color:var(--accent)">Tautan Cepat</h4>
+            <ul class="space-y-2 text-emerald-100/85">
+              ${(siteConfig.navigation || []).filter((m) => m.visible).slice(0, 6).map((m) => `
+                <li><button type="button" onclick='handleNavMenuClick(${JSON.stringify(m).replace(/'/g, "&#39;")})' class="hover:underline">${esc(m.label)}</button></li>
+              `).join('')}
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold uppercase tracking-wider mb-3" style="color:var(--accent)">Layanan Digital</h4>
+            <ul class="space-y-2 text-emerald-100/85">
+              ${(siteConfig.apps || []).filter((a) => a.active).slice(0, 4).map((a) => `
+                <li><button type="button" onclick="launchApp('${esc(a.id)}')" class="hover:underline">${esc(a.name)}</button></li>
+              `).join('')}
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold uppercase tracking-wider mb-3" style="color:var(--accent)">Media Sosial</h4>
+            <div class="flex flex-wrap gap-2">
+              ${Object.entries(s).filter(([, u]) => u).map(([k, u]) => `
+                <a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="${esc(k)}">
+                  <i class="fa-brands fa-${k}"></i>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-white/10 py-4 px-4 text-center text-xs text-emerald-100/70 flex items-center justify-center gap-2">
+          <span>&copy; 2026 ${esc(siteConfig.brand.name)}. Hak cipta dilindungi.</span>
+          <button type="button" onclick="openAdminEntry()" title="Masuk Panel Admin CMS" class="opacity-30 hover:opacity-100 transition p-1.5 rounded-lg hover:bg-white/10">
+            <i class="fa-solid fa-lock"></i>
+          </button>
+        </div>
+      </footer>`;
+    }
+
+    // =========================================================================
+    // 5. MODUL INTERAKTIF BAWAAN (PENDAFTARAN, ZAKAT, KBIH)
+    // =========================================================================
+    let _modalRegDocs = {};
+
+    function openRegistrationModal(defaultUnit = 'MDTU Ar Rasyid') {
+      _modalRegDocs = {};
+      openModal(`
+        <div class="p-6 space-y-5">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-primary">PPDB &amp; Pendaftaran Terpadu</span>
+              <h3 class="font-heading text-xl font-bold text-primary-dark">Formulir Pendaftaran Online</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <div class="flex gap-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <button type="button" onclick="document.getElementById('reg-tab-form').classList.remove('hidden'); document.getElementById('reg-tab-cek').classList.add('hidden'); this.className='flex-1 py-2 rounded-lg bg-primary text-white'; this.nextElementSibling.className='flex-1 py-2 rounded-lg text-slate-600';" class="flex-1 py-2 rounded-lg bg-primary text-white">Formulir Baru</button>
+            <button type="button" onclick="document.getElementById('reg-tab-cek').classList.remove('hidden'); document.getElementById('reg-tab-form').classList.add('hidden'); this.className='flex-1 py-2 rounded-lg bg-primary text-white'; this.previousElementSibling.className='flex-1 py-2 rounded-lg text-slate-600';" class="flex-1 py-2 rounded-lg text-slate-600">Cek Status</button>
+          </div>
+
+          <form id="reg-tab-form" onsubmit="submitOnlineReg(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="font-bold text-slate-700">Unit Tujuan *</label>
+                <select id="mr-unit" class="w-full mt-1 rounded-xl border px-3 py-2.5 bg-white">
+                  ${['TKQ / TPQ Ar Rasyid', 'MDTU Ar Rasyid', 'MDTW & MDTUlya', 'Pondok Pesantren & Tahfidz', 'KBIH (Haji & Umrah)', 'Pembinaan Pemuda & Olahraga'].map((u) => `<option ${defaultUnit.includes(u.split(' ')[0]) ? 'selected' : ''}>${u}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="font-bold text-slate-700">Nama Lengkap *</label><input id="mr-name" required class="w-full mt-1 rounded-xl border px-3 py-2.5" /></div>
+              <div><label class="font-bold text-slate-700">Jenis Kelamin</label><select id="mr-jk" class="w-full mt-1 rounded-xl border px-3 py-2.5 bg-white"><option>Laki-laki</option><option>Perempuan</option></select></div>
+              <div><label class="font-bold text-slate-700">Tempat, Tanggal Lahir *</label><input id="mr-ttl" required placeholder="Cirebon, 10 Mei 2016" class="w-full mt-1 rounded-xl border px-3 py-2.5" /></div>
+              <div><label class="font-bold text-slate-700">No. WhatsApp *</label><input id="mr-wa" required placeholder="08xxxxxxxxxx" class="w-full mt-1 rounded-xl border px-3 py-2.5" /></div>
+              <div class="sm:col-span-2"><label class="font-bold text-slate-700">Alamat Lengkap *</label><input id="mr-addr" required class="w-full mt-1 rounded-xl border px-3 py-2.5" /></div>
+            </div>
+            <div class="border-t pt-3">
+              <div class="font-bold text-slate-700 mb-2">Upload Dokumen (Opsional — Otomatis Dikompres)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${['KK', 'Akta', 'KTP', 'Pas Foto'].map((d) => `
+                  <label class="border border-dashed border-slate-300 rounded-xl p-2 text-center cursor-pointer bg-slate-50 hover:border-primary">
+                    <div class="font-bold text-[11px]">${d}</div>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleRegDocFile(this,'${d}')" />
+                    <div id="mrd-${d.replace(/\s/g, '')}" class="text-[10px] text-slate-400 mt-1">Pilih file</div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm shadow">Kirim Pendaftaran</button>
+          </form>
+
+          <div id="reg-tab-cek" class="hidden space-y-3 text-xs">
+            <div class="flex gap-2">
+              <input id="mr-cek-q" placeholder="Masukkan REG-2026-XXXX atau Nama" class="flex-1 rounded-xl border px-3 py-2.5" />
+              <button type="button" onclick="checkOnlineReg()" class="px-5 py-2.5 rounded-xl bg-primary text-white font-bold">Cek</button>
+            </div>
+            <div id="mr-cek-out"></div>
+          </div>
+        </div>
+      `);
+    }
+
+    async function handleRegDocFile(input, key) {
+      const f = input.files?.[0];
+      if (!f) return;
+      const dataUrl = await compressImageFile(f, 360, 0.7);
+      _modalRegDocs[key] = dataUrl;
+      const el = document.getElementById('mrd-' + key.replace(/\s/g, ''));
+      if (el) el.innerHTML = `<img src="${dataUrl}" class="h-10 mx-auto rounded mt-1" />`;
+    }
+
+    function submitOnlineReg(e) {
+      e.preventDefault();
+      const reg = {
+        id: 'REG-2026-' + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toISOString().slice(0, 10),
+        unit: document.getElementById('mr-unit').value,
+        name: document.getElementById('mr-name').value.trim(),
+        gender: document.getElementById('mr-jk').value,
+        ttl: document.getElementById('mr-ttl').value.trim(),
+        wa: document.getElementById('mr-wa').value.trim(),
+        address: document.getElementById('mr-addr').value.trim(),
+        status: 'Menunggu',
+        docs: { ..._modalRegDocs },
+      };
+      operationalData.registrations.unshift(reg);
+      saveOperationalData();
+      showToast('Pendaftaran berhasil dikirim!');
+      openModal(`
+        <div class="p-8 text-center space-y-4">
+          <div class="w-14 h-14 rounded-full bg-emerald-100 text-primary flex items-center justify-center mx-auto text-2xl"><i class="fa-solid fa-check"></i></div>
+          <h3 class="font-heading text-2xl font-bold text-primary-dark">Pendaftaran Berhasil!</h3>
+          <p class="text-xs sm:text-sm text-slate-600">Simpan nomor registrasi berikut untuk memantau status verifikasi Anda:</p>
+          <div class="font-mono text-2xl font-extrabold text-primary bg-emerald-50 border border-emerald-200 rounded-xl py-3 px-6 inline-block">${esc(reg.id)}</div>
+          <div class="text-xs text-slate-600"><strong>${esc(reg.name)}</strong> — ${esc(reg.unit)}</div>
+          <div class="flex justify-center gap-2 pt-2">
+            <button type="button" onclick="copyText('${esc(reg.id)}','Kode Registrasi')" class="px-4 py-2 rounded-xl border text-xs font-bold"><i class="fa-regular fa-copy mr-1"></i> Salin Kode</button>
+            <button type="button" onclick="closeModal()" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Selesai</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function checkOnlineReg() {
+      const q = (document.getElementById('mr-cek-q')?.value || '').trim().toLowerCase();
+      const out = document.getElementById('mr-cek-out');
+      const f = operationalData.registrations.find((x) => x.id.toLowerCase() === q || x.name.toLowerCase().includes(q));
+      if (!f) {
+        out.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">Data pendaftaran tidak ditemukan.</div>`;
+        return;
+      }
+      out.innerHTML = `
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+          <div class="font-mono font-bold text-primary">${esc(f.id)}</div>
+          <div class="font-bold text-slate-900">${esc(f.name)}</div>
+          <div>Unit: <strong>${esc(f.unit)}</strong></div>
+          <div>Status Verifikasi: <span class="px-2 py-0.5 rounded bg-white border font-bold text-primary">${esc(f.status)}</span></div>
+        </div>`;
+    }
+
+    function openZakatModal() {
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="font-heading text-xl font-bold text-primary-dark"><i class="fa-solid fa-calculator text-primary mr-1.5"></i> Kalkulator Zakat &amp; Baitul Mal</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
+            <button type="button" onclick="ui.zakatTab='mal'; updateZakatModalUi();" id="zt-mal" class="py-2 rounded-xl bg-primary text-white">Zakat Mal</button>
+            <button type="button" onclick="ui.zakatTab='profesi'; updateZakatModalUi();" id="zt-profesi" class="py-2 rounded-xl bg-slate-100 text-slate-700">Zakat Penghasilan</button>
+            <button type="button" onclick="ui.zakatTab='fitrah'; updateZakatModalUi();" id="zt-fitrah" class="py-2 rounded-xl bg-slate-100 text-slate-700">Zakat Fitrah</button>
+          </div>
+          <div id="zt-body" class="space-y-3 text-xs"></div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+            <div class="text-xs font-bold text-primary">Nominal Zakat Anda</div>
+            <div id="zt-result" class="text-3xl font-extrabold text-primary-dark my-1">Rp0</div>
+            <button type="button" onclick="closeModal(); scrollToSection('donasi');" class="mt-1 px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Tunaikan di Baitul Mal</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+      updateZakatModalUi();
+    }
+
+    function updateZakatModalUi() {
+      ['mal', 'profesi', 'fitrah'].forEach((k) => {
+        const b = document.getElementById('zt-' + k);
+        if (b) b.className = ui.zakatTab === k ? 'py-2 rounded-xl bg-primary text-white' : 'py-2 rounded-xl bg-slate-100 text-slate-700';
+      });
+      const body = document.getElementById('zt-body');
+      if (!body) return;
+      if (ui.zakatTab === 'fitrah') {
+        body.innerHTML = `<label class="font-bold">Jumlah Jiwa (Rp40.000 / jiwa)</label><input type="number" min="1" value="1" oninput="document.getElementById('zt-result').textContent=rp(Math.max(1,Number(this.value)||1)*40000);" class="w-full mt-1 rounded-xl border px-3 py-2.5 text-sm" />`;
+        document.getElementById('zt-result').textContent = rp(40000);
+      } else {
+        body.innerHTML = `<label class="font-bold">${ui.zakatTab === 'mal' ? 'Total Harta Tersimpan 1 Haul (Rp)' : 'Penghasilan Bersih per Bulan (Rp)'}</label><input type="number" min="0" placeholder="0" oninput="document.getElementById('zt-result').textContent=rp(Math.round((Number(this.value)||0)*0.025));" class="w-full mt-1 rounded-xl border px-3 py-2.5 text-sm" />`;
+        document.getElementById('zt-result').textContent = 'Rp0';
+      }
+    }
+
+    function openKbihModal() {
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex justify-between items-start border-b pb-3">
+            <div><span class="text-[10px] font-bold uppercase text-primary">Haji &amp; Umrah</span><h3 class="font-heading text-xl font-bold text-primary-dark">Bimbingan &amp; Jadwal Manasik KBIH</h3></div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+            <li class="p-3 rounded-xl bg-slate-50 border"><strong>Tahap 1 — Teori Fiqih Haji &amp; Umrah:</strong> Setiap Ahad Pekan ke-2, 08.30–11.30 WIB di Aula Yayasan.</li>
+            <li class="p-3 rounded-xl bg-slate-50 border"><strong>Tahap 2 — Praktik Manasik Lapangan:</strong> Simulasi Ihram, Thawaf, Sa’i, dan Wukuf terpandu pembimbing bersertifikat.</li>
+            <li class="p-3 rounded-xl bg-slate-50 border"><strong>Tahap 3 — Pembekalan Kesehatan &amp; Dokumen:</strong> Pendampingan administrasi paspor, vaksin, dan pelunasan.</li>
+          </ul>
+          <div class="flex justify-end gap-2 pt-2 border-t">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Tutup</button>
+            <button type="button" onclick="closeModal(); openRegistrationModal('KBIH (Haji & Umrah)');" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Daftar Jamaah KBIH</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 6. PANEL ADMIN CMS (LOGIN MODAL + STUDIO LENGKAP)
+    // =========================================================================
+    function openAdminEntry(tabAfterLogin = 'dashboard') {
+      ui.cmsTab = tabAfterLogin;
+      if (ui.cmsLoggedIn) {
+        ui.cmsOpen = true;
+        render();
+        return;
+      }
+      openModal(`
+        <div class="p-6 sm:p-7 space-y-5">
+          <div class="text-center space-y-2">
+            <div class="flex justify-center">${renderLogo(52)}</div>
+            <h3 class="font-heading text-xl font-bold text-primary-dark">Login Panel Admin CMS</h3>
+            <p class="text-xs text-slate-500">${esc(siteConfig.brand.name)}</p>
+          </div>
+          <form onsubmit="submitAdminLogin(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700">Password Admin</label>
+              <div class="relative mt-1">
+                <input id="cms-login-pass" type="password" required placeholder="Masukkan password admin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <button type="button" onclick="const i=document.getElementById('cms-login-pass'); i.type=i.type==='password'?'text':'password';" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700"><i class="fa-regular fa-eye"></i></button>
+              </div>
+            </div>
+            <div id="cms-login-err" class="text-rose-600 font-semibold hidden"></div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm shadow hover:opacity-95 transition">
+              <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk Panel Admin CMS
+            </button>
+          </form>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-900 text-center">
+            Password default uji coba: <strong class="font-mono">admin123</strong><br />
+            <span class="text-slate-500">Untuk produksi, gunakan autentikasi <strong>Supabase Auth</strong>.</span>
+          </div>
+        </div>
+      `, 'max-w-sm');
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById('cms-login-pass').value;
+      if (val !== (siteConfig.security?.adminPassword || 'admin123')) {
+        const err = document.getElementById('cms-login-err');
+        err.textContent = 'Password tidak sesuai. Silakan coba kembali.';
+        err.classList.remove('hidden');
+        return;
+      }
+      ui.cmsLoggedIn = true;
+      ui.cmsOpen = true;
+      closeModal();
+      showToast('Selamat datang di Panel Admin CMS.');
+      render();
+    }
+
+    function renderCmsStudio() {
+      const tabs = [
+        { id: 'dashboard', label: 'Ringkasan', icon: 'fa-gauge-high' },
+        { id: 'appearance', label: 'Tema & Tampilan', icon: 'fa-palette' },
+        { id: 'heroInitial', label: 'Banner Awal', icon: 'fa-heading' },
+        { id: 'extraBanners', label: 'Banner Tambahan', icon: 'fa-images' },
+        { id: 'layout', label: 'Tata Letak & Section', icon: 'fa-layer-group' },
+        { id: 'menu', label: 'Menu Navigasi', icon: 'fa-bars' },
+        { id: 'apps', label: 'Aplikasi & Layanan', icon: 'fa-grid-2' },
+        { id: 'content', label: 'Konten, Pilar & Berita', icon: 'fa-pen-to-square' },
+        { id: 'contact', label: 'Kontak & Medsos', icon: 'fa-address-book' },
+        { id: 'security', label: 'Cadangan & Supabase', icon: 'fa-database' },
+        { id: 'inbox', label: 'Pendaftar & Pesan', icon: 'fa-inbox' },
+      ];
+
+      let contentHtml = '';
+      if (ui.cmsTab === 'dashboard') contentHtml = renderCmsDashboard();
+      else if (ui.cmsTab === 'appearance') contentHtml = renderCmsAppearance();
+      else if (ui.cmsTab === 'heroInitial') contentHtml = renderCmsHeroInitial();
+      else if (ui.cmsTab === 'extraBanners') contentHtml = renderCmsExtraBanners();
+      else if (ui.cmsTab === 'layout') contentHtml = renderCmsLayout();
+      else if (ui.cmsTab === 'menu') contentHtml = renderCmsMenu();
+      else if (ui.cmsTab === 'apps') contentHtml = renderCmsApps();
+      else if (ui.cmsTab === 'content') contentHtml = renderCmsContent();
+      else if (ui.cmsTab === 'contact') contentHtml = renderCmsContact();
+      else if (ui.cmsTab === 'security') contentHtml = renderCmsSecurity();
+      else if (ui.cmsTab === 'inbox') contentHtml = renderCmsInbox();
+      else contentHtml = renderCmsDashboard();
+
+      return `
+      <div class="min-h-screen flex bg-slate-100 text-slate-800">
+        ${ui.cmsSidebarOpen ? `<div class="fixed inset-0 bg-slate-950/50 z-40 lg:hidden" onclick="ui.cmsSidebarOpen=false; render();"></div>` : ''}
+
+        <aside class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#022c22] text-emerald-50 flex flex-col shrink-0 transition-transform duration-200 ${ui.cmsSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}">
+          <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderLogo(36)}
+              <div class="min-w-0 leading-tight">
+                <div class="font-bold text-xs text-white truncate">Admin CMS Studio</div>
+                <div class="text-[10px] text-amber-300 truncate">${esc(siteConfig.brand.name)}</div>
+              </div>
+            </div>
+            <button type="button" onclick="ui.cmsSidebarOpen=false; render();" class="lg:hidden text-emerald-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-xs">
+            ${tabs.map((t) => `
+              <button type="button" onclick="ui.cmsTab='${t.id}'; ui.cmsSidebarOpen=false; render();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-semibold transition ${ui.cmsTab === t.id ? 'bg-amber-400 text-emerald-950 shadow-sm' : 'text-emerald-100/85 hover:bg-white/10'}">
+                <i class="fa-solid ${t.icon} w-4 text-center"></i>
+                <span class="truncate">${esc(t.label)}</span>
+              </button>
+            `).join('')}
+          </nav>
+
+          <div class="p-3 border-t border-white/10 space-y-2 text-xs">
+            <button type="button" onclick="closeCmsStudio()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold flex items-center justify-center gap-2">
+              <i class="fa-solid fa-globe"></i> Lihat Website
+            </button>
+            <button type="button" onclick="logoutCms()" class="w-full py-2 rounded-xl bg-rose-600/85 hover:bg-rose-600 text-white font-semibold flex items-center justify-center gap-2">
+              <i class="fa-solid fa-right-from-bracket"></i> Keluar Admin
+            </button>
+          </div>
+        </aside>
+
+        <div class="flex-1 min-w-0 flex flex-col">
+          <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 shadow-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button type="button" onclick="ui.cmsSidebarOpen=true; render();" class="lg:hidden w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700"><i class="fa-solid fa-bars"></i></button>
+              <div class="min-w-0">
+                <h1 class="font-heading font-bold text-sm sm:text-base text-primary-dark truncate">${esc((tabs.find((x) => x.id === ui.cmsTab) || tabs[0]).label)}</h1>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="cms-save-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full border ${ui.dirty ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}">
+                <i class="fa-solid ${ui.dirty ? 'fa-circle-exclamation text-amber-500' : 'fa-circle-check text-emerald-600'}"></i>
+                <span>${esc(ui.saveLabel)}</span>
+              </span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-slate-50 cursor-pointer">
+                <input type="checkbox" ${ui.autoSave ? 'checked' : ''} onchange="toggleCmsAutoSave(this.checked)" /> Auto-Save
+              </label>
+              <button type="button" onclick="saveCmsManual()" class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold shadow-sm hover:opacity-95">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan
+              </button>
+              <button type="button" onclick="closeCmsStudio()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-primary border border-emerald-200 text-xs font-bold">
+                <i class="fa-solid fa-eye mr-1"></i> Preview
+              </button>
+              <button type="button" onclick="confirmResetDefault()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+              </button>
+            </div>
+          </header>
+
+          <main class="flex-1 p-4 sm:p-6 overflow-x-hidden">
+            ${contentHtml}
+          </main>
+        </div>
+      </div>`;
+    }
+
+    function closeCmsStudio() {
+      ui.cmsOpen = false;
+      ui.cmsSidebarOpen = false;
+      render();
+    }
+
+    function logoutCms() {
+      ui.cmsOpen = false;
+      ui.cmsLoggedIn = false;
+      ui.cmsSidebarOpen = false;
+      showToast('Anda telah keluar dari Panel Admin CMS.', 'info');
+      render();
+    }
+
+    function toggleCmsAutoSave(checked) {
+      ui.autoSave = Boolean(checked);
+      showToast(ui.autoSave ? 'Auto-Save diaktifkan.' : 'Auto-Save dimatikan. Klik Simpan untuk menyimpan perubahan.', 'info');
+    }
+
+    async function saveCmsManual() {
+      const res = await saveConfigToDatabase(siteConfig);
+      ui.dirty = !res.ok;
+      ui.saveLabel = res.ok ? `${res.mode === 'supabase' ? 'Tersimpan • Supabase' : 'Tersimpan • LocalStorage'} (${res.timestamp})` : res.message;
+      updateSaveStatusBadge();
+      showToast(res.message, res.ok ? 'success' : 'error');
+    }
+
+    function refreshHeroMiniPreview() {
+      const el = document.getElementById('cms-hero-preview');
+      if (el) el.innerHTML = renderHeroInitialHtml(true);
+    }
+
+    function moveArrayItem(arr, idx, dir) {
+      if (!Array.isArray(arr)) return;
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      const tmp = arr[idx];
+      arr[idx] = arr[target];
+      arr[target] = tmp;
+      markConfigChanged(false);
+      render();
+    }
+
+    async function handleLogoFileUpload(inp) {
+      const f = inp.files?.[0];
+      if (!f) return;
+      siteConfig.brand.logoUrl = await compressImageFile(f, 320, 0.85);
+      markConfigChanged(false);
+      showToast('Logo yayasan berhasil diperbarui.');
+      render();
+    }
+
+    function exportSiteConfigJson() {
+      const dataStr = JSON.stringify(siteConfig, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `siteConfig_yayasan_ar_rasyid_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('File cadangan JSON berhasil diunduh.');
+    }
+
+    function importSiteConfigJson(inp) {
+      const f = inp.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Format JSON tidak valid');
+          siteConfig = deepMerge(DEFAULT_SITE_CONFIG, parsed);
+          await saveConfigToDatabase(siteConfig);
+          applyCssVariables();
+          ui.dirty = false;
+          ui.saveLabel = 'Berhasil Import JSON';
+          showToast('Pengaturan website berhasil diimpor.');
+          render();
+        } catch (err) {
+          showToast('Gagal membaca file JSON: ' + (err.message || 'format salah'), 'error');
+        }
+      };
+      reader.readAsText(f);
+      inp.value = '';
+    }
+
+    function confirmResetDefault() {
+      openConfirmModal(
+        'Reset ke Pengaturan Default?',
+        'Seluruh kustomisasi tema, menu, banner, dan aplikasi akan dikembalikan ke bawaan awal.',
+        async () => {
+          siteConfig = deepClone(DEFAULT_SITE_CONFIG);
+          await saveConfigToDatabase(siteConfig);
+          applyCssVariables();
+          ui.dirty = false;
+          ui.saveLabel = 'Direset ke Default';
+          showToast('Seluruh pengaturan dikembalikan ke default.');
+          render();
+        },
+        'Ya, Reset Default'
+      );
+    }
+
+    function copySupabaseSql() {
+      const sqlSnippet = `CREATE TABLE IF NOT EXISTS public.site_config (
+  id TEXT PRIMARY KEY,
+  config JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.site_config ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public Read Site Config"
+  ON public.site_config FOR SELECT
+  USING (true);`;
+      copyText(sqlSnippet, 'SQL Schema Supabase');
+    }
+
+    function renderCmsDashboard() {
+      const activeApps = (siteConfig.apps || []).filter((a) => a.active).length;
+      const activeBanners = (siteConfig.extraBanners || []).filter((b) => b.enabled).length;
+      const activeSections = (siteConfig.sections || []).filter((s) => s.visible).length;
+      const cards = [
+        { label: 'Banner Tambahan Aktif', value: activeBanners, icon: 'fa-images', tab: 'extraBanners' },
+        { label: 'Aplikasi Digital Aktif', value: activeApps, icon: 'fa-grid-2', tab: 'apps' },
+        { label: 'Section Ditampilkan', value: `${activeSections}/${(siteConfig.sections || []).length}`, icon: 'fa-layer-group', tab: 'layout' },
+        { label: 'Pendaftar Online', value: operationalData.registrations.length, icon: 'fa-user-plus', tab: 'inbox' },
+        { label: 'Konfirmasi Donasi', value: operationalData.donations.length, icon: 'fa-hand-holding-heart', tab: 'inbox' },
+        { label: 'Pesan Masuk', value: operationalData.messages.length, icon: 'fa-envelope', tab: 'inbox' },
+      ];
+
+      return `
+      <div class="space-y-5 text-xs">
+        <div class="hero-gradient islamic-pattern text-white rounded-2xl p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Ringkasan Sistem CMS</div>
+            <h2 class="font-heading text-xl font-bold mt-1">${esc(siteConfig.brand.name)}</h2>
+            <p class="text-emerald-100/90 mt-1">Status penyimpanan: <strong>${SUPABASE_CONFIG.USE_SUPABASE && supabaseClient ? 'Supabase Cloud' : 'LocalStorage (Siap Dihubungkan ke Supabase)'}</strong> • Banner Awal: <strong>${siteConfig.heroInitial?.enabled ? 'Aktif' : 'Kosong / Nonaktif'}</strong></p>
+          </div>
+          <button type="button" onclick="closeCmsStudio()" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-400 text-emerald-950 font-bold shadow hover:brightness-105">
+            <i class="fa-solid fa-eye mr-1"></i> Lihat Hasil Publik
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          ${cards.map((c) => `
+            <button type="button" onclick="ui.cmsTab='${c.tab}'; render();" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition text-left flex items-start justify-between gap-3">
+              <div>
+                <div class="text-slate-500 font-semibold">${esc(c.label)}</div>
+                <div class="text-2xl font-extrabold text-primary-dark mt-1">${esc(c.value)}</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-primary flex items-center justify-center shrink-0">
+                <i class="fa-solid ${c.icon} text-base"></i>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+          <h3 class="font-bold text-sm text-primary-dark">Akses Cepat Pengaturan</h3>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="ui.cmsTab='appearance'; render();" class="px-4 py-2 rounded-xl bg-emerald-50 text-primary border border-emerald-200 font-bold"><i class="fa-solid fa-palette mr-1.5"></i> Ubah Tema &amp; Warna</button>
+            <button type="button" onclick="ui.cmsTab='heroInitial'; render();" class="px-4 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 font-bold"><i class="fa-solid fa-heading mr-1.5"></i> Kelola Banner Awal</button>
+            <button type="button" onclick="ui.cmsTab='extraBanners'; render();" class="px-4 py-2 rounded-xl bg-sky-50 text-sky-900 border border-sky-200 font-bold"><i class="fa-solid fa-images mr-1.5"></i> Kelola Banner Tambahan</button>
+            <button type="button" onclick="ui.cmsTab='apps'; render();" class="px-4 py-2 rounded-xl bg-purple-50 text-purple-900 border border-purple-200 font-bold"><i class="fa-solid fa-grid-2 mr-1.5"></i> Tambah Web App / iFrame</button>
+            <button type="button" onclick="ui.cmsTab='security'; render();" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 font-bold"><i class="fa-solid fa-database mr-1.5"></i> Cadangan &amp; Supabase</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderCmsLayout() {
+      return `
+      <div class="max-w-3xl space-y-4 text-xs">
+        <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+          <h3 class="font-bold text-sm text-primary-dark">Pengaturan Posisi Navbar</h3>
+          <select onchange="siteConfig.theme.navMode=this.value; markConfigChanged(false);" class="border rounded-xl px-3 py-2 bg-white font-semibold">
+            <option value="sticky" ${siteConfig.theme.navMode !== 'static' ? 'selected' : ''}>Sticky (Menempel di Atas Saat Scroll)</option>
+            <option value="static" ${siteConfig.theme.navMode === 'static' ? 'selected' : ''}>Static (Ikut Bergulir)</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+          <div>
+            <h3 class="font-bold text-sm text-primary-dark">Urutan &amp; Visibilitas Bagian (Section)</h3>
+            <p class="text-slate-500 mt-0.5">Gunakan tombol panah untuk menggeser urutan tampil bagian pada halaman depan.</p>
+          </div>
+          <div class="space-y-2">
+            ${(siteConfig.sections || []).map((s, idx) => `
+              <div class="p-3 rounded-xl border bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-lg bg-white border text-slate-500 font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 truncate">${esc(s.label)}</div>
+                    <div class="font-mono text-[10px] text-slate-400">#sec-${esc(s.id)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border font-semibold cursor-pointer">
+                    <input type="checkbox" ${s.visible ? 'checked' : ''} onchange="siteConfig.sections[${idx}].visible=this.checked; markConfigChanged(false);" /> Tampil
+                  </label>
+                  <button type="button" onclick="moveArrayItem(siteConfig.sections,${idx},-1)" class="w-8 h-8 rounded-lg bg-white border hover:bg-emerald-50"><i class="fa-solid fa-arrow-up"></i></button>
+                  <button type="button" onclick="moveArrayItem(siteConfig.sections,${idx},1)" class="w-8 h-8 rounded-lg bg-white border hover:bg-emerald-50"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function applyColorPreset(p) {
+      if (typeof p === 'object') {
+        Object.assign(siteConfig.theme, {
+          primary: p.primary, primaryDark: p.primaryDark, accent: p.accent,
+          bgSurface: p.bgSurface, cardSurface: p.cardSurface, surfaceAlt: p.surfaceAlt,
+          textMain: p.textMain, textMuted: p.textMuted, borderColor: p.borderColor,
+          navBg: p.navBg, navText: p.navText, footerBg: p.footerBg, footerText: p.footerText,
+          btnBg: p.btnBg, btnText: p.btnText, heroStart: p.heroStart, heroEnd: p.heroEnd,
+        });
+      }
+      markConfigChanged(true);
+      render();
+    }
+
+    function resetThemeOnly() {
+      siteConfig.theme = deepClone(DEFAULT_SITE_CONFIG.theme);
+      markConfigChanged(true);
+      showToast('Tema global dikembalikan ke default.');
+      render();
+    }
+
+    function clearHeroInitialAll() {
+      siteConfig.heroInitial = deepClone(EMPTY_HERO_INITIAL);
+      markConfigChanged(true);
+      showToast('Seluruh isi Banner Awal dikosongkan tanpa memengaruhi Banner Tambahan.');
+      render();
+    }
+
+    function fillSampleHeroInitial() {
+      siteConfig.heroInitial = deepClone(SAMPLE_HERO_INITIAL);
+      markConfigChanged(true);
+      showToast('Contoh teks Banner Awal berhasil diisi.');
+      render();
+    }
+
+    async function handleHeroInitialBgUpload(inp) {
+      const f = inp.files?.[0];
+      if (!f) return;
+      siteConfig.heroInitial.bgImageUrl = await compressImageFile(f, 1280, 0.72);
+      siteConfig.heroInitial.bgMode = 'image';
+      markConfigChanged(true);
+      render();
+    }
+
+    async function handleExtraBannerImgUpload(inp, idx) {
+      const f = inp.files?.[0];
+      if (!f) return;
+      siteConfig.extraBanners[idx].imageUrl = await compressImageFile(f, 1280, 0.72);
+      siteConfig.extraBanners[idx].bgMode = 'image';
+      markConfigChanged(false);
+      render();
+    }
+
+    function addExtraBanner() {
+      siteConfig.extraBanners.push({
+        id: 'bn-' + Date.now(),
+        enabled: true,
+        arabicText: '',
+        badgeText: 'Banner Baru',
+        titleLine1: 'Judul Banner',
+        titleLine2: 'Baru',
+        subtitle: 'Subjudul banner tambahan',
+        description: 'Tulis deskripsi singkat banner tambahan ini di Panel Admin.',
+        cta1Label: 'Selengkapnya',
+        cta1Link: '#pendidikan',
+        cta2Label: '',
+        cta2Link: '',
+        captionText: '',
+        bgMode: 'gradient',
+        bgColor1: '#022c22',
+        bgColor2: '#065f46',
+        bgAngle: 135,
+        imageUrl: '',
+        overlayColor: '#022c22',
+        overlayOpacity: 0.2,
+        textColor: '#ecfdf5',
+        titleColor1: '#ffffff',
+        titleColor2: '#d4af37',
+        accentColor: '#d4af37',
+        align: 'left',
+        minHeight: 480,
+        showIllustration: true,
+      });
+      markConfigChanged(false);
+      render();
+    }
+
+    function duplicateExtraBanner(idx) {
+      const clone = deepClone(siteConfig.extraBanners[idx]);
+      clone.id = 'bn-' + Date.now();
+      clone.titleLine1 = (clone.titleLine1 || 'Banner') + ' (Salinan)';
+      siteConfig.extraBanners.splice(idx + 1, 0, clone);
+      markConfigChanged(false);
+      render();
+    }
+
+    function renderCmsAppearance() {
+      const t = siteConfig.theme;
+      return `
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 text-xs">
+        <div class="xl:col-span-8 space-y-4">
+          <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-primary-dark">Preset Tema Instan (1-Klik)</h3>
+              <button type="button" onclick="resetThemeOnly()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold"><i class="fa-solid fa-rotate-left mr-1"></i> Reset Tema ke Default</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${THEME_PRESETS.map((p, i) => `
+                <button type="button" onclick="applyColorPreset(THEME_PRESETS[${i}])" class="px-3 py-2 rounded-xl font-bold border shadow-sm" style="background:${p.primary}; color:${p.accent}; border-color:${p.primaryDark};">${esc(p.name)}</button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-2">
+              ${[
+                ['primary', 'Warna Utama'],
+                ['primaryDark', 'Primer Gelap'],
+                ['accent', 'Aksen / Emas'],
+                ['bgSurface', 'Background Halaman'],
+                ['cardSurface', 'Surface / Kartu'],
+                ['surfaceAlt', 'Section Alternatif'],
+                ['textMain', 'Teks Utama'],
+                ['textMuted', 'Teks Muted'],
+                ['borderColor', 'Garis / Border'],
+                ['navBg', 'Navbar Bg'],
+                ['navText', 'Navbar Teks'],
+                ['footerBg', 'Footer Bg'],
+                ['footerText', 'Footer Teks'],
+                ['btnBg', 'Tombol Utama Bg'],
+                ['btnText', 'Tombol Utama Teks'],
+              ].map(([k, l]) => `
+                <div>
+                  <label class="font-bold">${l}</label>
+                  <div class="flex items-center gap-1.5 mt-1">
+                    <input type="color" value="${t[k] || '#065f46'}" oninput="siteConfig.theme.${k}=this.value; markConfigChanged(false);" class="w-8 h-8 rounded cursor-pointer border shrink-0" />
+                    <input type="text" value="${t[k] || ''}" onchange="siteConfig.theme.${k}=this.value; markConfigChanged(false);" class="w-full border rounded-lg px-2 py-1 font-mono" />
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <h3 class="font-bold text-sm text-primary-dark">Tipografi &amp; Gaya UI</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="font-bold">Font Judul</label><select onchange="siteConfig.theme.fontHeading=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white">${FONT_CHOICES.map((f) => `<option value="${esc(f.value)}" ${t.fontHeading === f.value ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
+              <div><label class="font-bold">Font Isi</label><select onchange="siteConfig.theme.fontMain=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white">${FONT_CHOICES.map((f) => `<option value="${esc(f.value)}" ${t.fontMain === f.value ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
+              <div><label class="font-bold">Font Arab</label><select onchange="siteConfig.theme.fontArabic=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white">${ARABIC_FONT_CHOICES.map((f) => `<option value="${esc(f.value)}" ${t.fontArabic === f.value ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
+              <div><label class="font-bold">Skala Judul (${Math.round((t.headingScale || 1) * 100)}%)</label><input type="range" min="0.8" max="1.3" step="0.05" value="${t.headingScale || 1}" oninput="siteConfig.theme.headingScale=Number(this.value); markConfigChanged(false);" class="w-full mt-1" /></div>
+              <div><label class="font-bold">Ukuran Teks Isi (${t.bodySize || 15}px)</label><input type="range" min="13" max="19" step="1" value="${t.bodySize || 15}" oninput="siteConfig.theme.bodySize=Number(this.value); markConfigChanged(false);" class="w-full mt-1" /></div>
+              <div><label class="font-bold">Line Height (${t.lineHeight || 1.6})</label><input type="range" min="1.4" max="1.9" step="0.05" value="${t.lineHeight || 1.6}" oninput="siteConfig.theme.lineHeight=Number(this.value); markConfigChanged(false);" class="w-full mt-1" /></div>
+              <div><label class="font-bold">Radius Kartu (${t.cardRadius ?? 16}px)</label><input type="range" min="0" max="28" step="2" value="${t.cardRadius ?? 16}" oninput="siteConfig.theme.cardRadius=Number(this.value); markConfigChanged(false);" class="w-full mt-1" /></div>
+              <div><label class="font-bold">Radius Tombol (${t.btnRadius ?? 12}px)</label><input type="range" min="0" max="9999" step="2" value="${t.btnRadius ?? 12}" oninput="siteConfig.theme.btnRadius=Number(this.value); markConfigChanged(false);" class="w-full mt-1" /></div>
+              <div>
+                <label class="font-bold">Bayangan (Shadow)</label>
+                <select onchange="siteConfig.theme.shadowLevel=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white">
+                  <option value="none" ${t.shadowLevel === 'none' ? 'selected' : ''}>None</option>
+                  <option value="soft" ${t.shadowLevel === 'soft' ? 'selected' : ''}>Soft</option>
+                  <option value="medium" ${t.shadowLevel === 'medium' ? 'selected' : ''}>Medium</option>
+                  <option value="strong" ${t.shadowLevel === 'strong' ? 'selected' : ''}>Strong</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold">Lebar Kontainer Maks</label>
+                <select onchange="siteConfig.theme.containerMax=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white">
+                  <option value="1140px" ${t.containerMax === '1140px' ? 'selected' : ''}>1140px</option>
+                  <option value="1280px" ${t.containerMax === '1280px' ? 'selected' : ''}>1280px</option>
+                  <option value="1440px" ${t.containerMax === '1440px' ? 'selected' : ''}>1440px</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="font-bold">Custom CSS (Opsional)</label>
+                <textarea rows="2" onchange="siteConfig.theme.customCss=this.value; markConfigChanged(false);" placeholder="/* Tambahkan CSS kustom di sini */" class="w-full mt-1 border rounded-xl px-3 py-2 font-mono">${esc(t.customCss || '')}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <h3 class="font-bold text-sm text-primary-dark">Logo Yayasan</h3>
+            <div class="flex flex-wrap items-center gap-3">
+              ${renderLogo(48)}
+              <label class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 font-bold cursor-pointer">Upload Logo<input type="file" accept="image/*" onchange="handleLogoFileUpload(this)" class="hidden" /></label>
+              <button type="button" onclick="siteConfig.brand.logoUrl=''; markConfigChanged(false); render();" class="px-3 py-2 rounded-xl border text-rose-700 font-bold">Gunakan SVG Default</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 space-y-3">
+          <div class="sticky top-2 bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <div class="font-bold uppercase text-[11px] text-primary">Pratinjau Mini Tema</div>
+            <div class="p-4 border" style="background:var(--bg-surface); border-color:var(--border-color); border-radius:var(--card-radius);">
+              <div class="p-4 space-y-2" style="background:var(--card-surface); border:1px solid var(--border-color); border-radius:var(--card-radius); box-shadow:var(--shadow-card);">
+                <div class="font-heading font-bold text-base" style="color:var(--primary)">Contoh Judul Kartu</div>
+                <p style="color:var(--text-muted)">Pratinjau warna, tipografi, radius, dan bayangan tema global Anda secara langsung.</p>
+                <button type="button" class="px-4 py-2 font-bold" style="background:var(--btn-bg); color:var(--btn-text); border-radius:var(--btn-radius);">Tombol Utama</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderCmsHeroInitial() {
+      const h = siteConfig.heroInitial || EMPTY_HERO_INITIAL;
+      if (!Array.isArray(h.miniStats)) h.miniStats = [];
+      return `
+      <div class="space-y-4 text-xs">
+        <div class="bg-white rounded-2xl p-5 border shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm text-primary-dark">Banner Awal (Terisolasi dari Banner Tambahan)</h3>
+            <p class="text-slate-500 mt-0.5">Kosong secara default agar tidak memengaruhi Banner Tambahan. Field yang dikosongkan tidak akan dirender sama sekali.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border bg-slate-50 font-bold cursor-pointer">
+              <input type="checkbox" ${h.enabled ? 'checked' : ''} onchange="siteConfig.heroInitial.enabled=this.checked; markConfigChanged(true);" /> Tampilkan Banner Awal
+            </label>
+            <button type="button" onclick="clearHeroInitialAll()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold">Kosongkan Banner Awal</button>
+            <button type="button" onclick="fillSampleHeroInitial()" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 font-bold">Isi Contoh Teks</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <div class="xl:col-span-7 space-y-4">
+            <div class="bg-white rounded-2xl p-5 border shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2"><label class="font-bold">Kaligrafi Arab / Bismillah</label><input value="${esc(h.arabicText)}" oninput="siteConfig.heroInitial.arabicText=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2 font-arabic text-base" /></div>
+              <div class="sm:col-span-2"><label class="font-bold">Badge / Eyebrow Atas</label><input value="${esc(h.badgeText)}" oninput="siteConfig.heroInitial.badgeText=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+              <div><label class="font-bold">Judul Baris 1</label><input value="${esc(h.titleLine1)}" oninput="siteConfig.heroInitial.titleLine1=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2 font-bold" /></div>
+              <div><label class="font-bold">Judul Baris 2 (Aksen 1 Baris)</label><input value="${esc(h.titleLine2)}" oninput="siteConfig.heroInitial.titleLine2=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2 font-bold" /></div>
+              <div class="sm:col-span-2"><label class="font-bold">Subjudul / Slogan</label><input value="${esc(h.subtitle)}" oninput="siteConfig.heroInitial.subtitle=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+              <div class="sm:col-span-2"><label class="font-bold">Deskripsi Singkat</label><textarea rows="2" oninput="siteConfig.heroInitial.description=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2">${esc(h.description)}</textarea></div>
+              <div><label class="font-bold">Label Tombol CTA 1</label><input value="${esc(h.cta1Label)}" oninput="siteConfig.heroInitial.cta1Label=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+              <div><label class="font-bold">Tautan CTA 1</label><input value="${esc(h.cta1Link)}" oninput="siteConfig.heroInitial.cta1Link=this.value; markConfigChanged(true);" placeholder="modal:pendaftaran / #donasi / https://..." class="w-full mt-1 border rounded-xl px-3 py-2 font-mono" /></div>
+              <div><label class="font-bold">Label Tombol CTA 2</label><input value="${esc(h.cta2Label)}" oninput="siteConfig.heroInitial.cta2Label=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+              <div><label class="font-bold">Tautan CTA 2</label><input value="${esc(h.cta2Link)}" oninput="siteConfig.heroInitial.cta2Link=this.value; markConfigChanged(true);" placeholder="#donasi" class="w-full mt-1 border rounded-xl px-3 py-2 font-mono" /></div>
+              <div><label class="font-bold">Caption Bawah Tombol</label><input value="${esc(h.captionText)}" oninput="siteConfig.heroInitial.captionText=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+              <div><label class="font-bold">Caption Gambar Banner</label><input value="${esc(h.imageCaption)}" oninput="siteConfig.heroInitial.imageCaption=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-primary-dark">Kartu Sisi Kanan &amp; Mini Statistik</h4>
+                <label class="inline-flex items-center gap-1.5 font-bold"><input type="checkbox" ${h.showCard ? 'checked' : ''} onchange="siteConfig.heroInitial.showCard=this.checked; markConfigChanged(true);" /> Tampilkan Kartu</label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="font-bold">Judul Kartu</label><input value="${esc(h.cardTitle)}" oninput="siteConfig.heroInitial.cardTitle=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+                <div><label class="font-bold">Subjudul Kartu</label><input value="${esc(h.cardSubtitle)}" oninput="siteConfig.heroInitial.cardSubtitle=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+                <div class="sm:col-span-2"><label class="font-bold">Poin Kartu (1 baris per poin)</label><textarea rows="3" oninput="siteConfig.heroInitial.cardListText=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2">${esc(h.cardListText)}</textarea></div>
+              </div>
+              <div class="pt-2 border-t space-y-2">
+                <div class="flex justify-between items-center"><span class="font-bold">Mini Statistik (Maks 3)</span><button type="button" onclick="if(siteConfig.heroInitial.miniStats.length<3){siteConfig.heroInitial.miniStats.push({value:'',label:''}); markConfigChanged(true); render();}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-primary font-bold border border-emerald-200">+ Tambah</button></div>
+                ${h.miniStats.map((st, i) => `
+                  <div class="flex gap-2">
+                    <input value="${esc(st.value)}" placeholder="Angka" oninput="siteConfig.heroInitial.miniStats[${i}].value=this.value; markConfigChanged(true);" class="w-28 border rounded-lg px-2 py-1.5" />
+                    <input value="${esc(st.label)}" placeholder="Label" oninput="siteConfig.heroInitial.miniStats[${i}].label=this.value; markConfigChanged(true);" class="flex-1 border rounded-lg px-2 py-1.5" />
+                    <button type="button" onclick="siteConfig.heroInitial.miniStats.splice(${i},1); markConfigChanged(true); render();" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="font-bold">Mode Latar</label><select onchange="siteConfig.heroInitial.bgMode=this.value; markConfigChanged(true); render();" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white"><option value="gradient" ${h.bgMode === 'gradient' ? 'selected' : ''}>Gradasi</option><option value="solid" ${h.bgMode === 'solid' ? 'selected' : ''}>Solid</option><option value="image" ${h.bgMode === 'image' ? 'selected' : ''}>Gambar</option></select></div>
+              <div><label class="font-bold">Perataan Teks</label><select onchange="siteConfig.heroInitial.align=this.value; markConfigChanged(true);" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white"><option value="left" ${h.align === 'left' ? 'selected' : ''}>Kiri</option><option value="center" ${h.align === 'center' ? 'selected' : ''}>Tengah</option><option value="right" ${h.align === 'right' ? 'selected' : ''}>Kanan</option></select></div>
+              <div><label class="font-bold">Warna Latar 1</label><input type="color" value="${h.bgColor1 || '#022c22'}" oninput="siteConfig.heroInitial.bgColor1=this.value; markConfigChanged(true);" class="w-full mt-1 h-9 border rounded-xl" /></div>
+              <div><label class="font-bold">Warna Latar 2</label><input type="color" value="${h.bgColor2 || '#065f46'}" oninput="siteConfig.heroInitial.bgColor2=this.value; markConfigChanged(true);" class="w-full mt-1 h-9 border rounded-xl" /></div>
+              <div class="sm:col-span-2 flex gap-2">
+                <input value="${esc(h.bgImageUrl)}" onchange="siteConfig.heroInitial.bgImageUrl=this.value; siteConfig.heroInitial.bgMode='image'; markConfigChanged(true);" placeholder="URL gambar banner awal..." class="flex-1 border rounded-xl px-3 py-2" />
+                <label class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 font-bold cursor-pointer">Upload<input type="file" accept="image/*" onchange="handleHeroInitialBgUpload(this)" class="hidden" /></label>
+              </div>
+              <label class="inline-flex items-center gap-1.5 font-bold sm:col-span-2"><input type="checkbox" ${h.showIllustration ? 'checked' : ''} onchange="siteConfig.heroInitial.showIllustration=this.checked; markConfigChanged(true);" /> Tampilkan Ilustrasi SVG Masjid</label>
+            </div>
+          </div>
+
+          <div class="xl:col-span-5">
+            <div class="sticky top-2 space-y-2">
+              <div class="font-bold uppercase text-[11px] text-primary">Pratinjau Langsung Banner Awal</div>
+              <div id="cms-hero-preview">${renderHeroInitialHtml(true)}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderCmsExtraBanners() {
+      const ss = siteConfig.sliderSettings || { autoplay: true, intervalSec: 6, showArrows: true, showDots: true };
+      return `
+      <div class="space-y-4 text-xs">
+        <div class="bg-white rounded-2xl p-5 border shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm text-primary-dark">Banner Tambahan / Slider Carousel (Independen)</h3>
+            <p class="text-slate-500 mt-0.5">Tidak mewarisi warna, teks, atau gambar apa pun dari Banner Awal.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 font-bold"><input type="checkbox" ${ss.autoplay ? 'checked' : ''} onchange="siteConfig.sliderSettings.autoplay=this.checked; markConfigChanged(false);" /> Autoplay</label>
+            <input type="number" min="2" max="20" value="${ss.intervalSec || 6}" onchange="siteConfig.sliderSettings.intervalSec=Number(this.value)||6; markConfigChanged(false);" class="w-14 border rounded-lg px-2 py-1" title="Durasi detik" />
+            <button type="button" onclick="addExtraBanner()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">+ Tambah Banner</button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          ${(siteConfig.extraBanners || []).map((b, idx) => `
+            <div class="bg-white rounded-2xl p-5 border shadow-sm grid grid-cols-1 xl:grid-cols-12 gap-4">
+              <div class="xl:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pb-2 border-b">
+                  <label class="inline-flex items-center gap-1.5 font-bold"><input type="checkbox" ${b.enabled ? 'checked' : ''} onchange="siteConfig.extraBanners[${idx}].enabled=this.checked; markConfigChanged(false);" /> Slide ${idx + 1} Aktif</label>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="duplicateExtraBanner(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-100 border font-bold">Duplikat</button>
+                    <button type="button" onclick="moveArrayItem(siteConfig.extraBanners,${idx},-1)" class="px-2 py-1 rounded-lg border"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button type="button" onclick="moveArrayItem(siteConfig.extraBanners,${idx},1)" class="px-2 py-1 rounded-lg border"><i class="fa-solid fa-arrow-down"></i></button>
+                    <button type="button" onclick="siteConfig.extraBanners.splice(${idx},1); markConfigChanged(false); render();" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </div>
+                <input value="${esc(b.arabicText)}" placeholder="Kaligrafi Arab" oninput="siteConfig.extraBanners[${idx}].arabicText=this.value; markConfigChanged(false);" class="sm:col-span-2 border rounded-lg px-2.5 py-1.5 font-arabic" />
+                <input value="${esc(b.badgeText)}" placeholder="Badge" oninput="siteConfig.extraBanners[${idx}].badgeText=this.value; markConfigChanged(false);" class="sm:col-span-2 border rounded-lg px-2.5 py-1.5" />
+                <input value="${esc(b.titleLine1)}" placeholder="Judul Baris 1" oninput="siteConfig.extraBanners[${idx}].titleLine1=this.value; markConfigChanged(false);" class="border rounded-lg px-2.5 py-1.5 font-bold" />
+                <input value="${esc(b.titleLine2)}" placeholder="Judul Baris 2 (Aksen)" oninput="siteConfig.extraBanners[${idx}].titleLine2=this.value; markConfigChanged(false);" class="border rounded-lg px-2.5 py-1.5 font-bold" />
+                <textarea rows="2" placeholder="Deskripsi" oninput="siteConfig.extraBanners[${idx}].description=this.value; markConfigChanged(false);" class="sm:col-span-2 border rounded-lg px-2.5 py-1.5">${esc(b.description)}</textarea>
+                <input value="${esc(b.cta1Label)}" placeholder="CTA 1 Label" oninput="siteConfig.extraBanners[${idx}].cta1Label=this.value; markConfigChanged(false);" class="border rounded-lg px-2.5 py-1.5" />
+                <input value="${esc(b.cta1Link)}" placeholder="CTA 1 Link" oninput="siteConfig.extraBanners[${idx}].cta1Link=this.value; markConfigChanged(false);" class="border rounded-lg px-2.5 py-1.5 font-mono" />
+                <input value="${esc(b.cta2Label)}" placeholder="CTA 2 Label" oninput="siteConfig.extraBanners[${idx}].cta2Label=this.value; markConfigChanged(false);" class="border rounded-lg px-2.5 py-1.5" />
+                <input value="${esc(b.cta2Link)}" placeholder="CTA 2 Link" oninput="siteConfig.extraBanners[${idx}].cta2Link=this.value; markConfigChanged(false);" class="border rounded-lg px-2.5 py-1.5 font-mono" />
+                <div class="sm:col-span-2 flex flex-wrap gap-2 items-center">
+                  <input type="color" value="${b.bgColor1 || '#022c22'}" oninput="siteConfig.extraBanners[${idx}].bgColor1=this.value; markConfigChanged(false); render();" class="w-8 h-8 border rounded" />
+                  <input type="color" value="${b.bgColor2 || '#065f46'}" oninput="siteConfig.extraBanners[${idx}].bgColor2=this.value; markConfigChanged(false); render();" class="w-8 h-8 border rounded" />
+                  <input type="color" value="${b.accentColor || '#d4af37'}" oninput="siteConfig.extraBanners[${idx}].accentColor=this.value; markConfigChanged(false); render();" class="w-8 h-8 border rounded" />
+                  <select onchange="siteConfig.extraBanners[${idx}].align=this.value; markConfigChanged(false); render();" class="border rounded-lg px-2 py-1 bg-white">
+                    <option value="left" ${b.align === 'left' ? 'selected' : ''}>Kiri</option>
+                    <option value="center" ${b.align === 'center' ? 'selected' : ''}>Tengah</option>
+                    <option value="right" ${b.align === 'right' ? 'selected' : ''}>Kanan</option>
+                  </select>
+                  <label class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 font-bold cursor-pointer">Upload Gambar<input type="file" accept="image/*" onchange="handleExtraBannerImgUpload(this,${idx})" class="hidden" /></label>
+                </div>
+              </div>
+              <div class="xl:col-span-5">${renderExtraBannerSlideHtml(b, true)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    // --- CMS TAB 4: MENU NAVIGASI ---
+    function renderCmsMenu() {
+      return `
+      <div class="max-w-4xl bg-white rounded-2xl p-5 border shadow-sm space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-primary-dark">Manajemen Menu Navigasi Header</h3>
+            <p class="text-slate-500">Tambah menu baru, ubah nama, atur tujuan (section internal, modal, atau URL eksternal).</p>
+          </div>
+          <button type="button" onclick="siteConfig.navigation.push({id:'nav-'+Date.now(),label:'Menu Baru',type:'section',target:'hero',newTab:false,visible:true}); markConfigChanged(false); render();" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">
+            <i class="fa-solid fa-plus mr-1"></i> Tambah Menu
+          </button>
+        </div>
+        <div class="space-y-2.5">
+          ${siteConfig.navigation.map((m, idx) => `
+            <div class="p-3 rounded-xl border bg-slate-50 flex flex-wrap items-center gap-2">
+              <input value="${esc(m.label)}" onchange="siteConfig.navigation[${idx}].label=this.value; markConfigChanged(false);" class="flex-1 min-w-[140px] border rounded-lg px-2.5 py-1.5 bg-white font-bold" />
+              <select onchange="siteConfig.navigation[${idx}].type=this.value; markConfigChanged(false); render();" class="border rounded-lg px-2 py-1.5 bg-white">
+                <option value="section" ${m.type === 'section' ? 'selected' : ''}>Section Internal</option>
+                <option value="modal" ${m.type === 'modal' ? 'selected' : ''}>Modal Bawaan</option>
+                <option value="url" ${m.type === 'url' ? 'selected' : ''}>URL Eksternal</option>
+              </select>
+              <input value="${esc(m.target)}" onchange="siteConfig.navigation[${idx}].target=this.value; markConfigChanged(false);" placeholder="hero / aplikasi / https://..." class="flex-1 min-w-[150px] border rounded-lg px-2.5 py-1.5 bg-white font-mono" />
+              <label class="inline-flex items-center gap-1"><input type="checkbox" ${m.visible ? 'checked' : ''} onchange="siteConfig.navigation[${idx}].visible=this.checked; markConfigChanged(false);" /> Tampil</label>
+              <button type="button" onclick="moveArrayItem(siteConfig.navigation,${idx},-1)" class="w-8 h-8 rounded-lg bg-white border"><i class="fa-solid fa-arrow-up"></i></button>
+              <button type="button" onclick="moveArrayItem(siteConfig.navigation,${idx},1)" class="w-8 h-8 rounded-lg bg-white border"><i class="fa-solid fa-arrow-down"></i></button>
+              <button type="button" onclick="siteConfig.navigation.splice(${idx},1); markConfigChanged(false); render();" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    // --- CMS TAB 5: APLIKASI & LAYANAN DIGITAL ---
+    function renderCmsApps() {
+      const editing = ui.editingAppId ? siteConfig.apps.find((a) => a.id === ui.editingAppId) : null;
+      return `
+      <div class="space-y-5 text-xs">
+        <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-primary-dark">Integrasi Aplikasi &amp; Layanan Digital (Web App Hub)</h3>
+              <p class="text-slate-500">Hubungkan web app yang sudah jadi menggunakan mode <strong>Modal iFrame Responsif</strong> atau <strong>Tab Baru</strong>.</p>
+            </div>
+            <button type="button" onclick="openAppEditorModal()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">
+              <i class="fa-solid fa-plus mr-1"></i> Tambah Aplikasi Baru
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${siteConfig.apps.map((a, idx) => `
+              <div class="p-4 rounded-xl border bg-slate-50 flex flex-col gap-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-lg text-white flex items-center justify-center shrink-0" style="background-color:${esc(a.color)}"><i class="fa-solid ${esc(a.icon)}"></i></div>
+                    <div class="font-bold text-slate-900 leading-tight">${esc(a.name)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${a.active ? 'Aktif' : 'Nonaktif'}</span>
+                </div>
+                <div class="text-[11px] text-slate-600">${esc(a.category)} • <strong>${esc(a.mode)}</strong></div>
+                <div class="font-mono text-[10px] text-slate-500 truncate">${esc(a.url || '(modul bawaan / belum diisi URL)')}</div>
+                <div class="flex flex-wrap gap-1.5 pt-2 border-t mt-auto">
+                  <button type="button" onclick="launchApp('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">Uji</button>
+                  <button type="button" onclick="openAppEditorModal('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg bg-primary text-white font-bold">Edit</button>
+                  <button type="button" onclick="moveArrayItem(siteConfig.apps,${idx},-1)" class="px-2 py-1 rounded-lg bg-white border"><i class="fa-solid fa-arrow-up"></i></button>
+                  <button type="button" onclick="moveArrayItem(siteConfig.apps,${idx},1)" class="px-2 py-1 rounded-lg bg-white border"><i class="fa-solid fa-arrow-down"></i></button>
+                  <button type="button" onclick="siteConfig.apps.splice(${idx},1); markConfigChanged(false); render();" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function openAppEditorModal(appId = null) {
+      const a = appId ? siteConfig.apps.find((x) => x.id === appId) : {
+        id: 'app-' + Date.now(),
+        name: '',
+        category: 'Pendidikan',
+        badge: 'Baru',
+        icon: 'fa-laptop-code',
+        color: '#065f46',
+        description: '',
+        mode: 'iframe',
+        url: '',
+        active: true,
+      };
+      if (!a) return;
+      openModal(`
+        <form onsubmit="saveAppEditor(event,'${esc(appId || '')}')" class="p-6 space-y-3 text-xs">
+          <div class="flex justify-between items-center border-b pb-2.5">
+            <h3 class="font-heading text-lg font-bold text-primary-dark">${appId ? 'Edit Aplikasi Digital' : 'Tambah Aplikasi Digital Baru'}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2"><label class="font-bold">Nama Aplikasi *</label><input id="ae-name" required value="${esc(a.name)}" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+            <div><label class="font-bold">Kategori</label><input id="ae-cat" value="${esc(a.category)}" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+            <div><label class="font-bold">Badge</label><input id="ae-badge" value="${esc(a.badge)}" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+            <div><label class="font-bold">Ikon FontAwesome</label><input id="ae-icon" value="${esc(a.icon)}" placeholder="fa-laptop-code" class="w-full mt-1 border rounded-xl px-3 py-2 font-mono" /></div>
+            <div><label class="font-bold">Warna Aksen</label><input id="ae-color" type="color" value="${esc(a.color)}" class="w-full mt-1 border rounded-xl h-9" /></div>
+            <div class="sm:col-span-2">
+              <label class="font-bold">Mode Tampilan</label>
+              <select id="ae-mode" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white">
+                <option value="iframe" ${a.mode === 'iframe' ? 'selected' : ''}>Modal / iFrame Responsif di Dalam Website</option>
+                <option value="new_tab" ${a.mode === 'new_tab' ? 'selected' : ''}>Tab Baru / External Link</option>
+                <option value="builtin:pendaftaran" ${a.mode === 'builtin:pendaftaran' ? 'selected' : ''}>Modul Bawaan: Pendaftaran Online</option>
+                <option value="builtin:zakat" ${a.mode === 'builtin:zakat' ? 'selected' : ''}>Modul Bawaan: Kalkulator Zakat</option>
+                <option value="builtin:kbih" ${a.mode === 'builtin:kbih' ? 'selected' : ''}>Modul Bawaan: Info Manasik KBIH</option>
+                <option value="builtin:donasi" ${a.mode === 'builtin:donasi' ? 'selected' : ''}>Modul Bawaan: Scroll Bagian Donasi</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2"><label class="font-bold">URL Web App (untuk mode iFrame / Tab Baru)</label><input id="ae-url" value="${esc(a.url)}" placeholder="https://contoh-aplikasi-anda.github.io/" class="w-full mt-1 border rounded-xl px-3 py-2 font-mono" /></div>
+            <div class="sm:col-span-2"><label class="font-bold">Deskripsi Singkat</label><textarea id="ae-desc" rows="2" class="w-full mt-1 border rounded-xl px-3 py-2">${esc(a.description)}</textarea></div>
+            <label class="inline-flex items-center gap-2 font-bold"><input id="ae-active" type="checkbox" ${a.active ? 'checked' : ''} /> Tampilkan di halaman publik</label>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white font-bold">Simpan Aplikasi</button>
+          </div>
+        </form>
+      `, 'max-w-lg');
+    }
+
+    function saveAppEditor(e, editId) {
+      e.preventDefault();
+      const obj = {
+        id: editId || 'app-' + Date.now(),
+        name: document.getElementById('ae-name').value.trim(),
+        category: document.getElementById('ae-cat').value.trim() || 'Layanan',
+        badge: document.getElementById('ae-badge').value.trim() || 'Aktif',
+        icon: document.getElementById('ae-icon').value.trim() || 'fa-laptop-code',
+        color: document.getElementById('ae-color').value,
+        mode: document.getElementById('ae-mode').value,
+        url: document.getElementById('ae-url').value.trim(),
+        description: document.getElementById('ae-desc').value.trim(),
+        active: document.getElementById('ae-active').checked,
+      };
+      if (editId) {
+        const i = siteConfig.apps.findIndex((x) => x.id === editId);
+        if (i >= 0) siteConfig.apps[i] = obj;
+      } else {
+        siteConfig.apps.push(obj);
+      }
+      markConfigChanged(false);
+      closeModal();
+      showToast('Data aplikasi berhasil disimpan.');
+      render();
+    }
+
+    // --- CMS TAB 6: KONTEN, PILAR & BERITA ---
+    function renderCmsContent() {
+      const sub = ui.cmsContentSub;
+      return `
+      <div class="space-y-4 text-xs">
+        <div class="flex flex-wrap gap-2">
+          ${[['dakwah', 'Pilar Dakwah'], ['pendidikan', 'Pilar Pendidikan'], ['sosial', 'Pilar Sosial & KBIH'], ['tentang', 'Profil & Legalitas'], ['berita', 'Berita & Galeri']].map(([k, l]) => `
+            <button type="button" onclick="ui.cmsContentSub='${k}'; render();" class="px-3.5 py-2 rounded-xl font-bold ${sub === k ? 'bg-primary text-white' : 'bg-white border'}">${l}</button>
+          `).join('')}
+        </div>
+
+        ${['dakwah', 'pendidikan', 'sosial'].includes(sub) ? `
+          <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <label class="font-bold block">Judul Pilar<input value="${esc(siteConfig.pillars[sub].title)}" oninput="siteConfig.pillars.${sub}.title=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2 font-bold" /></label>
+            <label class="font-bold block">Deskripsi Pilar<textarea rows="2" oninput="siteConfig.pillars.${sub}.subtitle=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2">${esc(siteConfig.pillars[sub].subtitle)}</textarea></label>
+            <div class="pt-2 border-t space-y-2">
+              <div class="font-bold text-primary-dark">Daftar Unit / Program:</div>
+              ${siteConfig.pillars[sub].items.map((it, idx) => `
+                <div class="p-3 rounded-xl border bg-slate-50 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input value="${esc(it.nama)}" oninput="siteConfig.pillars.${sub}.items[${idx}].nama=this.value; markConfigChanged(false);" class="border rounded-lg px-2 py-1.5 bg-white font-bold" />
+                  <input value="${esc(it.jadwal)}" oninput="siteConfig.pillars.${sub}.items[${idx}].jadwal=this.value; markConfigChanged(false);" class="border rounded-lg px-2 py-1.5 bg-white" />
+                  <textarea rows="2" oninput="siteConfig.pillars.${sub}.items[${idx}].ringkas=this.value; markConfigChanged(false);" class="sm:col-span-2 border rounded-lg px-2 py-1.5 bg-white">${esc(it.ringkas)}</textarea>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : sub === 'tentang' ? `
+          <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <label class="font-bold block">Sejarah Yayasan<textarea rows="3" oninput="siteConfig.about.sejarah=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2">${esc(siteConfig.about.sejarah)}</textarea></label>
+            <label class="font-bold block">Visi Yayasan<textarea rows="2" oninput="siteConfig.about.visi=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2">${esc(siteConfig.about.visi)}</textarea></label>
+          </div>
+        ` : `
+          <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <div class="flex justify-between items-center">
+              <h4 class="font-bold text-sm">Daftar Berita &amp; Kegiatan</h4>
+              <button type="button" onclick="siteConfig.news.unshift({id:'n-'+Date.now(),title:'Berita Baru',category:'Dakwah',date:new Date().toISOString().slice(0,10),icon:'fa-newspaper',summary:'Ringkasan berita...',content:'Isi lengkap berita...'}); markConfigChanged(false); render();" class="px-3 py-1.5 rounded-xl bg-primary text-white font-bold">+ Tambah Berita</button>
+            </div>
+            ${siteConfig.news.map((n, idx) => `
+              <div class="p-3 rounded-xl border bg-slate-50 space-y-2">
+                <div class="flex gap-2">
+                  <input value="${esc(n.title)}" oninput="siteConfig.news[${idx}].title=this.value; markConfigChanged(false);" class="flex-1 border rounded-lg px-2 py-1 bg-white font-bold" />
+                  <button type="button" onclick="siteConfig.news.splice(${idx},1); markConfigChanged(false); render();" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <textarea rows="2" oninput="siteConfig.news[${idx}].summary=this.value; markConfigChanged(false);" class="w-full border rounded-lg px-2 py-1 bg-white">${esc(n.summary)}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>`;
+    }
+
+    // --- CMS TAB 7: KONTAK & MEDSOS ---
+    function renderCmsContact() {
+      const c = siteConfig.contact;
+      return `
+      <div class="max-w-4xl bg-white rounded-2xl p-5 border shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="sm:col-span-2"><label class="font-bold">Nama Yayasan</label><input value="${esc(siteConfig.brand.name)}" oninput="siteConfig.brand.name=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2 font-bold" /></div>
+        <div class="sm:col-span-2"><label class="font-bold">Alamat Lengkap</label><textarea rows="2" oninput="siteConfig.contact.address=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2">${esc(c.address)}</textarea></div>
+        <div><label class="font-bold">Email Resmi</label><input value="${esc(c.email)}" oninput="siteConfig.contact.email=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+        <div><label class="font-bold">Jam Operasional</label><input value="${esc(c.hours)}" oninput="siteConfig.contact.hours=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+        <div class="sm:col-span-2"><label class="font-bold">Embed URL Google Maps</label><input value="${esc(c.mapsEmbedUrl)}" oninput="siteConfig.contact.mapsEmbedUrl=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2 font-mono" /></div>
+        <div><label class="font-bold">Instagram</label><input value="${esc(c.social.instagram)}" oninput="siteConfig.contact.social.instagram=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+        <div><label class="font-bold">YouTube</label><input value="${esc(c.social.youtube)}" oninput="siteConfig.contact.social.youtube=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+        <div><label class="font-bold">Facebook</label><input value="${esc(c.social.facebook)}" oninput="siteConfig.contact.social.facebook=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+        <div><label class="font-bold">TikTok</label><input value="${esc(c.social.tiktok)}" oninput="siteConfig.contact.social.tiktok=this.value; markConfigChanged(false);" class="w-full mt-1 border rounded-xl px-3 py-2" /></div>
+      </div>`;
+    }
+
+    // --- CMS TAB 8: KEAMANAN, CADANGAN & SUPABASE ---
+    function renderCmsSecurity() {
+      const sqlSnippet = `CREATE TABLE IF NOT EXISTS public.site_config (
+  id TEXT PRIMARY KEY,
+  config JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.site_config ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public Read Site Config"
+  ON public.site_config FOR SELECT
+  USING (true);`;
+
+      return `
+      <div class="space-y-5 text-xs">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <h3 class="font-bold text-sm text-primary-dark">Keamanan Password Admin CMS</h3>
+            <p class="text-slate-500">Password ini disimpan lokal di <code>siteConfig.security</code>. Untuk penggunaan produksi online, aktifkan <strong>Supabase Auth</strong>.</p>
+            <form onsubmit="event.preventDefault(); siteConfig.security.adminPassword=this.np.value; markConfigChanged(false); showToast('Password admin berhasil diperbarui.'); this.reset();" class="flex gap-2">
+              <input name="np" required minlength="4" placeholder="Password admin baru" class="flex-1 border rounded-xl px-3 py-2" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">Ubah</button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <h3 class="font-bold text-sm text-primary-dark">Cadangan &amp; Pemulihan Data (JSON)</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportSiteConfigJson()" class="px-4 py-2.5 rounded-xl bg-primary text-white font-bold"><i class="fa-solid fa-download mr-1"></i> Export JSON</button>
+              <label class="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 font-bold cursor-pointer"><i class="fa-solid fa-upload mr-1"></i> Import JSON<input type="file" accept=".json,application/json" onchange="importSiteConfigJson(this)" class="hidden" /></label>
+              <button type="button" onclick="confirmResetDefault()" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold"><i class="fa-solid fa-rotate-left mr-1"></i> Reset Default</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-primary-dark"><i class="fa-solid fa-database text-primary mr-1.5"></i> Panduan Koneksi Supabase</h3>
+              <p class="text-slate-500">Status saat ini: <strong class="text-primary">${SUPABASE_CONFIG.USE_SUPABASE && supabaseClient ? 'Supabase Aktif' : 'Mode LocalStorage (Siap Dihubungkan)'}</strong></p>
+            </div>
+            <button type="button" onclick="copySupabaseSql()" class="px-3.5 py-1.5 rounded-xl bg-primary text-white font-bold"><i class="fa-regular fa-copy mr-1"></i> Salin SQL Schema</button>
+          </div>
+          <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl overflow-x-auto font-mono text-[11px] leading-relaxed">${esc(sqlSnippet)}</pre>
+        </div>
+      </div>`;
+    }
+
+    // --- CMS TAB 9: PENDAFTAR & PESAN MASUK ---
+    function renderCmsInbox() {
+      return `
+      <div class="space-y-5 text-xs">
+        <div class="bg-white rounded-2xl border shadow-sm overflow-x-auto">
+          <div class="px-5 py-3 bg-slate-50 border-b font-bold text-primary-dark">Data Pendaftar Online (${operationalData.registrations.length})</div>
+          <table class="w-full text-left">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
+              <tr><th class="px-4 py-2.5">Kode</th><th class="px-4 py-2.5">Nama</th><th class="px-4 py-2.5">Unit</th><th class="px-4 py-2.5">Status</th><th class="px-4 py-2.5 text-right">Aksi</th></tr>
+            </thead>
+            <tbody class="divide-y">
+              ${operationalData.registrations.map((r, i) => `
+                <tr>
+                  <td class="px-4 py-2.5 font-mono font-bold text-primary">${esc(r.id)}</td>
+                  <td class="px-4 py-2.5 font-bold">${esc(r.name)}</td>
+                  <td class="px-4 py-2.5">${esc(r.unit)}</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold">${esc(r.status)}</span></td>
+                  <td class="px-4 py-2.5 text-right space-x-1">
+                    <button type="button" onclick="operationalData.registrations[${i}].status='Diterima'; saveOperationalData(); showToast('Status diperbarui menjadi Diterima'); render();" class="px-2.5 py-1 rounded bg-emerald-700 text-white font-bold">Terima</button>
+                    <a href="https://wa.me/${esc(r.wa.replace(/[^0-9]/g, ''))}" target="_blank" class="px-2.5 py-1 rounded bg-emerald-50 text-primary font-bold">WA</a>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bg-white rounded-2xl border shadow-sm overflow-x-auto">
+          <div class="px-5 py-3 bg-slate-50 border-b font-bold text-primary-dark">Pesan Kontak Masuk (${operationalData.messages.length})</div>
+          <div class="divide-y">
+            ${operationalData.messages.map((m, i) => `
+              <div class="p-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div class="font-bold text-slate-900">${esc(m.name)} <span class="font-normal text-slate-500">(${esc(m.wa)} • ${esc(m.date)})</span></div>
+                  <div class="font-semibold text-primary mt-0.5">${esc(m.subject)}</div>
+                  <p class="text-slate-600 mt-1">${esc(m.text)}</p>
+                </div>
+                <button type="button" onclick="operationalData.messages[${i}].status='Dibaca'; saveOperationalData(); render();" class="px-3 py-1 rounded-lg bg-emerald-50 text-primary font-bold">${esc(m.status)}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 7. MAIN RENDER & INISIALISASI
+    // =========================================================================
+    function render() {
+      applyCssVariables();
+      const app = document.getElementById('app');
+
+      if (ui.cmsOpen && ui.cmsLoggedIn) {
+        app.innerHTML = renderCmsStudio();
+        return;
+      }
+
+      const sectionRenderers = {
+        hero: () => renderHeroHtml(false),
+        stats: renderStatsSection,
+        tentang: renderTentangSection,
+        dakwah: () => renderPillarSection('dakwah', siteConfig.pillars.dakwah, 'bg-slate-50', 'Lihat Jadwal & Daftar', "openRegistrationModal('Majelis Ta’lim')"),
+        pendidikan: () => renderPillarSection('pendidikan', siteConfig.pillars.pendidikan, 'bg-white', 'Daftar Santri Baru', "openRegistrationModal('MDTU Ar Rasyid')"),
+        sosial: () => renderPillarSection('sosial', siteConfig.pillars.sosial, 'bg-emerald-50/40', 'Salurkan ZISWAF', "scrollToSection('donasi')"),
+        aplikasi: renderAplikasiSection,
+        donasi: renderDonasiSection,
+        berita: renderBeritaSection,
+        kontak: renderKontakSection,
+      };
+
+      const bodyHtml = (siteConfig.sections || [])
+        .filter((s) => s.visible && sectionRenderers[s.id])
+        .map((s) => sectionRenderers[s.id]())
+        .join('');
+
+      app.innerHTML = renderHeader() + `<main class="flex-1">${bodyHtml}</main>` + renderFooter();
+    }
+
+    // Pintasan keyboard: Ctrl + Shift + A (Buka Admin), ESC (Tutup Modal)
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        openAdminEntry();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadConfigFromDatabase();
+      render();
+      clearInterval(_sliderTimer);
+      _sliderTimer = setInterval(() => {
+        if (ui.cmsOpen || !siteConfig.sliderSettings?.autoplay) return;
+        const list = (siteConfig.extraBanners || []).filter((b) => b.enabled);
+        if (list.length > 1) {
+          ui.activeSlide = (ui.activeSlide + 1) % list.length;
+          const car = document.querySelector('[data-carousel="extra-banners"]');
+          if (car) car.outerHTML = renderExtraBannersCarousel();
+        }
+      }, Math.max(2000, Number(siteConfig.sliderSettings?.intervalSec || 6) * 1000));
+      const h = window.location.hash;
+      const q = new URLSearchParams(window.location.search);
+      if (h === '#admin' || h === '#/admin' || q.get('admin') === '1') {
+        openAdminEntry();
+      }
+    });
+  </script>
+</body>
+</html>
