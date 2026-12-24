@@ -1432,6 +1432,12 @@ render();
       statusQuery: '',
       runnerFullscreen: false,
       pendingRegFiles: {},
+      adminPreviewLayout: 'split', // 'split' | 'full' | 'hidden'
+      previewDevice: 'desktop', // 'desktop' | 'tablet' | 'mobile'
+      previewPage: 'home', // 'home' | 'program' | 'maintenance'
+      previewProgramTab: 'profil',
+      previewScrollY: 0,
+      bannerDragOver: false,
     };
 
     // =========================================================================
@@ -1663,6 +1669,7 @@ render();
       updateSaveBadge();
       try { localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(siteConfig)); } catch (err) {}
       if (refreshMini) refreshAdminPreviews();
+      if (ui.view === 'admin' && ui.adminLoggedIn) scheduleAdminFullPreviewUpdate();
     }
 
     function updateSaveBadge() {
@@ -2231,9 +2238,10 @@ render();
       const heroPattern = getPatternCss(hs.pattern || 'islamic', '#f5c451', 0.11);
       const showGrid = !isPreview && hs.showServicesGrid !== false;
       const showAnyText = hs.showHeroText !== false && (hs.showEyebrow !== false || hs.showArabic || hs.showHeadline !== false || hs.showSubheadline !== false || hs.showWelcomeNote || hs.showHeroCta);
+      const isFullBleed = !isPreview && Boolean(siteConfig.bannerSettings?.fullBleed);
 
       const bannerBlock = banners.length ? `
-        <div class="relative overflow-hidden ${siteConfig.bannerSettings?.rounded !== false ? 'rounded-2xl' : ''} shadow-xl border border-white/15 banner-stage ${showAnyText && hs.bannerPosition !== 'below' ? 'mb-6' : ''} ${showAnyText && hs.bannerPosition === 'below' ? 'mt-6' : ''} bg-slate-900">
+        <div class="relative overflow-hidden ${!isFullBleed && siteConfig.bannerSettings?.rounded !== false ? 'rounded-2xl shadow-xl border border-white/15' : 'border-b border-white/15'} banner-stage ${!isFullBleed && showAnyText && hs.bannerPosition !== 'below' ? 'mb-6' : ''} ${!isFullBleed && showAnyText && hs.bannerPosition === 'below' ? 'mt-6' : ''} bg-slate-900">
           ${banners.map((bn, i) => `
             <div data-banner-slide="${i}" class="absolute inset-0 transition-opacity duration-700 ${i === activeIdx ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none'}">
               ${renderSingleBannerSlide(bn, false)}
@@ -2246,6 +2254,11 @@ render();
               ${banners.map((_, i) => `<button type="button" data-banner-dot="${i}" onclick="bannerGoTo(${i}); startBannerAutoplay();" class="${i === activeIdx ? 'h-2 w-6 rounded-full bg-amber-400 transition-all' : 'h-2 w-2 rounded-full bg-white/60 transition-all'}"></button>`).join('')}
             </div>` : ''}
         </div>` : '';
+
+      const heroPadCls = isPreview
+        ? 'py-6 px-4'
+        : (showGrid && !(isFullBleed && hs.bannerPosition === 'below' && banners.length) ? 'pt-7 pb-20 sm:pt-10 sm:pb-24' : 'py-9 sm:py-12');
+      const fullBleedBottomPad = isFullBleed && hs.bannerPosition === 'below' && showGrid && banners.length ? 'pb-16 bg-slate-900' : '';
 
       const heroTextBlock = showAnyText ? `
         <div class="max-w-3xl flex flex-col ${alignCls} gap-2.5 ${shadowCls}" style="color:${esc(hs.textColor || '#ffffff')};">
@@ -2273,13 +2286,15 @@ render();
 
       return `
       <section id="${isPreview ? 'hero-preview-box' : 'sec-hero'}" class="relative overflow-hidden border-b border-slate-200/80 ${isPreview ? 'rounded-xl' : 'kmg-section-bg'}">
-        <div class="hero-gradient relative ${isPreview ? 'py-6 px-4' : (showGrid ? 'pt-7 pb-20 sm:pt-10 sm:pb-24' : 'py-10 sm:py-14')}" style="${heroInnerBg}">
+        ${isFullBleed && hs.bannerPosition !== 'below' ? bannerBlock : ''}
+        <div class="hero-gradient relative ${heroPadCls}" style="${heroInnerBg}">
           ${hs.bgImageUrl ? `<div class="absolute inset-0 pointer-events-none" style="background:${hexToRgba(hs.bgOverlayColor || '#04321c', hs.bgOverlayOpacity ?? 0.52)};"></div>` : ''}
           ${heroPattern !== 'none' ? `<div class="absolute inset-0 pointer-events-none" style="background-image:${heroPattern}; background-repeat:repeat;"></div>` : ''}
           <div class="${isPreview ? 'w-full' : 'site-container px-4 sm:px-6 lg:px-8'} relative z-10">
-            ${hs.bannerPosition === 'below' ? `${heroTextBlock}${bannerBlock}` : `${bannerBlock}${heroTextBlock}`}
+            ${isFullBleed ? heroTextBlock : (hs.bannerPosition === 'below' ? `${heroTextBlock}${bannerBlock}` : `${bannerBlock}${heroTextBlock}`)}
           </div>
         </div>
+        ${isFullBleed && hs.bannerPosition === 'below' && banners.length ? `<div class="${fullBleedBottomPad}">${bannerBlock}</div>` : ''}
 
         ${showGrid ? `
         <!-- Floating 8-Tile "Layanan Unggulan" Grid overlapping hero bottom (persis kemenag.go.id) -->
@@ -3143,6 +3158,415 @@ render();
 
     function logoutAdmin() { ui.adminLoggedIn = false; ui.view = 'home'; showToast('Keluar dari Admin CMS.', 'info'); render(); }
 
+    let _pvDebounceTimer = null;
+
+    /** Mengubah mode tata letak Preview Tampilan di halaman Pengaturan Admin */
+    function setAdminPreviewLayout(mode) {
+      ui.adminPreviewLayout = ['split', 'full', 'hidden'].includes(mode) ? mode : 'split';
+      render();
+    }
+
+    /** Mengubah ukuran viewport perangkat pada panel Preview Tampilan */
+    function setPreviewDevice(dev) {
+      ui.previewDevice = ['desktop', 'tablet', 'mobile'].includes(dev) ? dev : 'desktop';
+      ['desktop', 'tablet', 'mobile'].forEach((k) => {
+        const btn = document.getElementById('pv-dev-' + k);
+        if (btn) btn.className = `px-2.5 py-1 rounded-lg text-[10.5px] font-bold inline-flex items-center gap-1 transition ${ui.previewDevice === k ? 'bg-white text-primary-dark shadow-sm' : 'text-emerald-100/85 hover:bg-white/10'}`;
+      });
+      fitAdminPreviewScale();
+    }
+
+    /** Mengubah halaman yang ditampilkan pada panel Preview Tampilan */
+    function setPreviewPage(page) {
+      ui.previewPage = ['home', 'program', 'maintenance'].includes(page) ? page : 'home';
+      ui.previewScrollY = 0;
+      render();
+    }
+
+    /** Menggulir langsung iframe Preview ke section tertentu */
+    function scrollPreviewToSection(secKey) {
+      const iframe = document.getElementById('admin-full-preview-iframe');
+      if (!iframe || !iframe.contentWindow) return;
+      try {
+        if (secKey === 'top') {
+          iframe.contentWindow.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (secKey === 'footer') {
+          const ft = iframe.contentDocument?.querySelector('footer');
+          if (ft) ft.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        } else {
+          const el = iframe.contentDocument?.getElementById('sec-' + secKey);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else showToast(`Section "${secKey}" sedang disembunyikan.`, 'info');
+        }
+      } catch (err) {}
+    }
+
+    /** Menyesuaikan skala iframe agar seluruh lebar Desktop/Tablet/HP pas di wadah preview */
+    function fitAdminPreviewScale() {
+      const box = document.getElementById('admin-preview-viewport-box');
+      const wrap = document.getElementById('admin-preview-scale-wrap');
+      const iframe = document.getElementById('admin-full-preview-iframe');
+      const info = document.getElementById('pv-scale-info');
+      if (!box || !wrap || !iframe) return;
+
+      const targetW = ui.previewDevice === 'mobile' ? 390 : ui.previewDevice === 'tablet' ? 768 : 1280;
+      const availW = Math.max(240, box.clientWidth - 16);
+      const scale = Math.min(1, availW / targetW);
+      const isFull = ui.adminPreviewLayout === 'full';
+      const targetBoxH = isFull ? Math.max(520, Math.round(window.innerHeight - 250)) : Math.max(460, Math.round(window.innerHeight - 245));
+      const innerH = Math.max(520, Math.round(targetBoxH / scale));
+
+      box.style.height = targetBoxH + 'px';
+      iframe.style.width = targetW + 'px';
+      iframe.style.height = innerH + 'px';
+      wrap.style.width = Math.round(targetW * scale) + 'px';
+      wrap.style.height = Math.round(targetBoxH) + 'px';
+      iframe.style.transform = `scale(${scale})`;
+      iframe.style.transformOrigin = 'top left';
+      if (info) info.textContent = `${targetW}px • ${Math.round(scale * 100)}%`;
+    }
+
+    /** Menghasilkan string CSS variabel tema terbaru untuk iframe preview */
+    function buildPreviewVarsCss() {
+      const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
+      const bs = siteConfig.bannerSettings || DEFAULT_SITE_CONFIG.bannerSettings;
+      const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
+      const shadowMap = {
+        none: 'none', soft: '0 2px 12px rgba(15, 23, 42, 0.05)',
+        medium: '0 10px 26px rgba(15, 23, 42, 0.10)', strong: '0 18px 38px rgba(15, 23, 42, 0.16)',
+      };
+      const modeSurface = t.sectionSurfaceMode || 'auto';
+      const hasRichBg = (bg.mode === 'gradient') || (bg.mode === 'image' && Boolean(bg.imageUrl)) || (bg.pattern && bg.pattern !== 'none');
+      const gOp = Math.min(1, Math.max(0, Number(t.sectionGlassOpacity ?? 0.86)));
+      let sWhite = '#ffffff'; let sAlt = '#f8fafc'; let sBackdrop = 'none';
+      if (modeSurface === 'transparent') { sWhite = 'transparent'; sAlt = 'transparent'; sBackdrop = 'none'; }
+      else if (modeSurface === 'glass' || (modeSurface === 'auto' && hasRichBg)) {
+        sWhite = hexToRgba('#ffffff', gOp);
+        sAlt = hexToRgba('#f8fafc', Math.max(0.15, gOp - 0.08));
+        sBackdrop = 'blur(8px)';
+      }
+      return `:root{
+        --primary:${t.primary || '#0a5c36'};
+        --primary-dark:${t.primaryDark || '#063d23'};
+        --accent:${t.accent || '#c99722'};
+        --hero-start:${t.heroStart || '#05331e'};
+        --hero-end:${t.heroEnd || '#0d6e41'};
+        --hero-text:${t.heroText || '#ffffff'};
+        --bg-surface:${t.bgSurface || '#f4f6f5'};
+        --card-surface:${t.cardSurface || '#ffffff'};
+        --card-rgba:${hexToRgba(t.cardSurface || '#ffffff', t.cardOpacity ?? 1)};
+        --card-radius:${Number(t.cardRadius ?? 14)}px;
+        --card-shadow:${shadowMap[t.cardShadow] || shadowMap.soft};
+        --header-bg:${t.headerBg || 'rgba(255,255,255,0.97)'};
+        --header-text:${t.headerText || '#0f172a'};
+        --footer-bg:${t.footerBg || '#04321c'};
+        --footer-text:${t.footerText || '#ecfdf5'};
+        --container-max:${Number(t.containerMax) || 1280}px;
+        --text-main:${t.textMain || '#0f172a'};
+        --text-muted:${t.textMuted || '#475569'};
+        --font-main:${t.fontMain || "'Plus Jakarta Sans', 'Inter', sans-serif"};
+        --font-heading:${t.fontHeading || "'Plus Jakarta Sans', 'Inter', sans-serif"};
+        --font-serif:'Merriweather', serif;
+        --font-arabic:${t.fontArabic || "'Amiri', serif"};
+        --body-size:${Number(t.bodySize) || 14.5}px;
+        --heading-scale:${Number(t.headingScale) || 1};
+        --banner-h-d:${Number(bs.heightDesktop) || 400}px;
+        --banner-h-m:${Number(bs.heightMobile) || 260}px;
+        --section-bg-white:${sWhite};
+        --section-bg-alt:${sAlt};
+        --section-backdrop:${sBackdrop};
+      }`;
+    }
+
+    /** Membangun HTML isi website lengkap untuk disuntikkan ke iframe preview */
+    function buildPreviewBodyHtml() {
+      const prevMobile = ui.mobileMenuOpen;
+      ui.mobileMenuOpen = false;
+      let html = '';
+      try {
+        if (ui.previewPage === 'maintenance') {
+          html = renderMaintenanceScreen();
+        } else if (ui.previewPage === 'program') {
+          const prevProg = ui.activeProgramId;
+          const prevTab = ui.programTab;
+          try {
+            ui.activeProgramId = ui.adminProgEditId || siteConfig.programs?.[0]?.id || 'mdtu';
+            ui.programTab = ui.previewProgramTab || 'profil';
+            html = `${renderHeader()}<main id="main-content" class="flex-1">${renderProgramPortal()}</main>${renderFooter()}`;
+          } finally {
+            ui.activeProgramId = prevProg;
+            ui.programTab = prevTab;
+          }
+        } else {
+          html = `${renderHeader()}<main id="main-content" class="flex-1">${renderHomePage()}</main>${renderFooter()}`;
+        }
+      } finally {
+        ui.mobileMenuOpen = prevMobile;
+      }
+      const fw = siteConfig.floatingWa;
+      const waHtml = (ui.previewPage !== 'maintenance' && fw && fw.enabled && siteConfig.contact?.whatsapp)
+        ? `<div class="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#0a5c36] text-white text-xs font-bold shadow-xl border-2 border-white">${icon('message-circle', 'w-5 h-5 text-amber-300')}<span class="hidden sm:inline">${esc(fw.label || 'WhatsApp Center')}</span></div>`
+        : '';
+      return { html, waHtml };
+    }
+
+    /** Shell HTML ringan sekali-muat untuk iframe Preview Tampilan Penuh */
+    function buildPreviewShellHtml() {
+      return `<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style id="pv-base-css">
+    html { max-width:100%; overflow-x:clip; }
+    body { font-family:var(--font-main); font-size:var(--body-size); color:var(--text-main); background-color:var(--bg-surface); max-width:100%; overflow-x:clip; margin:0; }
+    .font-heading { font-family:var(--font-heading); }
+    .font-serif-ed { font-family:var(--font-serif, 'Merriweather', serif); }
+    .font-arabic { font-family:var(--font-arabic); direction:rtl; unicode-bidi:isolate; }
+    .text-primary { color:var(--primary); }
+    .text-primary-dark { color:var(--primary-dark); }
+    .bg-primary { background-color:var(--primary); }
+    .bg-primary-dark { background-color:var(--primary-dark); }
+    .border-primary { border-color:var(--primary); }
+    .text-accent { color:var(--accent); }
+    .bg-accent { background-color:var(--accent); }
+    .site-container { width:100%; max-width:var(--container-max); margin-left:auto; margin-right:auto; }
+    .kmg-section-title { font-family:var(--font-heading); font-weight:800; letter-spacing:-0.02em; color:var(--text-main); font-size:calc(clamp(1.2rem,2vw,1.55rem) * var(--heading-scale)); line-height:1.25; display:inline-flex; align-items:center; gap:0.6rem; }
+    .kmg-section-title::before { content:''; display:inline-block; width:4px; height:1.2em; border-radius:99px; background:linear-gradient(180deg,var(--primary),var(--accent)); flex-shrink:0; }
+    .surface-card { background-color:var(--card-rgba); border-radius:var(--card-radius); box-shadow:var(--card-shadow); }
+    .hero-gradient { background:linear-gradient(135deg,var(--hero-start),var(--hero-end)); }
+    .kmg-section-bg { background-color:var(--section-bg-white); backdrop-filter:var(--section-backdrop); -webkit-backdrop-filter:var(--section-backdrop); }
+    .kmg-section-alt { background-color:var(--section-bg-alt); backdrop-filter:var(--section-backdrop); -webkit-backdrop-filter:var(--section-backdrop); }
+    .hero-text-shadow-soft { text-shadow:0 2px 10px rgba(0,0,0,0.35); }
+    .hero-text-shadow-strong { text-shadow:0 3px 16px rgba(0,0,0,0.72), 0 1px 4px rgba(0,0,0,0.55); }
+    .islamic-pattern { background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23f5c451' fill-opacity='0.10'%3E%3Cpath d='M30 0l8.66 15H21.34L30 0zm0 60l8.66-15H21.34L30 60zM0 30l15-8.66v17.32L0 30zm60 0l-15-8.66v17.32L60 30zM15 15l15 8.66L45 15 36.34 30 45 45l-15-8.66L15 45l8.66-15L15 15z'/%3E%3C/g%3E%3C/svg%3E"); background-repeat:repeat; }
+    .banner-stage { height:var(--banner-h-m); }
+    @media (min-width:768px){ .banner-stage { height:var(--banner-h-d); } }
+    @keyframes kmgMarquee { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+    .marquee-track { display:inline-flex; align-items:center; width:max-content; animation:kmgMarquee var(--ticker-speed,32s) linear infinite; }
+    .no-scrollbar::-webkit-scrollbar { display:none; }
+    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+  </style>
+  <style id="pv-vars-css"></style>
+</head>
+<body class="relative min-h-screen flex flex-col antialiased">
+  <div id="pv-bg-layer" class="fixed inset-0 pointer-events-none" style="z-index:-30;"></div>
+  <div id="pv-bg-pattern" class="fixed inset-0 pointer-events-none" style="z-index:-20;"></div>
+  <div id="pv-bg-overlay" class="fixed inset-0 pointer-events-none" style="z-index:-10;"></div>
+  <div id="pv-content" class="min-h-screen flex flex-col"></div>
+  <div id="pv-wa-root" class="fixed bottom-4 right-4 z-40"></div>
+  <div id="pv-note" style="display:none" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg whitespace-nowrap"></div>
+  <script>
+    window._pvSlide = 0;
+    function pvToast(msg){ var el=document.getElementById('pv-note'); if(!el) return; el.textContent=msg; el.style.display='block'; clearTimeout(window._pvT); window._pvT=setTimeout(function(){ el.style.display='none'; },1800); }
+    function bannerGoTo(idx){
+      var slides=document.querySelectorAll('[data-banner-slide]'); if(!slides.length) return;
+      window._pvSlide=((idx%slides.length)+slides.length)%slides.length;
+      slides.forEach(function(el){ var i=Number(el.getAttribute('data-banner-slide')); el.classList.toggle('opacity-100',i===window._pvSlide); el.classList.toggle('z-10',i===window._pvSlide); el.classList.toggle('opacity-0',i!==window._pvSlide); el.classList.toggle('pointer-events-none',i!==window._pvSlide); });
+      document.querySelectorAll('[data-banner-dot]').forEach(function(el){ var i=Number(el.getAttribute('data-banner-dot')); el.className=i===window._pvSlide?'h-2 w-6 rounded-full bg-amber-400 transition-all':'h-2 w-2 rounded-full bg-white/60 transition-all'; });
+    }
+    function bannerStep(d){ bannerGoTo((window._pvSlide||0)+d); }
+    function startBannerAutoplay(){}
+    function goHome(id){ if(id){ var el=document.getElementById('sec-'+id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); else window.scrollTo({top:0,behavior:'smooth'}); } else window.scrollTo({top:0,behavior:'smooth'}); }
+    function executeMenuAction(type, target){ if(type==='section') goHome(target); else pvToast('Mode Preview — aksi menu: '+type+':'+target); }
+    function handleSmartTarget(t){ if(String(t||'').startsWith('section:')) goHome(String(t).slice(8)); else pvToast('Mode Preview — tautan: '+t); }
+    function openProgramPortal(id){ pvToast('Mode Preview — gunakan tab "Program" di toolbar preview untuk melihat '+String(id||'').toUpperCase()); }
+    function openGlobalSearchModal(){ pvToast('Mode Preview — Pencarian Portal'); }
+    function openAdminLoginModal(){ pvToast('Anda sedang membuka Pengaturan Admin'); }
+    function handleCloudSignalClick(){ pvToast('Indikator Sinyal Supabase Cloud'); }
+    function openNewsReader(){ pvToast('Mode Preview — pembaca berita'); }
+    function openInfoDocModal(){ pvToast('Mode Preview — detail dokumen informasi'); }
+    function openEditorialByList(){ pvToast('Mode Preview — pembaca artikel'); }
+    function openKamusModal(){ pvToast('Mode Preview — kamus lengkap'); }
+    function launchProgramApp(){ pvToast('Mode Preview — peluncur aplikasi HTML'); }
+    function cycleKamus(){ pvToast('Mode Preview — navigasi kamus interaktif'); }
+    function copyToClipboard(){ pvToast('Disalin (Mode Preview)'); }
+    function submitProgramRegistration(e){ e.preventDefault(); pvToast('Mode Preview — pengiriman formulir dinonaktifkan'); }
+  <\/script>
+</body>
+</html>`;
+    }
+
+    /** Menerapkan snapshot tampilan & CSS terbaru langsung ke dalam iframe preview tanpa berkedip */
+    function applyPreviewSnapshotToIframe(iframe) {
+      if (!iframe) return;
+      try {
+        const doc = iframe.contentDocument || iframe.contentWindow?.document;
+        if (!doc || !doc.getElementById('pv-content')) return;
+
+        const varsEl = doc.getElementById('pv-vars-css');
+        if (varsEl) varsEl.textContent = buildPreviewVarsCss();
+
+        const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
+        const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
+        const bgLayer = doc.getElementById('pv-bg-layer');
+        const patLayer = doc.getElementById('pv-bg-pattern');
+        const ovLayer = doc.getElementById('pv-bg-overlay');
+        if (bgLayer && patLayer && ovLayer) {
+          if (bg.mode === 'gradient') {
+            bgLayer.style.backgroundImage = `linear-gradient(${Number(bg.gradAngle) || 135}deg, ${bg.gradStart || '#ecfdf5'}, ${bg.gradEnd || '#f4f6f5'})`;
+            bgLayer.style.backgroundColor = t.bgSurface || '#f4f6f5';
+            bgLayer.style.filter = 'none'; bgLayer.style.transform = 'none'; ovLayer.style.backgroundColor = 'transparent';
+          } else if (bg.mode === 'image' && bg.imageUrl) {
+            bgLayer.style.backgroundImage = `url("${String(bg.imageUrl).replace(/"/g, '%22')}")`;
+            bgLayer.style.backgroundSize = bg.imageSize || 'cover';
+            bgLayer.style.backgroundPosition = bg.imagePosition || 'center';
+            bgLayer.style.backgroundAttachment = bg.imageAttachment === 'scroll' ? 'scroll' : 'fixed';
+            bgLayer.style.backgroundRepeat = bg.imageSize === 'auto' ? 'repeat' : 'no-repeat';
+            const blur = Number(bg.blurPx) || 0;
+            bgLayer.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
+            bgLayer.style.transform = blur > 0 ? 'scale(1.04)' : 'none';
+            ovLayer.style.backgroundColor = hexToRgba(bg.overlayColor || '#ffffff', bg.overlayOpacity ?? 0.72);
+          } else {
+            bgLayer.style.backgroundImage = 'none';
+            bgLayer.style.backgroundColor = t.bgSurface || '#f4f6f5';
+            bgLayer.style.filter = 'none'; bgLayer.style.transform = 'none'; ovLayer.style.backgroundColor = 'transparent';
+          }
+          patLayer.style.backgroundImage = getPatternCss(bg.pattern || 'none', bg.patternColor || t.primary, bg.patternOpacity ?? 0.06);
+          patLayer.style.backgroundRepeat = 'repeat';
+        }
+
+        const { html, waHtml } = buildPreviewBodyHtml();
+        doc.getElementById('pv-content').innerHTML = html;
+        const waRoot = doc.getElementById('pv-wa-root');
+        if (waRoot) waRoot.innerHTML = waHtml;
+
+        if (iframe.contentWindow?.lucide && typeof iframe.contentWindow.lucide.createIcons === 'function') {
+          iframe.contentWindow.lucide.createIcons();
+        }
+        if (typeof iframe.contentWindow?.bannerGoTo === 'function') {
+          const maxIdx = Math.max(0, getActiveBanners().length - 1);
+          iframe.contentWindow.bannerGoTo(Math.min(ui.adminBannerEditIdx || 0, maxIdx));
+        }
+        if (ui.previewScrollY > 0) {
+          iframe.contentWindow.scrollTo(0, ui.previewScrollY);
+        }
+        const lbl = document.getElementById('pv-sync-label');
+        if (lbl) lbl.textContent = 'Live • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch (err) {
+        console.warn('Pembaruan preview iframe gagal:', err);
+      }
+      fitAdminPreviewScale();
+    }
+
+    /** Memasang atau memperbarui iframe Preview Penuh di Admin Dashboard */
+    function mountOrUpdateAdminFullPreview(forceReload = false) {
+      const iframe = document.getElementById('admin-full-preview-iframe');
+      if (!iframe) return;
+      fitAdminPreviewScale();
+      const readyDoc = (() => {
+        try { return iframe.contentDocument?.getElementById('pv-content'); } catch (e) { return null; }
+      })();
+      if (forceReload || !iframe.dataset.pvMounted || !readyDoc) {
+        iframe.dataset.pvMounted = '1';
+        iframe.onload = () => {
+          applyPreviewSnapshotToIframe(iframe);
+          setTimeout(() => {
+            try { iframe.contentWindow?.lucide?.createIcons?.(); } catch (e) {}
+            fitAdminPreviewScale();
+          }, 260);
+        };
+        iframe.srcdoc = buildPreviewShellHtml();
+      } else {
+        applyPreviewSnapshotToIframe(iframe);
+      }
+    }
+
+    /** Penjadwal debounce pembaruan live preview saat admin mengetik */
+    function scheduleAdminFullPreviewUpdate() {
+      const lbl = document.getElementById('pv-sync-label');
+      if (lbl) lbl.textContent = 'Memperbarui...';
+      clearTimeout(_pvDebounceTimer);
+      _pvDebounceTimer = setTimeout(() => {
+        mountOrUpdateAdminFullPreview(false);
+      }, 150);
+    }
+
+    /** Merender panel Preview Seluruh Tampilan Website di dalam Pengaturan Admin */
+    function renderAdminFullPreviewPanel() {
+      const visSecCount = (siteConfig.sections || []).filter((s) => s.visible).length;
+      const totalSecCount = (siteConfig.sections || []).length;
+      const bannerCount = getActiveBanners().length;
+      const devBtnCls = (k) => `px-2.5 py-1 rounded-lg text-[10.5px] font-bold inline-flex items-center gap-1 transition ${ui.previewDevice === k ? 'bg-white text-primary-dark shadow-sm' : 'text-emerald-100/85 hover:bg-white/10'}`;
+      const pgBtnCls = (k) => `px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition ${ui.previewPage === k ? 'bg-[#c99722] text-white shadow-sm' : 'bg-white/10 text-emerald-100 hover:bg-white/20'}`;
+
+      const jumpChips = [
+        ['top', 'Header'], ['hero', 'Hero & Banner'], ['indeks', 'Indeks'], ['editorial', 'Sorotan'],
+        ['news-hub', 'Berita'], ['programs', 'Program'], ['kamus-video', 'Kamus/Video'],
+        ['edukasi', 'Edukasi'], ['kontributor', 'Opini'], ['ekosistem', 'Ekosistem'],
+        ['about', 'Profil'], ['contact', 'Kontak'], ['footer', 'Footer'],
+      ];
+
+      return `
+      <section id="admin-preview-panel" class="rounded-2xl overflow-hidden border border-slate-300 shadow-lg bg-slate-200 flex flex-col">
+        <!-- Toolbar Atas Preview -->
+        <div class="bg-[#04321c] text-white px-3.5 py-2.5 space-y-2 border-b-2 border-[#c99722]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="relative flex h-2.5 w-2.5 shrink-0"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span></span>
+              <div class="min-w-0 leading-tight">
+                <div class="font-extrabold text-xs truncate">Preview Seluruh Tampilan</div>
+                <div id="pv-sync-label" class="text-[9.5px] text-amber-300 font-mono">Siap Sinkron Real-Time</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 bg-black/25 p-0.5 rounded-xl shrink-0">
+              <button type="button" id="pv-dev-desktop" onclick="setPreviewDevice('desktop')" title="Desktop 1280px" class="${devBtnCls('desktop')}">${icon('monitor', 'w-3.5 h-3.5')}<span class="hidden sm:inline">PC</span></button>
+              <button type="button" id="pv-dev-tablet" onclick="setPreviewDevice('tablet')" title="Tablet 768px" class="${devBtnCls('tablet')}">${icon('tablet', 'w-3.5 h-3.5')}<span class="hidden sm:inline">Tab</span></button>
+              <button type="button" id="pv-dev-mobile" onclick="setPreviewDevice('mobile')" title="Mobile 390px" class="${devBtnCls('mobile')}">${icon('smartphone', 'w-3.5 h-3.5')}<span class="hidden sm:inline">HP</span></button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" onclick="setPreviewPage('home')" class="${pgBtnCls('home')}">Beranda</button>
+              <button type="button" onclick="setPreviewPage('program')" class="${pgBtnCls('program')}">Portal Program</button>
+              <button type="button" onclick="setPreviewPage('maintenance')" class="${pgBtnCls('maintenance')}">Maintenance</button>
+              ${ui.previewPage === 'program' ? `
+                <select onchange="ui.adminProgEditId=this.value; mountOrUpdateAdminFullPreview(false);" class="ml-1 rounded-lg bg-white text-slate-800 px-2 py-1 text-[10px] font-bold">
+                  ${(siteConfig.programs || []).map((pr) => `<option value="${esc(pr.id)}" ${(ui.adminProgEditId || siteConfig.programs[0]?.id) === pr.id ? 'selected' : ''}>${esc(pr.shortName)}</option>`).join('')}
+                </select>
+                <select onchange="ui.previewProgramTab=this.value; mountOrUpdateAdminFullPreview(false);" class="rounded-lg bg-white text-slate-800 px-2 py-1 text-[10px] font-bold">
+                  ${[['profil', 'Profil'], ['daftar', 'Daftar'], ['cek', 'Cek Status'], ['aplikasi', 'Aplikasi']].map(([v, l]) => `<option value="${v}" ${ui.previewProgramTab === v ? 'selected' : ''}>${l}</option>`).join('')}
+                </select>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="mountOrUpdateAdminFullPreview(true)" title="Muat ulang preview" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold inline-flex items-center gap-1">${icon('refresh-cw', 'w-3 h-3')} Segarkan</button>
+              <button type="button" onclick="setAdminPreviewLayout(ui.adminPreviewLayout==='full'?'split':'full')" title="Perbesar / Perkecil" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold inline-flex items-center gap-1">${icon(ui.adminPreviewLayout === 'full' ? 'minimize-2' : 'maximize-2', 'w-3 h-3')}</button>
+            </div>
+          </div>
+
+          ${ui.previewPage === 'home' ? `
+          <div class="flex overflow-x-auto gap-1 pb-0.5 no-scrollbar">
+            ${jumpChips.map(([k, lbl]) => `<button type="button" onclick="scrollPreviewToSection('${k}')" class="shrink-0 px-2 py-0.5 rounded bg-white/10 hover:bg-amber-400 hover:text-slate-950 text-[9.5px] font-semibold transition">${lbl}</button>`).join('')}
+          </div>` : ''}
+        </div>
+
+        <!-- Area Viewport Berskala -->
+        <div id="admin-preview-viewport-box" class="relative w-full overflow-hidden flex justify-center items-start bg-slate-300/90 p-2">
+          <div id="admin-preview-scale-wrap" class="rounded-lg overflow-hidden shadow-2xl border border-slate-400/80 bg-white shrink-0">
+            <iframe id="admin-full-preview-iframe" title="Preview Seluruh Tampilan Website" class="border-0 block bg-white" sandbox="allow-scripts allow-same-origin"></iframe>
+          </div>
+        </div>
+
+        <!-- Status Ringkas Bawah -->
+        <div class="bg-slate-800 text-slate-200 px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span>Banner Aktif: <strong class="text-amber-300">${bannerCount}</strong></span>
+            <span>•</span>
+            <span>Section Tampil: <strong class="text-emerald-300">${visSecCount}/${totalSecCount}</strong></span>
+            <span>•</span>
+            <span>BG: <strong class="text-sky-300 uppercase">${esc(siteConfig.background?.mode || 'solid')}</strong></span>
+          </div>
+          <span id="pv-scale-info" class="font-mono text-amber-300">1280px</span>
+        </div>
+      </section>`;
+    }
+
     function renderAdminDashboard() {
       const tabs = [
         { id: 1, label: 'Tema, Background & Brand', icon: 'palette' },
@@ -3152,6 +3576,66 @@ render();
         { id: 5, label: 'Aplikasi HTML/URL', icon: 'code-2' },
         { id: 6, label: `Pendaftar (${registrations.length})`, icon: 'users' },
       ];
+      let body = '';
+      if (ui.adminTab === 1) body = renderAdminTab1();
+      else if (ui.adminTab === 2) body = renderAdminTab2();
+      else if (ui.adminTab === 3) body = renderAdminTab3();
+      else if (ui.adminTab === 4) body = renderAdminTab4();
+      else if (ui.adminTab === 5) body = renderAdminTab5();
+      else body = renderAdminTab6();
+
+      const layout = ui.adminPreviewLayout || 'split';
+      const layoutBtnCls = (m) => `px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold inline-flex items-center gap-1 transition ${layout === m ? 'bg-white text-primary-dark shadow' : 'bg-white/10 text-emerald-100 hover:bg-white/20'}`;
+      let mainContent = '';
+      if (layout === 'full') {
+        mainContent = `<main class="flex-1 w-full max-w-[1680px] mx-auto px-3 sm:px-5 py-4">${renderAdminFullPreviewPanel()}</main>`;
+      } else if (layout === 'split') {
+        mainContent = `
+        <main class="flex-1 w-full max-w-[1680px] mx-auto px-3 sm:px-5 py-5">
+          <div class="xl:hidden mb-3 flex justify-end">
+            <button type="button" onclick="document.getElementById('admin-preview-panel')?.scrollIntoView({behavior:'smooth',block:'start'})" class="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold inline-flex items-center gap-1.5 shadow">${icon('eye', 'w-4 h-4 text-amber-300')} Loncat ke Preview Tampilan ↓</button>
+          </div>
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <div class="xl:col-span-7 min-w-0">${body}</div>
+            <div class="xl:col-span-5 min-w-0 xl:sticky xl:top-[116px]">${renderAdminFullPreviewPanel()}</div>
+          </div>
+        </main>`;
+      } else {
+        mainContent = `<main class="flex-1 site-container w-full px-4 py-6">${body}</main>`;
+      }
+
+      return `
+      <div class="min-h-screen flex flex-col bg-slate-100 text-slate-800">
+        <header class="sticky top-0 z-40 bg-[#04321c] text-white border-b-2 border-[#c99722] shadow">
+          <div class="w-full max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">${renderLogoSvg(32)}<div class="leading-tight"><div class="font-bold text-xs sm:text-sm">Admin Dashboard CMS</div><div class="text-[10px] text-amber-300">Pengaturan &amp; Live Preview Terpadu</div></div></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${renderCloudSignalHtml('admin')}
+              <span id="admin-save-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold border ${ui.dirty ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}">${esc(ui.saveStatus)}</span>
+              <div class="inline-flex items-center gap-1 bg-black/25 p-0.5 rounded-xl">
+                <button type="button" onclick="setAdminPreviewLayout('split')" title="Form + Preview Sampingan" class="${layoutBtnCls('split')}">${icon('columns-2', 'w-3.5 h-3.5')}<span class="hidden md:inline">Split</span></button>
+                <button type="button" onclick="setAdminPreviewLayout('full')" title="Tampilkan Preview Penuh" class="${layoutBtnCls('full')}">${icon('eye', 'w-3.5 h-3.5')}<span class="hidden md:inline">Preview Penuh</span></button>
+                <button type="button" onclick="setAdminPreviewLayout('hidden')" title="Sembunyikan Preview" class="${layoutBtnCls('hidden')}">${icon('panel-right-close', 'w-3.5 h-3.5')}<span class="hidden md:inline">Form Saja</span></button>
+              </div>
+              <button type="button" onclick="saveAllChangesNow()" class="px-3 py-1.5 rounded-lg bg-[#c99722] text-white text-[11px] font-bold inline-flex items-center gap-1">${icon('save', 'w-3.5 h-3.5')} Simpan</button>
+              <button type="button" onclick="exportBackupJson()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold inline-flex items-center gap-1">${icon('download', 'w-3.5 h-3.5')} Backup</button>
+              <label class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">${icon('upload', 'w-3.5 h-3.5')} Import<input type="file" accept=".json" class="hidden" onchange="importBackupJson(this)" /></label>
+              <button type="button" onclick="openSupabaseGuideModal()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-[11px] font-bold inline-flex items-center gap-1">${icon('database', 'w-3.5 h-3.5')} Cloud</button>
+              <button type="button" onclick="confirmResetDefault()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-[11px] font-bold">Reset</button>
+              <button type="button" onclick="goHome()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-[11px] font-bold inline-flex items-center gap-1">${icon('globe', 'w-3.5 h-3.5')} Lihat Web</button>
+              <button type="button" onclick="logoutAdmin()" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-[11px]">${icon('log-out', 'w-3.5 h-3.5')}</button>
+            </div>
+          </div>
+          <div class="bg-[#063d23] border-t border-white/10">
+            <div class="w-full max-w-[1680px] mx-auto px-3 sm:px-5 flex overflow-x-auto gap-1.5 py-2 no-scrollbar">
+              ${tabs.map((t) => `<button type="button" onclick="ui.adminTab=${t.id}; if(ui.adminPreviewLayout==='full') ui.adminPreviewLayout='split'; render();" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition ${ui.adminTab === t.id && layout !== 'full' ? 'bg-white text-primary-dark shadow' : 'text-emerald-100/90 hover:bg-white/10'}">${icon(t.icon, 'w-3.5 h-3.5')} ${esc(t.label)}</button>`).join('')}
+            </div>
+          </div>
+        </header>
+        ${mainContent}
+      </div>`;
+    }
+
     function refreshAdminPreviews() {
       const heroPrev = document.getElementById('hero-live-preview');
       if (heroPrev) heroPrev.innerHTML = renderHeroLayananSection(true);
@@ -3159,9 +3643,23 @@ render();
       const bIdx = Math.min(Math.max(0, ui.adminBannerEditIdx || 0), Math.max(0, banners.length - 1));
       const banPrev = document.getElementById('banner-live-preview');
       if (banPrev && banners[bIdx]) banPrev.innerHTML = renderSingleBannerSlide(banners[bIdx], false);
+      const tab1Quick = document.getElementById('tab1-banner-quick-preview');
+      if (tab1Quick) tab1Quick.innerHTML = buildTab1QuickBannerPreviewInner();
       const bgPrev = document.getElementById('global-bg-preview');
       if (bgPrev) bgPrev.innerHTML = buildGlobalBgPreviewInner();
       refreshIcons();
+    }
+
+    function buildTab1QuickBannerPreviewInner() {
+      const banners = siteConfig.banners || [];
+      if (banners.length) {
+        return `<div class="rounded-xl overflow-hidden border border-slate-300 shadow-sm h-32">${renderSingleBannerSlide(banners[0], true)}</div>`;
+      }
+      const hs = siteConfig.heroServices || DEFAULT_SITE_CONFIG.heroServices;
+      return `<div class="rounded-xl overflow-hidden border border-dashed border-slate-300 h-32 hero-gradient islamic-pattern flex flex-col items-center justify-center text-white text-center p-3 relative" style="${hs.bgImageUrl ? `background-image:url('${String(hs.bgImageUrl).replace(/'/g, '%27')}'); background-size:cover; background-position:center;` : ''}">
+        <div class="relative z-10 text-xs font-bold">${hs.bgImageUrl ? 'Foto Latar Hero Aktif' : 'Belum Ada Banner Foto Slider'}</div>
+        <div class="relative z-10 text-[10px] opacity-85 mt-0.5">Klik Upload Banner Foto untuk menambahkan / mengganti banner</div>
+      </div>`;
     }
 
     function buildGlobalBgPreviewInner() {
@@ -3190,6 +3688,7 @@ render();
       const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
       const seo = siteConfig.seo || {};
       const hs = siteConfig.heroServices || DEFAULT_SITE_CONFIG.heroServices;
+      const hasBanners = (siteConfig.banners || []).length > 0;
 
       return `<div class="space-y-5 text-xs">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -3266,6 +3765,7 @@ render();
           </div>
         </div>
 
+        <!-- Ganti / Upload Banner Cepat + Identitas -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <!-- Identitas Lembaga & Header/Topbar -->
           <div class="bg-white rounded-2xl border p-5 space-y-3">
@@ -3291,19 +3791,37 @@ render();
             </div>
           </div>
 
-          <!-- Foto Latar Hero & SEO / WhatsApp Preview -->
+          <!-- Ganti/Upload Banner Cepat, Foto Latar Hero & SEO -->
           <div class="space-y-5">
             <div class="bg-white rounded-2xl border p-5 space-y-3">
-              <h3 class="font-bold text-sm text-primary-dark">Foto Latar Bagian Hero Atas</h3>
-              <div class="flex flex-wrap gap-2">
-                <input value="${esc(hs.bgImageUrl || '')}" onchange="siteConfig.heroServices.bgImageUrl=this.value; markDirty(true);" placeholder="URL Foto Hero (opsional)" class="flex-1 min-w-[150px] border rounded-lg px-2.5 py-1.5" />
-                <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1">${icon('upload', 'w-3.5 h-3.5')} Upload<input type="file" accept="image/*" class="hidden" onchange="uploadHeroBgImage(this)" /></label>
-                ${hs.bgImageUrl ? `<button type="button" onclick="siteConfig.heroServices.bgImageUrl=''; markDirty(true); render();" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>` : ''}
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-sm text-primary-dark">Ganti / Upload Banner Utama</h3>
+                <button type="button" onclick="ui.adminTab=2; render();" class="text-[11px] font-bold text-primary hover:underline inline-flex items-center gap-1">Semua Slide ${icon('arrow-right', 'w-3 h-3')}</button>
               </div>
-              <div class="grid grid-cols-3 gap-2 items-end">
-                <div><label class="font-bold">Overlay Warna</label><input type="color" value="${esc(hs.bgOverlayColor || '#04321c')}" oninput="siteConfig.heroServices.bgOverlayColor=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
-                <div><label class="font-bold">Opasitas: ${Math.round((hs.bgOverlayOpacity ?? 0.52) * 100)}%</label><input type="range" min="0" max="0.9" step="0.05" value="${Number(hs.bgOverlayOpacity ?? 0.52)}" oninput="siteConfig.heroServices.bgOverlayOpacity=Number(this.value); markDirty(true);" class="w-full accent-emerald-700" /></div>
-                <div><label class="font-bold">Pola Hero</label><select onchange="siteConfig.heroServices.pattern=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white">${[['islamic', 'Islami'], ['dots', 'Titik'], ['grid', 'Grid'], ['waves', 'Gelombang'], ['none', 'Tanpa Pola']].map(([v, l]) => `<option value="${v}" ${(hs.pattern || 'islamic') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+              <div id="tab1-banner-quick-preview">${buildTab1QuickBannerPreviewInner()}</div>
+              <div class="flex flex-wrap gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-primary hover:opacity-95 text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
+                  ${icon('image-plus', 'w-4 h-4')} ${hasBanners ? 'Ganti Foto Banner 1' : 'Upload Banner Baru'}
+                  <input type="file" accept="image/*" class="hidden" onchange="quickUploadOrReplaceFirstBanner(this)" />
+                </label>
+                <label class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-primary border border-emerald-200 font-bold cursor-pointer inline-flex items-center gap-1.5">
+                  ${icon('plus', 'w-3.5 h-3.5')} Tambah Slide
+                  <input type="file" accept="image/*" class="hidden" onchange="createBannerFromPhoto(this)" />
+                </label>
+                ${hasBanners ? `<button type="button" onclick="siteConfig.banners[0].onlyImage=!siteConfig.banners[0].onlyImage; markDirty(true); render();" class="px-3 py-2 rounded-xl border bg-amber-50 border-amber-200 text-amber-900 font-bold">${siteConfig.banners[0].onlyImage ? 'Tampilkan Teks' : 'Foto Saja'}</button>` : ''}
+              </div>
+              <div class="pt-2 border-t space-y-2">
+                <div class="font-bold text-slate-700">Foto Latar Bagian Hero Atas (di belakang teks)</div>
+                <div class="flex flex-wrap gap-2">
+                  <input value="${esc(hs.bgImageUrl || '')}" onchange="siteConfig.heroServices.bgImageUrl=this.value; markDirty(true);" placeholder="URL Foto Hero (opsional)" class="flex-1 min-w-[140px] border rounded-lg px-2.5 py-1.5" />
+                  <label class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer inline-flex items-center gap-1">${icon('upload', 'w-3.5 h-3.5')} Ganti Latar<input type="file" accept="image/*" class="hidden" onchange="uploadHeroBgImage(this)" /></label>
+                  ${hs.bgImageUrl ? `<button type="button" onclick="siteConfig.heroServices.bgImageUrl=''; markDirty(true); render();" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>` : ''}
+                </div>
+                <div class="grid grid-cols-3 gap-2 items-end">
+                  <div><label class="font-bold">Overlay Warna</label><input type="color" value="${esc(hs.bgOverlayColor || '#04321c')}" oninput="siteConfig.heroServices.bgOverlayColor=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
+                  <div><label class="font-bold">Opasitas: ${Math.round((hs.bgOverlayOpacity ?? 0.52) * 100)}%</label><input type="range" min="0" max="0.9" step="0.05" value="${Number(hs.bgOverlayOpacity ?? 0.52)}" oninput="siteConfig.heroServices.bgOverlayOpacity=Number(this.value); markDirty(true);" class="w-full accent-emerald-700" /></div>
+                  <div><label class="font-bold">Pola Hero</label><select onchange="siteConfig.heroServices.pattern=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white">${[['islamic', 'Islami'], ['dots', 'Titik'], ['grid', 'Grid'], ['waves', 'Gelombang'], ['none', 'Tanpa Pola']].map(([v, l]) => `<option value="${v}" ${(hs.pattern || 'islamic') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+                </div>
               </div>
             </div>
 
@@ -3327,25 +3845,112 @@ render();
       Object.assign(siteConfig.theme, { primary: p.primary, primaryDark: p.primaryDark, accent: p.accent, heroStart: p.heroStart, heroEnd: p.heroEnd, bgSurface: p.bgSurface, headerBg: p.headerBg, headerText: p.headerText, footerBg: p.footerBg, footerText: p.footerText });
       markDirty(true); render();
     }
-    async function uploadBrandLogo(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.brand.logoUrl = await compressImageToDataUrl(f, 320, 0.85); markDirty(false); render(); showToast('Logo berhasil diunggah.'); }
-    async function uploadBrandFavicon(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.brand.faviconUrl = await compressImageToDataUrl(f, 96, 0.85); markDirty(false); render(); showToast('Favicon berhasil diperbarui.'); }
-    async function uploadGlobalBgImage(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.background.imageUrl = await compressImageToDataUrl(f, 1280, 0.68); siteConfig.background.mode = 'image'; markDirty(true); render(); showToast('Foto background menyeluruh diterapkan.'); }
-    async function uploadHeroBgImage(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.heroServices.bgImageUrl = await compressImageToDataUrl(f, 1280, 0.7); markDirty(true); render(); showToast('Foto latar hero diterapkan.'); }
-    async function uploadOgImage(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.seo.ogImageUrl = await compressImageToDataUrl(f, 1200, 0.72); markDirty(false); render(); showToast('Gambar OG preview disimpan.'); }
+
+    function validateImageFile(file) {
+      if (!file) return false;
+      if (!String(file.type || '').startsWith('image/')) {
+        showToast('Pilih file gambar (JPG, PNG, WEBP).', 'warning');
+        return false;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        showToast('Ukuran gambar maksimal 12 MB sebelum kompresi.', 'warning');
+        return false;
+      }
+      return true;
+    }
+
+    async function uploadBrandLogo(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 320, 0.85); if (!url) { showToast('Gagal memproses logo.', 'error'); return; } siteConfig.brand.logoUrl = url; markDirty(false); render(); showToast('Logo berhasil diunggah.'); }
+    async function uploadBrandFavicon(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 96, 0.85); if (!url) { showToast('Gagal memproses favicon.', 'error'); return; } siteConfig.brand.faviconUrl = url; markDirty(false); render(); showToast('Favicon berhasil diperbarui.'); }
+    async function uploadGlobalBgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 1280, 0.68); if (!url) { showToast('Gagal memproses gambar.', 'error'); return; } siteConfig.background.imageUrl = url; siteConfig.background.mode = 'image'; markDirty(true); render(); showToast('Foto background menyeluruh diterapkan.'); }
+    async function uploadHeroBgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 1280, 0.7); if (!url) { showToast('Gagal memproses foto hero.', 'error'); return; } siteConfig.heroServices.bgImageUrl = url; markDirty(true); render(); showToast('Foto latar hero diperbarui.'); }
+    async function uploadOgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 1200, 0.72); if (!url) { showToast('Gagal memproses gambar OG.', 'error'); return; } siteConfig.seo.ogImageUrl = url; markDirty(false); render(); showToast('Gambar OG preview disimpan.'); }
+
+    async function applyBannerImageFile(file, targetIdx = null) {
+      if (!validateImageFile(file)) return;
+      const dataUrl = await compressImageToDataUrl(file, 1280, 0.74);
+      if (!dataUrl) { showToast('Gagal membaca file gambar banner.', 'error'); return; }
+      if (!Array.isArray(siteConfig.banners)) siteConfig.banners = [];
+      if (targetIdx !== null && siteConfig.banners[targetIdx]) {
+        siteConfig.banners[targetIdx].imageUrl = dataUrl;
+        siteConfig.banners[targetIdx].bgMode = 'image';
+        ui.adminBannerEditIdx = targetIdx;
+        showToast(`Foto Banner Slide ${targetIdx + 1} berhasil diganti!`);
+      } else {
+        siteConfig.banners.push({
+          ...deepClone(BANNER_TEXT_DEFAULTS),
+          id: 'bn-' + Date.now(),
+          title: 'Banner Yayasan Ar Rasyid',
+          subtitle: '', arabicText: '', badge: '', description: '',
+          onlyImage: true, bgMode: 'image', imageUrl: dataUrl, imagePosition: 'center', imageFit: 'cover',
+          gradStart: '#05331e', gradEnd: '#0d6e41', overlayColor: '#04321c', overlayOpacity: 0.35,
+          pattern: 'none', cta1Text: '', cta1Target: '', cta2Text: '', cta2Target: '', clickUrl: '', visible: true,
+        });
+        ui.adminBannerEditIdx = siteConfig.banners.length - 1;
+        showToast('Banner foto baru berhasil ditambahkan!');
+      }
+      markDirty(true);
+      render();
+    }
+
     async function uploadBannerPhoto(inp, idx) {
-      const f = inp.files?.[0]; if (!f || !siteConfig.banners[idx]) return;
-      siteConfig.banners[idx].imageUrl = await compressImageToDataUrl(f, 1280, 0.72);
-      siteConfig.banners[idx].bgMode = 'image';
-      markDirty(true); render(); showToast('Foto banner diunggah!');
+      const f = inp.files?.[0]; inp.value = '';
+      if (f) await applyBannerImageFile(f, idx);
     }
     async function createBannerFromPhoto(inp) {
-      const f = inp.files?.[0]; if (!f) return;
-      const dataUrl = await compressImageToDataUrl(f, 1280, 0.74);
-      if (!Array.isArray(siteConfig.banners)) siteConfig.banners = [];
-      siteConfig.banners.push({ ...deepClone(BANNER_TEXT_DEFAULTS), id: 'bn-' + Date.now(), title: 'Banner Foto Baru', subtitle: '', arabicText: '', badge: '', description: '', onlyImage: false, bgMode: 'image', imageUrl: dataUrl, imagePosition: 'center', imageFit: 'cover', gradStart: '#05331e', gradEnd: '#0d6e41', overlayColor: '#04321c', overlayOpacity: 0.35, pattern: 'none', cta1Text: '', cta1Target: '', cta2Text: '', cta2Target: '', clickUrl: '', visible: true });
-      ui.adminBannerEditIdx = siteConfig.banners.length - 1;
-      markDirty(true); render(); showToast('Banner foto baru berhasil dibuat.');
+      const f = inp.files?.[0]; inp.value = '';
+      if (f) await applyBannerImageFile(f, null);
     }
+    async function quickUploadOrReplaceFirstBanner(inp) {
+      const f = inp.files?.[0]; inp.value = '';
+      if (!f) return;
+      const hasFirst = Array.isArray(siteConfig.banners) && siteConfig.banners.length > 0;
+      await applyBannerImageFile(f, hasFirst ? 0 : null);
+    }
+    function handleBannerDragOver(ev) {
+      ev.preventDefault();
+      if (!ui.bannerDragOver) {
+        ui.bannerDragOver = true;
+        const dz = document.getElementById('banner-dropzone');
+        if (dz) dz.classList.add('border-primary', 'bg-emerald-50');
+      }
+    }
+    function handleBannerDragLeave(ev) {
+      ev.preventDefault();
+      ui.bannerDragOver = false;
+      const dz = document.getElementById('banner-dropzone');
+      if (dz) dz.classList.remove('border-primary', 'bg-emerald-50');
+    }
+    async function handleBannerDrop(ev, idx = null) {
+      ev.preventDefault();
+      ui.bannerDragOver = false;
+      const dz = document.getElementById('banner-dropzone');
+      if (dz) dz.classList.remove('border-primary', 'bg-emerald-50');
+      const f = ev.dataTransfer?.files?.[0];
+      if (f) await applyBannerImageFile(f, idx);
+    }
+    function duplicateBannerSlide(idx) {
+      if (!siteConfig.banners?.[idx]) return;
+      const copy = deepClone(siteConfig.banners[idx]);
+      copy.id = 'bn-' + Date.now();
+      copy.title = (copy.title || 'Banner') + ' (Salinan)';
+      siteConfig.banners.splice(idx + 1, 0, copy);
+      ui.adminBannerEditIdx = idx + 1;
+      markDirty(true); render(); showToast('Slide banner diduplikasi.');
+    }
+    function addEmptyBannerSlide() {
+      if (!Array.isArray(siteConfig.banners)) siteConfig.banners = [];
+      siteConfig.banners.push({
+        ...deepClone(BANNER_TEXT_DEFAULTS),
+        id: 'bn-' + Date.now(), title: 'Judul Banner Baru', subtitle: 'Subjudul singkat banner',
+        arabicText: '', badge: 'Informasi', description: 'Tulis ringkasan informasi atau unggah foto banner Anda.',
+        onlyImage: false, bgMode: 'gradient', gradStart: siteConfig.theme?.heroStart || '#05331e', gradEnd: siteConfig.theme?.heroEnd || '#0d6e41',
+        overlayColor: '#04321c', overlayOpacity: 0.35, imageUrl: '', imagePosition: 'center', imageFit: 'cover',
+        pattern: 'islamic', cta1Text: 'Lihat Layanan', cta1Target: 'section:programs', cta2Text: '', cta2Target: '', clickUrl: '', visible: true,
+      });
+      ui.adminBannerEditIdx = siteConfig.banners.length - 1;
+      markDirty(true); render();
+    }
+
     function moveItem(arr, idx, dir) { const t = idx + dir; if (t < 0 || t >= arr.length) return; const tmp = arr[idx]; arr[idx] = arr[t]; arr[t] = tmp; markDirty(false); render(); }
 
     function renderAdminTab2() {
@@ -3408,60 +4013,81 @@ render();
           </div>
         </div>
 
-        <!-- 2. Editor Lengkap Banner Foto & Slider -->
+        <!-- 2. Editor Lengkap Ganti / Upload Banner Foto & Slider -->
         <div class="bg-white rounded-2xl border p-5 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2.5">
             <div>
-              <h3 class="font-bold text-sm text-primary-dark">Banner Foto &amp; Slider (${banners.length})</h3>
-              <p class="text-[11px] text-slate-500">Upload foto banner, atur tampilkan foto saja atau lengkap dengan teks, tombol CTA, overlay, dan kotak teks.</p>
+              <h3 class="font-bold text-sm text-primary-dark">Ganti / Upload Banner Foto &amp; Slider (${banners.length})</h3>
+              <p class="text-[11px] text-slate-500">Unggah file gambar baru, tarik &amp; lepas foto ke kotak upload, atau ganti foto pada setiap slide secara langsung.</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1">${icon('image-plus', 'w-3.5 h-3.5')} + Upload Foto<input type="file" accept="image/*" class="hidden" onchange="createBannerFromPhoto(this)" /></label>
-              <button type="button" onclick="addBannerFromTemplate(0)" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-primary border border-emerald-200 font-bold">+ Template PPDB</button>
-              <button type="button" onclick="addBannerFromTemplate(1)" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">+ Template ZISWAF</button>
+              <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1 shadow-sm">${icon('image-plus', 'w-3.5 h-3.5')} + Upload Banner<input type="file" accept="image/*" class="hidden" onchange="createBannerFromPhoto(this)" /></label>
+              <button type="button" onclick="addEmptyBannerSlide()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border font-bold">+ Slide Kosong</button>
+              <button type="button" onclick="addBannerFromTemplate(0)" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-primary border border-emerald-200 font-bold">+ Template PPDB</button>
+              <button type="button" onclick="addBannerFromTemplate(1)" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">+ Template ZISWAF</button>
             </div>
           </div>
 
+          <!-- Area Drag & Drop Upload Banner -->
+          <div id="banner-dropzone" ondragover="handleBannerDragOver(event)" ondragleave="handleBannerDragLeave(event)" ondrop="handleBannerDrop(event, null)" class="border-2 border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50/70 text-center flex flex-col sm:flex-row items-center justify-center gap-3 transition">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-primary flex items-center justify-center shrink-0">${icon('upload-cloud', 'w-5 h-5')}</div>
+            <div class="text-left">
+              <div class="font-bold text-slate-800">Tarik &amp; lepas foto banner di sini, atau pilih file</div>
+              <div class="text-[10.5px] text-slate-500">Format JPG / PNG / WEBP • Otomatis dikompres agar ringan &amp; cepat dimuat</div>
+            </div>
+            <label class="sm:ml-auto px-3.5 py-2 rounded-xl bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">${icon('image', 'w-4 h-4')} Pilih Foto<input type="file" accept="image/*" class="hidden" onchange="createBannerFromPhoto(this)" /></label>
+          </div>
+
           <!-- Pengaturan Global Slider Banner -->
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border items-center">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 bg-slate-50 p-3 rounded-xl border items-center">
             <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" ${bs.autoplay !== false ? 'checked' : ''} onchange="siteConfig.bannerSettings.autoplay=this.checked; markDirty(false);" /> Autoplay</label>
             <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" ${bs.showArrows !== false ? 'checked' : ''} onchange="siteConfig.bannerSettings.showArrows=this.checked; markDirty(false);" /> Panah</label>
             <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" ${bs.showDots !== false ? 'checked' : ''} onchange="siteConfig.bannerSettings.showDots=this.checked; markDirty(false);" /> Indikator</label>
             <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" ${bs.rounded !== false ? 'checked' : ''} onchange="siteConfig.bannerSettings.rounded=this.checked; markDirty(false);" /> Rounded</label>
+            <label class="flex items-center gap-1.5 font-bold text-primary"><input type="checkbox" ${bs.fullBleed ? 'checked' : ''} onchange="siteConfig.bannerSettings.fullBleed=this.checked; markDirty(false);" /> Lebar Penuh</label>
             <div><label class="font-bold text-[10px]">Interval (dtk)</label><input type="number" min="2" max="20" value="${Number(bs.intervalSec) || 5}" oninput="siteConfig.bannerSettings.intervalSec=Number(this.value); markDirty(false);" class="w-full border rounded px-2 py-1 font-mono bg-white" /></div>
-            <div><label class="font-bold text-[10px]">Tinggi Desktop (px)</label><input type="number" min="200" max="620" value="${Number(bs.heightDesktop) || 400}" oninput="siteConfig.bannerSettings.heightDesktop=Number(this.value); markDirty(false);" class="w-full border rounded px-2 py-1 font-mono bg-white" /></div>
+            <div><label class="font-bold text-[10px]">Tinggi PC/HP</label><div class="flex gap-1"><input type="number" min="180" max="620" title="Tinggi Desktop" value="${Number(bs.heightDesktop) || 400}" oninput="siteConfig.bannerSettings.heightDesktop=Number(this.value); markDirty(false);" class="w-1/2 border rounded px-1 py-1 font-mono bg-white text-[10px]" /><input type="number" min="140" max="440" title="Tinggi Mobile" value="${Number(bs.heightMobile) || 260}" oninput="siteConfig.bannerSettings.heightMobile=Number(this.value); markDirty(false);" class="w-1/2 border rounded px-1 py-1 font-mono bg-white text-[10px]" /></div></div>
           </div>
 
           ${banners.length ? `
-            <div class="flex flex-wrap gap-2 items-center">
+            <!-- Strip Thumbnail Daftar Slide dengan Tombol Ganti Foto Cepat -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               ${banners.map((item, i) => `
-                <button type="button" onclick="ui.adminBannerEditIdx=${i}; render();" class="px-3 py-1.5 rounded-lg border font-bold inline-flex items-center gap-1.5 ${i === bIdx ? 'bg-primary text-white border-primary' : 'bg-slate-50 text-slate-700'}">
-                  ${item.visible === false ? icon('eye-off', 'w-3 h-3 opacity-60') : icon('image', 'w-3 h-3')}
-                  <span>Slide ${i + 1}: ${esc((item.title || 'Foto').slice(0, 18))}</span>
-                </button>`).join('')}
+                <div onclick="ui.adminBannerEditIdx=${i}; render();" class="cursor-pointer rounded-xl border-2 overflow-hidden transition flex flex-col ${i === bIdx ? 'border-primary ring-2 ring-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50 hover:border-slate-300'}">
+                  <div class="h-24 relative bg-slate-900 overflow-hidden">
+                    ${item.imageUrl ? `<img src="${esc(item.imageUrl)}" onerror="this.style.display='none'" class="w-full h-full object-cover" />` : `<div class="w-full h-full" style="background:linear-gradient(135deg, ${esc(item.gradStart || '#05331e')}, ${esc(item.gradEnd || '#0d6e41')});"></div>`}
+                    <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold">Slide ${i + 1}${item.visible === false ? ' • Sembunyi' : ''}</span>
+                  </div>
+                  <div class="p-2 flex items-center justify-between gap-1.5" onclick="event.stopPropagation()">
+                    <span class="font-bold text-[11px] truncate flex-1">${esc(item.title || 'Banner Foto')}</span>
+                    <label class="px-2 py-1 rounded bg-primary text-white text-[10px] font-bold cursor-pointer shrink-0 inline-flex items-center gap-1">${icon('refresh-cw', 'w-3 h-3')} Ganti<input type="file" accept="image/*" class="hidden" onchange="uploadBannerPhoto(this, ${i})" /></label>
+                  </div>
+                </div>`).join('')}
             </div>
 
             ${bn ? `
-              <div class="border rounded-2xl p-4 space-y-4 bg-slate-50/60">
+              <div class="border rounded-2xl p-4 space-y-4 bg-slate-50/60" ondragover="handleBannerDragOver(event)" ondrop="handleBannerDrop(event, ${bIdx})">
                 <div class="flex flex-wrap justify-between items-center gap-2">
                   <div class="flex flex-wrap items-center gap-2 font-bold">
+                    <span class="px-2.5 py-1 rounded bg-primary text-white">Edit Slide ${bIdx + 1}</span>
                     <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border"><input type="checkbox" ${bn.visible !== false ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].visible=this.checked; markDirty(false); render();" /> Tampil</label>
                     <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 border border-amber-200 text-amber-900"><input type="checkbox" ${bn.onlyImage ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].onlyImage=this.checked; markDirty(true); render();" /> Hanya Foto (Tanpa Teks)</label>
                   </div>
-                  <div class="flex gap-1.5">
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="duplicateBannerSlide(${bIdx})" class="px-2.5 py-1 rounded bg-white border font-bold inline-flex items-center gap-1">${icon('copy', 'w-3 h-3')} Duplikat</button>
                     <button type="button" onclick="moveItem(siteConfig.banners,${bIdx},-1); ui.adminBannerEditIdx=Math.max(0,${bIdx}-1); render();" class="px-2.5 py-1 rounded bg-white border font-bold">↑</button>
                     <button type="button" onclick="moveItem(siteConfig.banners,${bIdx},1); ui.adminBannerEditIdx=Math.min(siteConfig.banners.length-1,${bIdx}+1); render();" class="px-2.5 py-1 rounded bg-white border font-bold">↓</button>
-                    <button type="button" onclick="siteConfig.banners.splice(${bIdx},1); ui.adminBannerEditIdx=0; markDirty(false); render();" class="px-3 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus Slide</button>
+                    <button type="button" onclick="siteConfig.banners.splice(${bIdx},1); ui.adminBannerEditIdx=0; markDirty(true); render();" class="px-3 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus Slide</button>
                   </div>
                 </div>
 
-                <div id="banner-live-preview" class="rounded-xl overflow-hidden shadow border border-slate-300 h-60 sm:h-72">${renderSingleBannerSlide(bn, false)}</div>
+                <div id="banner-live-preview" class="rounded-xl overflow-hidden shadow border border-slate-300 h-56 sm:h-64">${renderSingleBannerSlide(bn, false)}</div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border">
                   <div><label class="font-bold">Mode Latar</label><select onchange="siteConfig.banners[${bIdx}].bgMode=this.value; markDirty(true); render();" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="image" ${bn.bgMode === 'image' ? 'selected' : ''}>Foto / Gambar</option><option value="gradient" ${bn.bgMode === 'gradient' ? 'selected' : ''}>Gradasi</option><option value="solid" ${bn.bgMode === 'solid' ? 'selected' : ''}>Solid</option></select></div>
                   <div class="sm:col-span-2 flex flex-wrap gap-2 items-end">
-                    <div class="flex-1 min-w-[140px]"><label class="font-bold">URL Foto Banner</label><input value="${esc(bn.imageUrl || '')}" onchange="siteConfig.banners[${bIdx}].imageUrl=this.value; markDirty(true);" placeholder="https://..." class="w-full mt-1 border rounded px-2.5 py-1.5" /></div>
-                    <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1">${icon('upload', 'w-3.5 h-3.5')} Upload Foto<input type="file" accept="image/*" class="hidden" onchange="uploadBannerPhoto(this, ${bIdx})" /></label>
+                    <div class="flex-1 min-w-[140px]"><label class="font-bold">URL Foto Banner</label><input value="${esc(bn.imageUrl || '')}" oninput="siteConfig.banners[${bIdx}].imageUrl=this.value; markDirty(true);" placeholder="https://..." class="w-full mt-1 border rounded px-2.5 py-1.5" /></div>
+                    <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1">${icon('upload', 'w-3.5 h-3.5')} Ganti Foto Banner<input type="file" accept="image/*" class="hidden" onchange="uploadBannerPhoto(this, ${bIdx})" /></label>
                     ${bn.imageUrl ? `<button type="button" onclick="siteConfig.banners[${bIdx}].imageUrl=''; markDirty(true); render();" class="px-2.5 py-1.5 rounded-lg border text-rose-700 font-bold">Hapus Foto</button>` : ''}
                   </div>
                   <div><label class="font-bold">Fit Foto</label><select onchange="siteConfig.banners[${bIdx}].imageFit=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="cover" ${bn.imageFit !== 'contain' ? 'selected' : ''}>Cover (Penuh)</option><option value="contain" ${bn.imageFit === 'contain' ? 'selected' : ''}>Contain (Utuh)</option></select></div>
@@ -3502,7 +4128,7 @@ render();
                     </div>
                   </div>` : ''}
               </div>` : ''}
-          ` : `<p class="text-slate-500">Belum ada banner foto/slider. Klik <strong>+ Upload Foto</strong> atau pilih template di atas untuk menampilkan slider banner di beranda.</p>`}
+          ` : `<p class="text-slate-500 text-center py-2">Belum ada banner foto/slider. Tarik &amp; lepas foto ke kotak di atas, klik <strong>+ Upload Banner</strong>, atau pilih template untuk langsung menampilkan banner di preview.</p>`}
         </div>
 
         <!-- 3. Kartu Layanan Unggulan -->
@@ -3675,161 +4301,9 @@ render();
       </div>`;
     }
 
-    async function uploadProgramPhoto(inp, pIdx) { const f = inp.files?.[0]; if (!f || !siteConfig.programs[pIdx]) return; siteConfig.programs[pIdx].imageUrl = await compressImageToDataUrl(f, 800, 0.72); markDirty(false); render(); showToast('Foto program disimpan.'); }
-    async function uploadAboutPhoto(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.about.imageUrl = await compressImageToDataUrl(f, 480, 0.78); markDirty(false); render(); showToast('Foto profil disimpan.'); }
-    async function uploadVideoThumb(inp, vIdx) { const f = inp.files?.[0]; if (!f || !siteConfig.videos[vIdx]) return; siteConfig.videos[vIdx].thumbUrl = await compressImageToDataUrl(f, 640, 0.72); markDirty(false); render(); showToast('Thumbnail video disimpan.'); }
-
-      if (ui.adminTab === 1) body = renderAdminTab1();
-      else if (ui.adminTab === 2) body = renderAdminTab2();
-      else if (ui.adminTab === 3) body = renderAdminTab3();
-      else if (ui.adminTab === 4) body = renderAdminTab4();
-      else if (ui.adminTab === 5) body = renderAdminTab5();
-      else body = renderAdminTab6();
-
-      return `
-      <div class="min-h-screen flex flex-col bg-slate-100 text-slate-800">
-        <header class="sticky top-0 z-40 bg-[#04321c] text-white border-b-2 border-[#c99722] shadow">
-          <div class="site-container px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">${renderLogoSvg(32)}<div class="leading-tight"><div class="font-bold text-xs sm:text-sm">Admin Dashboard CMS</div><div class="text-[10px] text-amber-300">Struktur Portal Kemenag Style</div></div></div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${renderCloudSignalHtml('admin')}
-              <span id="admin-save-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold border ${ui.dirty ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}">${esc(ui.saveStatus)}</span>
-              <button type="button" onclick="saveAllChangesNow()" class="px-3 py-1.5 rounded-lg bg-[#c99722] text-white text-[11px] font-bold inline-flex items-center gap-1">${icon('save', 'w-3.5 h-3.5')} Simpan</button>
-              <button type="button" onclick="exportBackupJson()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold inline-flex items-center gap-1">${icon('download', 'w-3.5 h-3.5')} Backup</button>
-              <label class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">${icon('upload', 'w-3.5 h-3.5')} Import<input type="file" accept=".json" class="hidden" onchange="importBackupJson(this)" /></label>
-              <button type="button" onclick="openSupabaseGuideModal()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-[11px] font-bold inline-flex items-center gap-1">${icon('database', 'w-3.5 h-3.5')} Cloud</button>
-              <button type="button" onclick="confirmResetDefault()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-[11px] font-bold">Reset</button>
-              <button type="button" onclick="goHome()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-[11px] font-bold inline-flex items-center gap-1">${icon('globe', 'w-3.5 h-3.5')} Lihat Web</button>
-              <button type="button" onclick="logoutAdmin()" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-[11px]">${icon('log-out', 'w-3.5 h-3.5')}</button>
-            </div>
-          </div>
-          <div class="bg-[#063d23] border-t border-white/10">
-            <div class="site-container px-4 flex overflow-x-auto gap-1.5 py-2 no-scrollbar">
-              ${tabs.map((t) => `<button type="button" onclick="ui.adminTab=${t.id}; render();" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition ${ui.adminTab === t.id ? 'bg-white text-primary-dark shadow' : 'text-emerald-100/90 hover:bg-white/10'}">${icon(t.icon, 'w-3.5 h-3.5')} ${esc(t.label)}</button>`).join('')}
-            </div>
-          </div>
-        </header>
-        <main class="flex-1 site-container w-full px-4 py-6">${body}</main>
-      </div>`;
-    }
-
-    function refreshAdminPreviews() { /* Reserved for future live previews */ }
-
-    function renderAdminTab1() {
-      const t = siteConfig.theme; const b = siteConfig.brand; const seo = siteConfig.seo || {};
-      return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
-        <div class="bg-white rounded-2xl border p-5 space-y-4">
-          <h3 class="font-bold text-sm text-primary-dark">Preset Tema &amp; Warna</h3>
-          <div class="flex flex-wrap gap-2">${COLOR_PRESETS.map((p, i) => `<button type="button" onclick="applyThemePreset(${i})" class="px-3 py-1.5 rounded-lg font-bold text-white border" style="background:${p.primary}; border-color:${p.accent}">${esc(p.name)}</button>`).join('')}</div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            ${[['primary', 'Utama'], ['primaryDark', 'Utama Gelap'], ['accent', 'Aksen Emas'], ['bgSurface', 'Latar Halaman'], ['footerBg', 'Latar Footer'], ['textMain', 'Teks Utama']].map(([k, lbl]) => `
-              <div><label class="font-bold">${lbl}</label><div class="flex gap-1.5 mt-1"><input type="color" value="${esc(t[k] || '#0a5c36')}" oninput="siteConfig.theme.${k}=this.value; markDirty(false);" class="w-9 h-8 border rounded cursor-pointer" /><input value="${esc(t[k] || '')}" onchange="siteConfig.theme.${k}=this.value; markDirty(false);" class="w-full border rounded px-2 font-mono" /></div></div>`).join('')}
-          </div>
-          <div><label class="font-bold">Font Utama</label><select onchange="siteConfig.theme.fontMain=this.value; markDirty(false);" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white">${FONT_OPTIONS.map((f) => `<option value="${esc(f.value)}" ${t.fontMain === f.value ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
-        </div>
-        <div class="bg-white rounded-2xl border p-5 space-y-3">
-          <h3 class="font-bold text-sm text-primary-dark">Identitas Lembaga &amp; SEO</h3>
-          <div class="flex items-center gap-3 pb-2 border-b">${renderLogoSvg(42)}<label class="px-3 py-1.5 rounded-lg bg-emerald-50 text-primary border border-emerald-200 font-bold cursor-pointer">Upload Logo<input type="file" accept="image/*" class="hidden" onchange="uploadBrandLogo(this)" /></label><button type="button" onclick="siteConfig.brand.logoUrl=''; markDirty(false); render();" class="px-3 py-1.5 rounded-lg border text-rose-700 font-bold">SVG Default</button></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="font-bold">Nama Utama</label><input value="${esc(b.name)}" oninput="siteConfig.brand.name=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-bold" /></div>
-            <div><label class="font-bold">Subnama / Wilayah</label><input value="${esc(b.subname || '')}" oninput="siteConfig.brand.subname=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
-          </div>
-          <div><label class="font-bold">Slogan</label><input value="${esc(b.slogan)}" oninput="siteConfig.brand.slogan=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
-          <div><label class="font-bold">Judul Browser (SEO Title)</label><input value="${esc(seo.pageTitle || '')}" oninput="siteConfig.seo.pageTitle=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
-          <div><label class="font-bold">Meta Description</label><textarea rows="2" oninput="siteConfig.seo.metaDescription=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(seo.metaDescription || '')}</textarea></div>
-        </div>
-      </div>`;
-    }
-
-    function applyThemePreset(idx) {
-      const p = COLOR_PRESETS[idx]; if (!p) return;
-      Object.assign(siteConfig.theme, { primary: p.primary, primaryDark: p.primaryDark, accent: p.accent, heroStart: p.heroStart, heroEnd: p.heroEnd, bgSurface: p.bgSurface, headerBg: p.headerBg, headerText: p.headerText, footerBg: p.footerBg, footerText: p.footerText });
-      markDirty(false); render();
-    }
-    async function uploadBrandLogo(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.brand.logoUrl = await compressImageToDataUrl(f, 320, 0.85); markDirty(false); render(); }
-    function moveItem(arr, idx, dir) { const t = idx + dir; if (t < 0 || t >= arr.length) return; const tmp = arr[idx]; arr[idx] = arr[t]; arr[t] = tmp; markDirty(false); render(); }
-
-    function renderAdminTab2() {
-      const hs = siteConfig.heroServices || DEFAULT_SITE_CONFIG.heroServices;
-      const indeks = siteConfig.indeksItems || [];
-      return `<div class="space-y-5 text-xs">
-        <div class="bg-white rounded-2xl border p-5 space-y-3">
-          <h3 class="font-bold text-sm text-primary-dark">Headline Hero "Layanan Unggulan" (Gaya kemenag.go.id)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-bold">Eyebrow / Label Atas</label><input value="${esc(hs.eyebrow || '')}" oninput="siteConfig.heroServices.eyebrow=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
-            <div><label class="font-bold">Headline Utama</label><input value="${esc(hs.headline || '')}" oninput="siteConfig.heroServices.headline=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-bold" /></div>
-            <div class="sm:col-span-2"><label class="font-bold">Subheadline</label><textarea rows="2" oninput="siteConfig.heroServices.subheadline=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(hs.subheadline || '')}</textarea></div>
-          </div>
-          <div class="pt-3 border-t flex justify-between items-center"><span class="font-bold">8 Kartu Layanan Unggulan</span><button type="button" onclick="siteConfig.heroServices.items.push({code:'BARU',title:'Layanan Baru',icon:'star',color:'#0a5c36',target:'section:programs',external:false}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${(hs.items || []).map((it, i) => `
-            <div class="p-2.5 rounded-xl bg-slate-50 border flex flex-wrap gap-1.5 items-center">
-              <input value="${esc(it.code)}" oninput="siteConfig.heroServices.items[${i}].code=this.value; markDirty(false);" class="w-20 border rounded px-2 py-1 font-bold bg-white" placeholder="Kode" />
-              <input value="${esc(it.title)}" oninput="siteConfig.heroServices.items[${i}].title=this.value; markDirty(false);" class="flex-1 min-w-[110px] border rounded px-2 py-1 bg-white" placeholder="Judul" />
-              <input value="${esc(it.target)}" oninput="siteConfig.heroServices.items[${i}].target=this.value; markDirty(false);" class="w-36 border rounded px-2 py-1 font-mono bg-white text-[10.5px]" placeholder="app:... / program:..." />
-              <input type="color" value="${esc(it.color || '#0a5c36')}" oninput="siteConfig.heroServices.items[${i}].color=this.value; markDirty(false);" class="w-8 h-7 border rounded cursor-pointer" />
-              <button type="button" onclick="siteConfig.heroServices.items.splice(${i},1); markDirty(false); render();" class="w-7 h-7 rounded bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center">${icon('trash-2', 'w-3.5 h-3.5')}</button>
-            </div>`).join('')}</div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white rounded-2xl border p-5 space-y-3">
-            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Indeks &amp; Capaian (Marquee)</h3><button type="button" onclick="siteConfig.indeksItems.push({label:'Metrik Baru',value:'100%'}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
-            <div class="space-y-2">${indeks.map((it, i) => `
-              <div class="flex gap-1.5"><input value="${esc(it.label)}" oninput="siteConfig.indeksItems[${i}].label=this.value; markDirty(false);" class="flex-1 border rounded px-2.5 py-1.5" /><input value="${esc(it.value)}" oninput="siteConfig.indeksItems[${i}].value=this.value; markDirty(false);" class="w-24 border rounded px-2.5 py-1.5 font-mono font-bold" /><button type="button" onclick="siteConfig.indeksItems.splice(${i},1); markDirty(false); render();" class="w-8 rounded bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center">${icon('trash-2', 'w-3.5 h-3.5')}</button></div>`).join('')}</div>
-          </div>
-
-          <div class="bg-white rounded-2xl border p-5 space-y-3">
-            <h3 class="font-bold text-sm text-primary-dark">Urutan &amp; Tampilkan Section Beranda</h3>
-            <div class="space-y-1.5">${(siteConfig.sections || []).map((s, idx) => `
-              <div class="p-2 rounded-lg border bg-slate-50 flex items-center justify-between gap-2">
-                <span class="font-semibold truncate">${idx + 1}. ${esc(s.label)}</span>
-                <div class="flex items-center gap-1 shrink-0">
-                  <label class="px-2 py-0.5 rounded bg-white border cursor-pointer"><input type="checkbox" ${s.visible ? 'checked' : ''} onchange="siteConfig.sections[${idx}].visible=this.checked; markDirty(false);" /> Tampil</label>
-                  <button type="button" onclick="moveItem(siteConfig.sections,${idx},-1)" class="w-7 h-7 rounded bg-white border flex items-center justify-center">${icon('arrow-up', 'w-3.5 h-3.5')}</button>
-                  <button type="button" onclick="moveItem(siteConfig.sections,${idx},1)" class="w-7 h-7 rounded bg-white border flex items-center justify-center">${icon('arrow-down', 'w-3.5 h-3.5')}</button>
-                </div>
-              </div>`).join('')}</div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border p-5 space-y-3">
-          <div class="flex flex-wrap justify-between items-center gap-2"><h3 class="font-bold text-sm text-primary-dark">Banner Slider Tambahan di Atas Hero (Opsional)</h3><div class="flex gap-2"><button type="button" onclick="addBannerFromTemplate(0)" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-primary border border-emerald-200 font-bold">+ Template PPDB</button><button type="button" onclick="addBannerFromTemplate(1)" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">+ Template ZISWAF</button></div></div>
-          ${(siteConfig.banners || []).length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${siteConfig.banners.map((bn, i) => `<div class="border rounded-xl overflow-hidden">${renderSingleBannerSlide(bn, true)}<div class="p-2 flex justify-between items-center bg-slate-50"><input value="${esc(bn.title)}" oninput="siteConfig.banners[${i}].title=this.value; markDirty(false);" class="flex-1 mr-2 border rounded px-2 py-1 font-bold" /><button type="button" onclick="siteConfig.banners.splice(${i},1); markDirty(false); render();" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold">Hapus</button></div></div>`).join('')}</div>` : `<p class="text-slate-500">Belum ada banner slider tambahan — halaman langsung menampilkan Hero "Yuk, Manfaatkan Layanan Yayasan Ar Rasyid!" seperti kemenag.go.id.</p>`}
-        </div>
-      </div>`;
-    }
-
-    function addBannerFromTemplate(idx) {
-      const tpl = BANNER_TEMPLATES[idx]?.banner; if (!tpl) return;
-      if (!Array.isArray(siteConfig.banners)) siteConfig.banners = [];
-      siteConfig.banners.push({ ...deepClone(tpl), id: 'bn-' + Date.now() });
-      markDirty(false); render();
-    }
-
-    function renderAdminTab3() {
-      const programs = siteConfig.programs || [];
-      const pIdx = Math.max(0, programs.findIndex((x) => x.id === ui.adminProgEditId));
-      const p = programs[pIdx];
-      return `<div class="space-y-4 text-xs">
-        <div class="bg-white rounded-2xl border p-4 flex flex-wrap justify-between items-center gap-2">
-          <div><h3 class="font-bold text-sm text-primary-dark">Kelola Program &amp; Portal (${programs.length})</h3><p class="text-slate-500">Setiap program otomatis memiliki kartu &amp; portal 4 tab sendiri.</p></div>
-          <button type="button" onclick="openNewProgramModal()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">+ Tambah Program</button>
-        </div>
-        <div class="flex flex-wrap gap-2">${programs.map((pr) => `<button type="button" onclick="ui.adminProgEditId='${esc(pr.id)}'; render();" class="px-3.5 py-2 rounded-xl border font-bold ${p && p.id === pr.id ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700'}">${esc(pr.shortName)}</button>`).join('')}</div>
-        ${p ? `<div class="bg-white rounded-2xl border p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label class="font-bold">Nama Singkat</label><input value="${esc(p.shortName)}" oninput="siteConfig.programs[${pIdx}].shortName=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-bold" /></div>
-          <div><label class="font-bold">Nama Lengkap</label><input value="${esc(p.name)}" oninput="siteConfig.programs[${pIdx}].name=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-bold" /></div>
-          <div class="sm:col-span-2"><label class="font-bold">Ringkasan</label><textarea rows="2" oninput="siteConfig.programs[${pIdx}].shortDesc=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.shortDesc)}</textarea></div>
-          <div class="sm:col-span-2"><label class="font-bold">Kurikulum (1 poin/baris)</label><textarea rows="3" oninput="siteConfig.programs[${pIdx}].curriculum=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.curriculum || '')}</textarea></div>
-          <div><label class="font-bold">Jadwal</label><textarea rows="2" oninput="siteConfig.programs[${pIdx}].schedule=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.schedule || '')}</textarea></div>
-          <div><label class="font-bold">Syarat (1 poin/baris)</label><textarea rows="2" oninput="siteConfig.programs[${pIdx}].requirements=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.requirements || '')}</textarea></div>
-          <div><label class="font-bold">Penanggung Jawab</label><input value="${esc(p.picName)}" oninput="siteConfig.programs[${pIdx}].picName=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
-          <div><label class="font-bold">WA PJ</label><input value="${esc(p.picWa)}" oninput="siteConfig.programs[${pIdx}].picWa=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-mono" /></div>
-          <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${p.visible !== false ? 'checked' : ''} onchange="siteConfig.programs[${pIdx}].visible=this.checked; markDirty(false);" /> Tampilkan di Beranda</label>
-          <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${p.regOpen !== false ? 'checked' : ''} onchange="siteConfig.programs[${pIdx}].regOpen=this.checked; markDirty(false);" /> Buka Pendaftaran Online</label>
-        </div>` : ''}
-      </div>`;
-    }
+    async function uploadProgramPhoto(inp, pIdx) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f) || !siteConfig.programs[pIdx]) return; siteConfig.programs[pIdx].imageUrl = await compressImageToDataUrl(f, 800, 0.72); markDirty(false); render(); showToast('Foto program disimpan.'); }
+    async function uploadAboutPhoto(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; siteConfig.about.imageUrl = await compressImageToDataUrl(f, 480, 0.78); markDirty(false); render(); showToast('Foto profil disimpan.'); }
+    async function uploadVideoThumb(inp, vIdx) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f) || !siteConfig.videos[vIdx]) return; siteConfig.videos[vIdx].thumbUrl = await compressImageToDataUrl(f, 640, 0.72); markDirty(false); render(); showToast('Thumbnail video disimpan.'); }
 
     function openNewProgramModal() {
       openModal(`<form onsubmit="submitNewProgramModal(event)" class="p-6 space-y-3 text-xs">
@@ -4203,6 +4677,10 @@ render();
     function render() {
       const appEl = document.getElementById('app');
       if (!appEl) return;
+      const existingPv = document.getElementById('admin-full-preview-iframe');
+      if (existingPv) {
+        try { ui.previewScrollY = existingPv.contentWindow?.scrollY || 0; } catch (e) {}
+      }
       applyThemeVariables();
       stopBannerAutoplay();
 
@@ -4218,7 +4696,11 @@ render();
       renderFloatingWa();
       refreshIcons();
       updateCloudSignalBadges();
-      if (ui.view === 'home' && !siteConfig.maintenance?.enabled) startBannerAutoplay();
+      if (ui.view === 'admin' && ui.adminLoggedIn && ui.adminPreviewLayout !== 'hidden') {
+        mountOrUpdateAdminFullPreview(false);
+      } else if (ui.view === 'home' && !siteConfig.maintenance?.enabled) {
+        startBannerAutoplay();
+      }
     }
 
     document.addEventListener('keydown', (e) => {
@@ -4232,6 +4714,7 @@ render();
 
     window.addEventListener('error', (ev) => { if (handleWebSocketSecurityError(ev.error || ev.message)) ev.preventDefault(); });
     window.addEventListener('unhandledrejection', (ev) => { if (handleWebSocketSecurityError(ev.reason)) ev.preventDefault(); });
+    window.addEventListener('resize', () => { if (ui.view === 'admin' && ui.adminLoggedIn && ui.adminPreviewLayout !== 'hidden') fitAdminPreviewScale(); });
     window.addEventListener('beforeunload', stopSupabaseRealtime);
 
     window.onload = async function () {
