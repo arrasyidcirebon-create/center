@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Yayasan Ar Rasyid Cirebon — Portal Resmi Dakwah, Pendidikan &amp; Layanan Digital</title>
   <meta id="meta-description" name="description" content="Portal resmi terpadu Yayasan Ar Rasyid Cirebon bergaya kelembagaan modern: berita, layanan unggulan, TPQ, MDTU/Diniyah, dakwah, sosial, e-Raport, dan administrasi online." />
+  <meta id="meta-og-title" property="og:title" content="Yayasan Ar Rasyid Cirebon — Portal Resmi" />
+  <meta id="meta-og-description" property="og:description" content="Portal resmi terpadu Yayasan Ar Rasyid Cirebon: berita, layanan unggulan, TPQ, MDTU/Diniyah, dakwah, sosial, e-Raport, dan administrasi online." />
+  <meta id="meta-og-image" property="og:image" content="" />
+  <meta property="og:type" content="website" />
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a5c36'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23f5c451' font-size='28' font-weight='700'%3E%D8%A3%D8%B1%3C/text%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS CDN -->
@@ -54,6 +58,9 @@
       --top-chrome-h: 68px;
       --banner-h-d: 400px;
       --banner-h-m: 260px;
+      --section-bg-white: #ffffff;
+      --section-bg-alt: #f8fafc;
+      --section-backdrop: none;
     }
 
     html {
@@ -118,6 +125,24 @@
 
     .hero-gradient {
       background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
+    }
+
+    /* Lapisan latar section agar background menyeluruh terlihat rapi */
+    .kmg-section-bg {
+      background-color: var(--section-bg-white);
+      backdrop-filter: var(--section-backdrop);
+      -webkit-backdrop-filter: var(--section-backdrop);
+    }
+    .kmg-section-alt {
+      background-color: var(--section-bg-alt);
+      backdrop-filter: var(--section-backdrop);
+      -webkit-backdrop-filter: var(--section-backdrop);
+    }
+    .hero-text-shadow-soft {
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .hero-text-shadow-strong {
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.72), 0 1px 4px rgba(0, 0, 0, 0.55);
     }
 
     .islamic-pattern {
@@ -980,12 +1005,16 @@ render();
         logoUrl: '',
         monogram: 'أر',
         faviconUrl: '',
+        showTopBar: true,
+        showTopBarDate: true,
+        topBarText: '',
         showAdminInHeader: true,
         showAdminInFooter: true,
       },
       seo: {
         pageTitle: 'Yayasan Ar Rasyid Cirebon — Portal Resmi Dakwah, Pendidikan & Layanan Digital',
         metaDescription: 'Portal resmi terpadu Yayasan Ar Rasyid Cirebon bergaya kelembagaan modern: berita, layanan unggulan, TPQ, MDTU/Diniyah, dakwah, sosial, e-Raport, dan administrasi online.',
+        ogImageUrl: '',
       },
       theme: {
         primary: '#0a5c36',
@@ -1000,6 +1029,8 @@ render();
         cardOpacity: 1,
         cardRadius: 14,
         cardShadow: 'soft',
+        sectionSurfaceMode: 'auto', // 'auto' | 'solid' | 'glass' | 'transparent'
+        sectionGlassOpacity: 0.86,
         headerBg: 'rgba(255, 255, 255, 0.97)',
         headerText: '#0f172a',
         headerBlur: true,
@@ -1023,6 +1054,7 @@ render();
       },
       ticker: {
         enabled: true,
+        showAnnouncement: false,
         badge: 'Indeks & Capaian',
         text: 'Pendaftaran Santri Baru TPQ & MDTU 2026/2027 telah dibuka — Unduh Kartu Bukti Pendaftaran secara otomatis melalui Portal Layanan.',
         target: 'program:mdtu:daftar',
@@ -1032,9 +1064,36 @@ render();
       },
       // Hero Layanan Unggulan ala "Yuk, Manfaatkan Layanan Kemenag!"
       heroServices: {
+        showHeroText: true,
+        showEyebrow: true,
         eyebrow: 'Portal Layanan Digital Terpadu',
+        showArabic: false,
+        arabicText: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
+        showHeadline: true,
         headline: 'Yuk, Manfaatkan Layanan Yayasan Ar Rasyid!',
+        showSubheadline: true,
         subheadline: 'Beragam layanan pendidikan Qur’ani, dakwah, administrasi santri, dan sosial kemanusiaan hadir lebih dekat, mudah diakses, dan memberi dampak nyata bagi masyarakat.',
+        showWelcomeNote: false,
+        welcomeNote: 'Selamat datang di Portal Resmi Yayasan Ar Rasyid Cirebon. Seluruh layanan pendidikan, administrasi, dan informasi umat tersedia dalam satu pintu.',
+        showHeroCta: false,
+        cta1Text: 'Daftar Santri Baru',
+        cta1Target: 'program:mdtu:daftar',
+        cta2Text: 'Cek Status',
+        cta2Target: 'program:mdtu:cek',
+        showServicesGrid: true,
+        servicesTitle: 'Layanan Unggulan',
+        bannerPosition: 'above', // 'above' | 'below'
+        bgImageUrl: '',
+        bgImagePosition: 'center',
+        bgOverlayColor: '#04321c',
+        bgOverlayOpacity: 0.52,
+        pattern: 'islamic',
+        textAlign: 'center',
+        textColor: '#ffffff',
+        eyebrowColor: '#fcd34d',
+        arabicColor: '#fcd34d',
+        headlineSizePx: 36,
+        textShadow: 'soft',
         items: [
           { code: 'PPDB', title: 'Pendaftaran Santri', icon: 'clipboard-list', color: '#0a5c36', target: 'program:mdtu:daftar', external: false },
           { code: 'e-Raport', title: 'Rapor & Tahfidz MDTU', icon: 'file-text', color: '#065f46', target: 'app:app-erapor-mdtu', external: false },
@@ -1130,10 +1189,10 @@ render();
       ],
       // Video & Dokumentasi (ala galeri video horizontal kemenag.go.id)
       videos: [
-        { id: 'vid-1', title: 'Kajian Tafsir & Dzikir Malam Jumat — Yayasan Ar Rasyid Cirebon', channel: 'Ar Rasyid Cirebon TV', duration: '42:15', date: '2026-12-19', color: '#063d23', url: 'https://www.youtube.com/results?search_query=Ar+Rasyid+Cirebon+TV' },
-        { id: 'vid-2', title: 'Panduan Menggunakan e-Raport & e-Tahfidz MDTU Ar Rasyid', channel: 'Tutorial Digital', duration: '08:40', date: '2026-12-12', color: '#0f3d68', url: 'https://arrasyidbusiness.github.io/eraportmdtu/' },
-        { id: 'vid-3', title: 'Dokumentasi Santunan Anak Yatim & Jum’at Berkah Bojong Wetan', channel: 'Baitul Mal Sosial', duration: '05:22', date: '2026-12-08', color: '#92400e', url: 'https://www.youtube.com/results?search_query=Ar+Rasyid+Cirebon+TV' },
-        { id: 'vid-4', title: 'Murottal & Hafalan Juz ‘Amma Santri Terbaik TPQ Ar Rasyid', channel: 'Pendidikan Qur’ani', duration: '11:05', date: '2026-12-01', color: '#115e59', url: 'https://www.youtube.com/results?search_query=Ar+Rasyid+Cirebon+TV' },
+        { id: 'vid-1', title: 'Kajian Tafsir & Dzikir Malam Jumat — Yayasan Ar Rasyid Cirebon', channel: 'Ar Rasyid Cirebon TV', duration: '42:15', date: '2026-12-19', color: '#063d23', thumbUrl: '', url: 'https://www.youtube.com/results?search_query=Ar+Rasyid+Cirebon+TV' },
+        { id: 'vid-2', title: 'Panduan Menggunakan e-Raport & e-Tahfidz MDTU Ar Rasyid', channel: 'Tutorial Digital', duration: '08:40', date: '2026-12-12', color: '#0f3d68', thumbUrl: '', url: 'https://arrasyidbusiness.github.io/eraportmdtu/' },
+        { id: 'vid-3', title: 'Dokumentasi Santunan Anak Yatim & Jum’at Berkah Bojong Wetan', channel: 'Baitul Mal Sosial', duration: '05:22', date: '2026-12-08', color: '#92400e', thumbUrl: '', url: 'https://www.youtube.com/results?search_query=Ar+Rasyid+Cirebon+TV' },
+        { id: 'vid-4', title: 'Murottal & Hafalan Juz ‘Amma Santri Terbaik TPQ Ar Rasyid', channel: 'Pendidikan Qur’ani', duration: '11:05', date: '2026-12-01', color: '#115e59', thumbUrl: '', url: 'https://www.youtube.com/results?search_query=Ar+Rasyid+Cirebon+TV' },
       ],
       // 3 Kolom Edukasi: Mimbar Agama, Cek Fakta, Kisah Inspiratif
       mimbarItems: [
@@ -1178,6 +1237,8 @@ render();
         { title: 'Layanan WA', subtitle: 'Pengaduan / Info', icon: 'message-circle', color: '#15803d', target: 'wa:center', external: false },
       ],
       about: {
+        imageUrl: '',
+        leaderName: 'Pimpinan Yayasan Ar Rasyid',
         sejarah: 'Yayasan Ar Rasyid Cirebon berdiri di Desa Bojong Wetan, Kecamatan Jamblang, Kabupaten Cirebon atas semangat khidmah masyarakat, para asatidz, dan tokoh setempat. Sejak disahkan pada tahun 2014, yayasan terus mengembangkan pendidikan keagamaan, syiar dakwah yang menyejukkan, serta program sosial kemanusiaan secara transparan dan amanah.',
         visi: 'Menjadi lembaga Islam terdepan, amanah, dan profesional dalam dakwah, pendidikan Qur’ani, serta pemberdayaan sosial kemanusiaan.',
         misi: [
@@ -1359,6 +1420,8 @@ render();
       bannerTimer: null,
       adminLoggedIn: false,
       adminTab: 1,
+      adminTab4Sub: 'berita',
+      adminBannerEditIdx: 0,
       adminProgEditId: 'tpq',
       adminAppFilter: 'all',
       adminRegFilter: 'all',
@@ -1487,9 +1550,28 @@ render();
       const bgLayer = document.getElementById('page-bg-layer');
       const patLayer = document.getElementById('page-bg-pattern');
       const ovLayer = document.getElementById('page-bg-overlay');
+      const root = document.documentElement;
       if (!bgLayer || !patLayer || !ovLayer) return;
       const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
       const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
+      const modeSurface = t.sectionSurfaceMode || 'auto';
+      const hasRichBg = (bg.mode === 'gradient') || (bg.mode === 'image' && Boolean(bg.imageUrl)) || (bg.pattern && bg.pattern !== 'none');
+      const gOp = Math.min(1, Math.max(0, Number(t.sectionGlassOpacity ?? 0.86)));
+
+      if (modeSurface === 'transparent') {
+        root.style.setProperty('--section-bg-white', 'transparent');
+        root.style.setProperty('--section-bg-alt', 'transparent');
+        root.style.setProperty('--section-backdrop', 'none');
+      } else if (modeSurface === 'glass' || (modeSurface === 'auto' && hasRichBg)) {
+        root.style.setProperty('--section-bg-white', hexToRgba('#ffffff', gOp));
+        root.style.setProperty('--section-bg-alt', hexToRgba('#f8fafc', Math.max(0.15, gOp - 0.08)));
+        root.style.setProperty('--section-backdrop', 'blur(8px)');
+      } else {
+        root.style.setProperty('--section-bg-white', '#ffffff');
+        root.style.setProperty('--section-bg-alt', '#f8fafc');
+        root.style.setProperty('--section-backdrop', 'none');
+      }
+
       if (ui.view === 'admin') {
         bgLayer.style.display = 'none'; patLayer.style.display = 'none'; ovLayer.style.display = 'none';
         return;
@@ -1507,11 +1589,14 @@ render();
         bgLayer.style.backgroundRepeat = bg.imageSize === 'auto' ? 'repeat' : 'no-repeat';
         const blur = Number(bg.blurPx) || 0;
         bgLayer.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
+        bgLayer.style.transform = blur > 0 ? 'scale(1.04)' : 'none';
         ovLayer.style.backgroundColor = hexToRgba(bg.overlayColor || '#ffffff', bg.overlayOpacity ?? 0.72);
       } else {
         bgLayer.style.backgroundImage = 'none';
         bgLayer.style.backgroundColor = t.bgSurface || '#f4f6f5';
-        bgLayer.style.filter = 'none'; ovLayer.style.backgroundColor = 'transparent';
+        bgLayer.style.filter = 'none';
+        bgLayer.style.transform = 'none';
+        ovLayer.style.backgroundColor = 'transparent';
       }
       const patCss = getPatternCss(bg.pattern || 'none', bg.patternColor || t.primary, bg.patternOpacity ?? 0.06);
       patLayer.style.backgroundImage = patCss;
@@ -1520,9 +1605,16 @@ render();
 
     function applySeoSettings() {
       const seo = siteConfig.seo || {};
-      document.title = seo.pageTitle || `${siteConfig.brand.name} — ${siteConfig.brand.slogan}`;
+      const title = seo.pageTitle || `${siteConfig.brand.name} — ${siteConfig.brand.slogan}`;
+      document.title = title;
       const meta = document.getElementById('meta-description');
       if (meta && seo.metaDescription) meta.setAttribute('content', seo.metaDescription);
+      const ogTitle = document.getElementById('meta-og-title');
+      if (ogTitle) ogTitle.setAttribute('content', title);
+      const ogDesc = document.getElementById('meta-og-description');
+      if (ogDesc && seo.metaDescription) ogDesc.setAttribute('content', seo.metaDescription);
+      const ogImg = document.getElementById('meta-og-image');
+      if (ogImg) ogImg.setAttribute('content', seo.ogImageUrl || '');
       const fav = document.getElementById('dynamic-favicon');
       if (fav && siteConfig.brand.faviconUrl) fav.setAttribute('href', siteConfig.brand.faviconUrl);
     }
@@ -1875,24 +1967,31 @@ render();
         </div>`, 'max-w-2xl');
     }
 
-    function openNewsReader(newsId) {
-      const n = (siteConfig.news || []).find((x) => x.id === newsId);
-      if (!n) return;
+    /** Pembuka aman modal editorial berdasarkan kunci array & indeks (aman dari tanda kutip/baris baru) */
+    function openEditorialByList(listKey, idx, badgeLabel = 'Artikel') {
+      const arr = siteConfig[listKey];
+      if (!Array.isArray(arr) || !arr[idx]) return;
+      const it = arr[idx];
+      openEditorialModal(it.title, badgeLabel, it.date, it.author || 'Redaksi Yayasan Ar Rasyid', it.content || it.excerpt || '');
+    }
+
+    /** Modal pemilih ikon Lucide visual untuk Tab 2, Tab 3, dan Tab 5 */
+    function openIconPickerModal(onPickFn) {
+      window._iconPickCallback = onPickFn;
       openModal(`
-        <div>
-          ${n.imageUrl ? `<img src="${esc(n.imageUrl)}" alt="${esc(n.title)}" onerror="this.style.display='none'" class="w-full h-56 object-cover rounded-t-2xl" />` : `<div class="h-32 hero-gradient islamic-pattern rounded-t-2xl flex items-center justify-center text-amber-300">${icon('newspaper', 'w-12 h-12')}</div>`}
-          <div class="p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-emerald-100 text-primary text-[11px] font-bold">${esc(n.category || 'Informasi')}</span>
-              <span class="text-xs text-slate-500 inline-flex items-center gap-1">${icon('calendar', 'w-3.5 h-3.5')} ${formatDateIndo(n.date, true)}</span>
-            </div>
-            <h3 class="font-serif-ed text-xl sm:text-2xl font-bold text-slate-900 leading-snug">${esc(n.title)}</h3>
-            <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${esc(n.content || n.excerpt)}</div>
-            <div class="pt-4 border-t flex justify-end">
-              <button type="button" onclick="closeModal()" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Tutup</button>
-            </div>
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between border-b pb-3">
+            <h3 class="font-bold text-base text-slate-900">Pilih Ikon</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">${icon('x', 'w-5 h-5')}</button>
           </div>
-        </div>`, 'max-w-2xl');
+          <div class="grid grid-cols-5 sm:grid-cols-7 gap-2 max-h-80 overflow-y-auto p-1">
+            ${ICON_CHOICES.map((icName) => `
+              <button type="button" onclick="const cb=window._iconPickCallback; closeModal(); if(cb) cb('${esc(icName)}');" title="${esc(icName)}" class="p-2.5 rounded-xl border border-slate-200 hover:border-primary hover:bg-emerald-50 flex flex-col items-center gap-1 transition">
+                ${icon(icName, 'w-5 h-5 text-primary')}
+                <span class="text-[9px] text-slate-500 truncate w-full text-center">${esc(icName)}</span>
+              </button>`).join('')}
+          </div>
+        </div>`, 'max-w-xl');
     }
 
     function openInfoDocModal(docId) {
@@ -2055,24 +2154,26 @@ render();
     function renderHeader() {
       const menus = (siteConfig.menus || []).filter((m) => m && m.visible);
       const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
-      const showAdm = siteConfig.brand.showAdminInHeader !== false;
+      const b = siteConfig.brand || DEFAULT_SITE_CONFIG.brand;
+      const showAdm = b.showAdminInHeader !== false;
       const todayLabel = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+      const topInfo = b.topBarText || b.slogan || '';
 
       return `
+      ${b.showTopBar !== false ? `
       <!-- Top institutional bar (slim) ala kemenag.go.id -->
-      <div class="bg-[#063d23] text-emerald-100/90 text-[11px] border-b border-[#c99722]/40">
+      <div class="text-emerald-100/90 text-[11px] border-b border-[#c99722]/40" style="background:var(--primary-dark);">
         <div class="site-container px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between gap-2">
           <div class="flex items-center gap-3 min-w-0 truncate">
-            <span class="inline-flex items-center gap-1.5 font-semibold text-amber-300 shrink-0">${icon('landmark', 'w-3.5 h-3.5')} ${esc(siteConfig.brand.subname || 'Cirebon')}</span>
-            <span class="hidden sm:inline opacity-60">|</span>
-            <span class="hidden sm:inline truncate">${esc(siteConfig.brand.slogan)}</span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-amber-300 shrink-0">${icon('landmark', 'w-3.5 h-3.5')} ${esc(b.subname || 'Cirebon')}</span>
+            ${topInfo ? `<span class="hidden sm:inline opacity-60">|</span><span class="hidden sm:inline truncate">${esc(topInfo)}</span>` : ''}
           </div>
           <div class="flex items-center gap-3 shrink-0">
-            <span class="hidden md:inline opacity-85">${esc(todayLabel)}</span>
+            ${b.showTopBarDate !== false ? `<span class="hidden md:inline opacity-85">${esc(todayLabel)}</span>` : ''}
             <span class="px-2 py-0.5 rounded bg-white/10 text-amber-200 font-semibold text-[10px]">ID</span>
           </div>
         </div>
-      </div>
+      </div>` : ''}
 
       <!-- Main sticky navbar -->
       <header class="sticky top-0 z-50 w-full border-b border-slate-200/90 shadow-sm ${t.headerBlur !== false ? 'backdrop-blur-md' : ''}" style="background:${esc(t.headerBg || 'rgba(255,255,255,0.97)')}; color:${esc(t.headerText || '#0f172a')};">
@@ -2121,47 +2222,73 @@ render();
     }
 
     /** 1. Hero & Grid "Yuk, Manfaatkan Layanan!" persis pola utama kemenag.go.id */
-    function renderHeroLayananSection() {
-      const hs = siteConfig.heroServices || DEFAULT_SITE_CONFIG.heroServices;
-      const banners = getActiveBanners();
+    function renderHeroLayananSection(isPreview = false) {
+      const hs = { ...DEFAULT_SITE_CONFIG.heroServices, ...(siteConfig.heroServices || {}) };
+      const banners = isPreview ? [] : getActiveBanners();
       const activeIdx = Math.min(ui.activeBannerIdx, Math.max(0, banners.length - 1));
+      const alignCls = hs.textAlign === 'left' ? 'text-left items-start' : hs.textAlign === 'right' ? 'text-right items-end' : 'text-center items-center mx-auto';
+      const shadowCls = hs.textShadow === 'strong' ? 'hero-text-shadow-strong' : hs.textShadow === 'none' ? '' : 'hero-text-shadow-soft';
+      const heroPattern = getPatternCss(hs.pattern || 'islamic', '#f5c451', 0.11);
+      const showGrid = !isPreview && hs.showServicesGrid !== false;
+      const showAnyText = hs.showHeroText !== false && (hs.showEyebrow !== false || hs.showArabic || hs.showHeadline !== false || hs.showSubheadline !== false || hs.showWelcomeNote || hs.showHeroCta);
+
+      const bannerBlock = banners.length ? `
+        <div class="relative overflow-hidden ${siteConfig.bannerSettings?.rounded !== false ? 'rounded-2xl' : ''} shadow-xl border border-white/15 banner-stage ${showAnyText && hs.bannerPosition !== 'below' ? 'mb-6' : ''} ${showAnyText && hs.bannerPosition === 'below' ? 'mt-6' : ''} bg-slate-900">
+          ${banners.map((bn, i) => `
+            <div data-banner-slide="${i}" class="absolute inset-0 transition-opacity duration-700 ${i === activeIdx ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none'}">
+              ${renderSingleBannerSlide(bn, false)}
+            </div>`).join('')}
+          ${banners.length > 1 && siteConfig.bannerSettings?.showArrows !== false ? `
+            <button type="button" onclick="bannerStep(-1); startBannerAutoplay();" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">${icon('chevron-left', 'w-5 h-5')}</button>
+            <button type="button" onclick="bannerStep(1); startBannerAutoplay();" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">${icon('chevron-right', 'w-5 h-5')}</button>` : ''}
+          ${banners.length > 1 && siteConfig.bannerSettings?.showDots !== false ? `
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/30 px-2.5 py-1 rounded-full">
+              ${banners.map((_, i) => `<button type="button" data-banner-dot="${i}" onclick="bannerGoTo(${i}); startBannerAutoplay();" class="${i === activeIdx ? 'h-2 w-6 rounded-full bg-amber-400 transition-all' : 'h-2 w-2 rounded-full bg-white/60 transition-all'}"></button>`).join('')}
+            </div>` : ''}
+        </div>` : '';
+
+      const heroTextBlock = showAnyText ? `
+        <div class="max-w-3xl flex flex-col ${alignCls} gap-2.5 ${shadowCls}" style="color:${esc(hs.textColor || '#ffffff')};">
+          ${hs.showArabic && hs.arabicText ? `<div class="font-arabic text-2xl sm:text-3xl leading-relaxed" style="color:${esc(hs.arabicColor || '#fcd34d')}">${esc(hs.arabicText)}</div>` : ''}
+          ${hs.showEyebrow !== false && hs.eyebrow ? `
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/25 text-[11px] font-bold tracking-wide backdrop-blur-sm" style="color:${esc(hs.eyebrowColor || '#fcd34d')}">
+              ${icon('sparkles', 'w-3.5 h-3.5')} ${esc(hs.eyebrow)}
+            </div>` : ''}
+          ${hs.showHeadline !== false && hs.headline ? `
+            <h1 class="font-extrabold tracking-tight leading-tight" style="font-size:${isPreview ? '20px' : `clamp(1.5rem, 3.3vw, ${Number(hs.headlineSizePx) || 36}px)`};">${esc(hs.headline)}</h1>` : ''}
+          ${hs.showSubheadline !== false && hs.subheadline ? `
+            <p class="opacity-90 text-xs sm:text-[15px] leading-relaxed max-w-2xl">${esc(hs.subheadline)}</p>` : ''}
+          ${hs.showWelcomeNote && hs.welcomeNote ? `
+            <div class="mt-1 px-4 py-2.5 rounded-xl bg-black/25 border border-white/20 backdrop-blur-sm text-xs sm:text-[13px] leading-relaxed max-w-2xl">${esc(hs.welcomeNote)}</div>` : ''}
+          ${hs.showHeroCta && (hs.cta1Text || hs.cta2Text) ? `
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              ${hs.cta1Text ? `<button type="button" onclick="handleSmartTarget('${esc(hs.cta1Target)}')" class="px-5 py-2.5 rounded-xl bg-[#c99722] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-lg transition">${esc(hs.cta1Text)}</button>` : ''}
+              ${hs.cta2Text ? `<button type="button" onclick="handleSmartTarget('${esc(hs.cta2Target)}')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs sm:text-sm font-bold backdrop-blur-sm transition">${esc(hs.cta2Text)}</button>` : ''}
+            </div>` : ''}
+        </div>` : '';
+
+      const heroInnerBg = hs.bgImageUrl
+        ? `background-image:url('${String(hs.bgImageUrl).replace(/'/g, '%27')}'); background-size:cover; background-position:${esc(hs.bgImagePosition || 'center')};`
+        : '';
 
       return `
-      <section id="sec-hero" class="relative overflow-hidden border-b border-slate-200/80 bg-white">
-        <!-- Latar atas institucional hijau Kemenag dengan pola geometris halus -->
-        <div class="hero-gradient islamic-pattern relative pt-7 pb-20 sm:pt-10 sm:pb-24">
-          <div class="site-container px-4 sm:px-6 lg:px-8 relative z-10">
-            ${banners.length ? `
-              <div class="relative overflow-hidden rounded-2xl shadow-xl border border-white/15 banner-stage mb-6 bg-slate-900">
-                ${banners.map((b, i) => `
-                  <div data-banner-slide="${i}" class="absolute inset-0 transition-opacity duration-700 ${i === activeIdx ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none'}">
-                    ${renderSingleBannerSlide(b, false)}
-                  </div>`).join('')}
-                ${banners.length > 1 ? `
-                  <button type="button" onclick="bannerStep(-1); startBannerAutoplay();" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">${icon('chevron-left', 'w-5 h-5')}</button>
-                  <button type="button" onclick="bannerStep(1); startBannerAutoplay();" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">${icon('chevron-right', 'w-5 h-5')}</button>
-                  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/30 px-2.5 py-1 rounded-full">
-                    ${banners.map((_, i) => `<button type="button" data-banner-dot="${i}" onclick="bannerGoTo(${i}); startBannerAutoplay();" class="${i === activeIdx ? 'h-2 w-6 rounded-full bg-amber-400 transition-all' : 'h-2 w-2 rounded-full bg-white/60 transition-all'}"></button>`).join('')}
-                  </div>` : ''}
-              </div>` : ''}
-
-            <div class="max-w-3xl mx-auto text-center text-white space-y-2.5">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-amber-300 text-[11px] font-bold tracking-wide backdrop-blur-sm">
-                ${icon('sparkles', 'w-3.5 h-3.5')} ${esc(hs.eyebrow || 'Portal Layanan Digital Terpadu')}
-              </div>
-              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">${esc(hs.headline)}</h1>
-              <p class="text-emerald-50/90 text-xs sm:text-[15px] leading-relaxed max-w-2xl mx-auto">${esc(hs.subheadline)}</p>
-            </div>
+      <section id="${isPreview ? 'hero-preview-box' : 'sec-hero'}" class="relative overflow-hidden border-b border-slate-200/80 ${isPreview ? 'rounded-xl' : 'kmg-section-bg'}">
+        <div class="hero-gradient relative ${isPreview ? 'py-6 px-4' : (showGrid ? 'pt-7 pb-20 sm:pt-10 sm:pb-24' : 'py-10 sm:py-14')}" style="${heroInnerBg}">
+          ${hs.bgImageUrl ? `<div class="absolute inset-0 pointer-events-none" style="background:${hexToRgba(hs.bgOverlayColor || '#04321c', hs.bgOverlayOpacity ?? 0.52)};"></div>` : ''}
+          ${heroPattern !== 'none' ? `<div class="absolute inset-0 pointer-events-none" style="background-image:${heroPattern}; background-repeat:repeat;"></div>` : ''}
+          <div class="${isPreview ? 'w-full' : 'site-container px-4 sm:px-6 lg:px-8'} relative z-10">
+            ${hs.bannerPosition === 'below' ? `${heroTextBlock}${bannerBlock}` : `${bannerBlock}${heroTextBlock}`}
           </div>
         </div>
 
+        ${showGrid ? `
         <!-- Floating 8-Tile "Layanan Unggulan" Grid overlapping hero bottom (persis kemenag.go.id) -->
         <div class="site-container px-4 sm:px-6 lg:px-8 -mt-14 sm:-mt-16 pb-7 relative z-20">
           <div class="bg-white rounded-2xl shadow-lg border border-slate-200/90 p-4 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Layanan Unggulan</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">${esc(hs.servicesTitle || 'Layanan Unggulan')}</span>
               </div>
               <button type="button" onclick="goHome('programs')" class="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
                 Semua Layanan ${icon('arrow-right', 'w-3.5 h-3.5')}
@@ -2181,7 +2308,7 @@ render();
                 </button>`).join('')}
             </div>
           </div>
-        </div>
+        </div>` : ''}
       </section>`;
     }
 
@@ -2191,23 +2318,33 @@ render();
         ? `background:${esc(b.gradStart || '#0a5c36')};`
         : `background:linear-gradient(135deg, ${esc(b.gradStart || '#05331e')}, ${esc(b.gradEnd || '#0d6e41')});`;
       const patternCss = getPatternCss(b.pattern || 'none', '#f5c451', 0.14);
-      const alignCls = b.align === 'left' ? 'text-left items-start' : b.align === 'right' ? 'text-right items-end' : 'text-center items-center';
+      const alignCls = b.align === 'left' ? 'text-left items-start mr-auto' : b.align === 'right' ? 'text-right items-end ml-auto' : 'text-center items-center mx-auto';
+      const vAlignCls = b.valign === 'top' ? 'items-start' : b.valign === 'bottom' ? 'items-end' : 'items-center';
+      const shadowCls = b.textShadow === 'strong' ? 'hero-text-shadow-strong' : b.textShadow === 'none' ? '' : 'hero-text-shadow-soft';
+      const maxWCls = b.maxTextWidth === 'sm' ? 'max-w-lg' : b.maxTextWidth === 'md' ? 'max-w-2xl' : b.maxTextWidth === 'full' ? 'max-w-full' : 'max-w-3xl';
+      const fitCls = b.imageFit === 'contain' ? 'object-contain bg-slate-950' : 'object-cover';
+      const imgPos = esc(b.imagePosition || 'center');
+      const boxStyle = b.textBoxEnabled
+        ? `background:${hexToRgba(b.textBoxColor || '#04321c', b.textBoxOpacity ?? 0.55)}; border-radius:${Number(b.textBoxRadius) || 16}px; ${b.textBoxBlur !== false ? 'backdrop-filter:blur(8px);' : ''} padding:${isCompact ? '10px 14px' : '18px 26px'}; border:1px solid rgba(255,255,255,0.18);`
+        : '';
+      const clickAttr = (!isCompact && b.clickUrl) ? `onclick="handleSmartTarget('${esc(b.clickUrl)}', true)"` : '';
+
       return `
-      <div class="relative w-full ${isCompact ? 'h-40 rounded-xl' : 'h-full'} overflow-hidden flex items-center justify-center p-5 sm:p-10" style="${bgStyle}">
-        ${b.imageUrl && (b.bgMode === 'image' || b.onlyImage) ? `<img src="${esc(b.imageUrl)}" alt="${esc(b.title)}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+      <div ${clickAttr} class="relative w-full ${isCompact ? 'h-44 rounded-xl' : 'h-full'} overflow-hidden flex ${vAlignCls} justify-center ${isCompact ? 'p-3' : 'p-5 sm:p-10'} ${(!isCompact && b.clickUrl) ? 'cursor-pointer' : ''}" style="${bgStyle}">
+        ${b.imageUrl && (b.bgMode === 'image' || b.onlyImage) ? `<img src="${esc(b.imageUrl)}" alt="${esc(b.title)}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full ${fitCls}" style="object-position:${imgPos};" />` : ''}
         ${!b.onlyImage && patternCss !== 'none' ? `<div class="absolute inset-0" style="background-image:${patternCss};"></div>` : ''}
-        ${(b.overlayOpacity ?? 0) > 0 ? `<div class="absolute inset-0" style="background:${hexToRgba(b.overlayColor || '#04321c', b.overlayOpacity ?? 0.42)};"></div>` : ''}
+        ${(b.overlayOpacity ?? 0) > 0 && !b.onlyImage ? `<div class="absolute inset-0" style="background:${hexToRgba(b.overlayColor || '#04321c', b.overlayOpacity ?? 0.42)};"></div>` : ''}
         ${!b.onlyImage ? `
-          <div class="relative z-10 max-w-3xl mx-auto flex flex-col ${alignCls} gap-2" style="color:${esc(b.textColor || '#ffffff')}">
-            ${b.showArabic !== false && b.arabicText ? `<div class="font-arabic text-xl sm:text-2xl text-amber-300">${esc(b.arabicText)}</div>` : ''}
-            ${b.showBadge !== false && b.badge ? `<span class="px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold">${esc(b.badge)}</span>` : ''}
-            <h2 class="font-extrabold ${isCompact ? 'text-base' : 'text-xl sm:text-3xl'} leading-tight">${esc(b.title)}</h2>
-            ${b.subtitle && !isCompact ? `<div class="text-sm sm:text-base font-bold text-amber-300">${esc(b.subtitle)}</div>` : ''}
-            ${b.description && !isCompact ? `<p class="text-xs sm:text-sm opacity-90 line-clamp-2 max-w-2xl">${esc(b.description)}</p>` : ''}
-            ${(b.cta1Text || b.cta2Text) && !isCompact ? `
+          <div class="relative z-10 ${maxWCls} w-full flex flex-col ${alignCls} gap-1.5 ${shadowCls}" style="color:${esc(b.textColor || '#ffffff')}; font-family:${esc(b.bodyFont === 'inherit' ? 'var(--font-main)' : b.bodyFont)}; ${boxStyle}">
+            ${b.showArabic !== false && b.arabicText ? `<div class="font-arabic" style="color:${esc(b.arabicColor || '#f5c451')}; font-size:${isCompact ? 16 : (Number(b.arabicSizePx) || 26)}px;">${esc(b.arabicText)}</div>` : ''}
+            ${b.showBadge !== false && b.badge ? `<span class="px-3 py-0.5 rounded-full border border-white/25 text-[10.5px] font-bold" style="background:${hexToRgba(b.badgeBgColor || '#ffffff', b.badgeBgOpacity ?? 0.16)}; color:${esc(b.badgeTextColor || b.textColor || '#ffffff')};">${esc(b.badge)}</span>` : ''}
+            ${b.showTitle !== false && b.title ? `<h2 class="${b.titleItalic ? 'italic' : ''} ${b.titleUppercase ? 'uppercase' : ''} leading-tight" style="font-family:${esc(b.titleFont === 'inherit' ? 'var(--font-heading)' : b.titleFont)}; font-weight:${esc(b.titleWeight || '800')}; font-size:${isCompact ? '16px' : `clamp(1.2rem, 3vw, ${Number(b.titleSizePx) || 38}px)`}; line-height:${esc(b.titleLineHeight || '1.2')};">${esc(b.title)}</h2>` : ''}
+            ${b.showSubtitle !== false && b.subtitle && !isCompact ? `<div class="font-bold" style="color:${esc(b.subtitleColor || '#f5c451')}; font-size:${Number(b.subtitleSizePx) || 17}px;">${esc(b.subtitle)}</div>` : ''}
+            ${b.showDescription !== false && b.description && !isCompact ? `<p class="opacity-90 line-clamp-2 max-w-2xl" style="color:${esc(b.descColor || b.textColor || '#ffffff')}; font-size:${Number(b.descSizePx) || 14}px;">${esc(b.description)}</p>` : ''}
+            ${b.showCta !== false && (b.cta1Text || b.cta2Text) && !isCompact ? `
               <div class="flex flex-wrap gap-2 pt-2">
-                ${b.cta1Text ? `<button type="button" onclick="handleSmartTarget('${esc(b.cta1Target)}')" class="px-4 py-2 rounded-xl bg-[#c99722] hover:brightness-110 text-white text-xs font-bold shadow">${esc(b.cta1Text)}</button>` : ''}
-                ${b.cta2Text ? `<button type="button" onclick="handleSmartTarget('${esc(b.cta2Target)}')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold">${esc(b.cta2Text)}</button>` : ''}
+                ${b.cta1Text ? `<button type="button" onclick="event.stopPropagation(); handleSmartTarget('${esc(b.cta1Target)}')" class="px-4 py-2 rounded-xl hover:brightness-110 text-xs font-bold shadow" style="background:${esc(b.cta1BgColor || '#c99722')}; color:${esc(b.cta1TextColor || '#ffffff')};">${esc(b.cta1Text)}</button>` : ''}
+                ${b.cta2Text ? `<button type="button" onclick="event.stopPropagation(); handleSmartTarget('${esc(b.cta2Target)}')" class="px-4 py-2 rounded-xl hover:brightness-110 border border-white/30 text-xs font-bold" style="background:${hexToRgba(b.cta2BgColor || '#ffffff', b.cta2BgOpacity ?? 0.15)}; color:${esc(b.cta2TextColor || b.textColor || '#ffffff')};">${esc(b.cta2Text)}</button>` : ''}
               </div>` : ''}
           </div>` : ''}
       </div>`;
@@ -2215,21 +2352,26 @@ render();
 
     /** 2. Marquee "Indeks & Capaian Yayasan" persis pita Indeks Keagamaan kemenag.go.id */
     function renderIndeksTicker() {
+      const tk = siteConfig.ticker || DEFAULT_SITE_CONFIG.ticker;
+      if (tk.enabled === false) return '';
       const items = siteConfig.indeksItems || DEFAULT_SITE_CONFIG.indeksItems;
-      if (!items.length) return '';
-      const strip = items.map((it) => `
+      const annText = (tk.showAnnouncement && tk.text)
+        ? `<span class="inline-flex items-center gap-2 pr-8 text-xs sm:text-[13px] whitespace-nowrap font-bold">${icon('megaphone', 'w-3.5 h-3.5 text-amber-300')}<span>${esc(tk.text)}</span><span class="text-white/35 pl-4">•</span></span>`
+        : '';
+      const strip = annText + items.map((it) => `
         <span class="inline-flex items-center gap-2 pr-8 text-xs sm:text-[13px] whitespace-nowrap">
-          <span class="text-emerald-100/85 font-medium">${esc(it.label)}</span>
+          <span class="opacity-90 font-medium">${esc(it.label)}</span>
           <span class="font-extrabold text-amber-300 font-mono">${esc(it.value)}</span>
           <span class="text-white/35 pl-4">•</span>
         </span>`).join('');
-      const speed = Math.max(12, Number(siteConfig.ticker?.speedSec) || 34);
+      if (!strip) return '';
+      const speed = Math.max(12, Number(tk.speedSec) || 34);
       return `
-      <div id="sec-indeks" class="bg-[#063d23] text-white border-b border-[#c99722]/40 overflow-hidden" style="--ticker-speed:${speed}s;">
+      <div id="sec-indeks" class="border-b border-[#c99722]/40 overflow-hidden" style="background:${esc(tk.bgColor || '#063d23')}; color:${esc(tk.textColor || '#fef3c7')}; --ticker-speed:${speed}s;">
         <div class="site-container px-0 sm:px-6 lg:px-8 flex items-center h-11">
           <div class="shrink-0 bg-[#c99722] text-[#042414] font-extrabold text-[10.5px] sm:text-[11px] uppercase tracking-wider px-3 sm:px-4 h-full flex items-center gap-1.5 z-10 shadow">
             ${icon('bar-chart-3', 'w-3.5 h-3.5')}
-            <span>${esc(siteConfig.ticker?.badge || 'Indeks & Capaian')}</span>
+            <span>${esc(tk.badge || 'Indeks & Capaian')}</span>
           </div>
           <div class="flex-1 overflow-hidden">
             <div class="marquee-track pl-6">${strip}${strip}</div>
@@ -2258,8 +2400,8 @@ render();
               <div class="w-10 h-10 rounded-full bg-white/15 border border-amber-300/60 flex items-center justify-center text-amber-300 shrink-0">${icon('quote', 'w-5 h-5')}</div>
             </div>
             <div class="divide-y divide-slate-100">
-              ${pojok.slice(0, 4).map((p) => `
-                <button type="button" onclick="openEditorialModal('${esc(p.title)}','Pojok Pimpinan','${esc(p.date)}','${esc(p.author)}','${esc(p.excerpt)}')" class="w-full text-left px-5 py-3.5 hover:bg-emerald-50/50 transition block group">
+              ${pojok.slice(0, 4).map((p, idx) => `
+                <button type="button" onclick="openEditorialByList('pojokPimpinan', ${idx}, 'Pojok Pimpinan')" class="w-full text-left px-5 py-3.5 hover:bg-emerald-50/50 transition block group">
                   <div class="text-[10.5px] font-semibold text-primary mb-0.5">${formatDateIndo(p.date, true)}</div>
                   <h3 class="font-bold text-[13px] text-slate-800 group-hover:text-primary leading-snug line-clamp-2">${esc(p.title)}</h3>
                 </button>`).join('')}
@@ -2313,16 +2455,19 @@ render();
         ? allNews
         : allNews.filter((n) => (n.category || 'Informasi') === ui.newsCategoryFilter);
       const limit = Number(siteConfig.newsSettings?.homeLimit) || 6;
+      const showDate = siteConfig.newsSettings?.showDate !== false;
+      const showCat = siteConfig.newsSettings?.showCategory !== false;
       const popular = allNews.slice().sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0)).slice(0, 6);
       const infos = siteConfig.informasiDocs || DEFAULT_SITE_CONFIG.informasiDocs;
+      const newsMeta = siteConfig.sectionMeta?.news || {};
 
       return `
-      <section id="sec-news-hub" class="bg-white border-y border-slate-200/80 py-12">
+      <section id="sec-news-hub" class="kmg-section-bg border-y border-slate-200/80 py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <!-- Kolom Utama (8 col): Berita Terkini dengan Filter Kategori -->
           <div class="lg:col-span-8 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-              <h2 class="kmg-section-title">Terkini</h2>
+              <h2 class="kmg-section-title">${esc(newsMeta.title || 'Terkini')}</h2>
               <div class="flex flex-wrap gap-1.5">
                 ${categories.map((cat) => `
                   <button type="button" onclick="ui.newsCategoryFilter='${esc(cat)}'; render();" class="px-3 py-1 rounded-full text-[11px] font-bold border transition ${ui.newsCategoryFilter === cat ? 'bg-primary text-white border-primary' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-primary/40'}">
@@ -2338,12 +2483,12 @@ render();
                     ${n.imageUrl
                       ? `<img src="${esc(n.imageUrl)}" alt="${esc(n.title)}" onerror="this.style.display='none'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
                       : `<div class="islamic-pattern absolute inset-0"></div><div class="relative z-10 text-amber-300/80">${icon('newspaper', 'w-9 h-9')}</div>`}
-                    <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-white/95 text-primary text-[10px] font-extrabold shadow-sm">${esc(n.category || 'Berita')}</span>
+                    ${showCat ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-white/95 text-primary text-[10px] font-extrabold shadow-sm">${esc(n.category || 'Berita')}</span>` : ''}
                   </div>
                   <div class="p-4 flex-1 flex flex-col gap-1.5">
                     <h3 class="font-bold text-[13.5px] text-slate-900 group-hover:text-primary leading-snug line-clamp-2">${esc(n.title)}</h3>
                     <p class="text-xs text-slate-600 line-clamp-2 flex-1">${esc(n.excerpt)}</p>
-                    <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-100 flex items-center gap-1.5">${icon('calendar', 'w-3 h-3')} ${formatDateIndo(n.date, true)}</div>
+                    ${showDate ? `<div class="text-[11px] text-slate-400 pt-2 border-t border-slate-100 flex items-center gap-1.5">${icon('calendar', 'w-3 h-3')} ${formatDateIndo(n.date, true)}</div>` : ''}
                   </div>
                 </article>`).join('')}
             </div>
@@ -2413,7 +2558,7 @@ render();
               const appCount = (siteConfig.programApps || []).filter((a) => a.programId === p.id && a.active).length;
               return `
               <div class="bg-white rounded-2xl border border-slate-200 hover:border-primary/50 hover:shadow-lg transition overflow-hidden flex flex-col">
-                <div class="h-1.5" style="background:${esc(p.accentColor || '#0a5c36')}"></div>
+                ${p.imageUrl ? `<div class="h-32 overflow-hidden bg-slate-100 relative"><img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" onerror="this.style.display='none'" class="w-full h-full object-cover" /><div class="absolute inset-x-0 bottom-0 h-1" style="background:${esc(p.accentColor || '#0a5c36')}"></div></div>` : `<div class="h-1.5" style="background:${esc(p.accentColor || '#0a5c36')}"></div>`}
                 <div class="p-5 flex-1 flex flex-col gap-3">
                   <div class="flex items-start justify-between gap-2">
                     <div class="w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0 shadow-sm" style="background:${esc(p.accentColor || '#0a5c36')}">
@@ -2447,7 +2592,7 @@ render();
     function renderKamusAndVideoSection() {
       const vids = siteConfig.videos || DEFAULT_SITE_CONFIG.videos;
       return `
-      <section id="sec-kamus-video" class="bg-white border-y border-slate-200/80 py-12">
+      <section id="sec-kamus-video" class="kmg-section-bg border-y border-slate-200/80 py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 space-y-10">
           <!-- Kamus Keagamaan -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-5 sm:p-6">
@@ -2476,9 +2621,9 @@ render();
               ${vids.map((v) => `
                 <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="group rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm hover:shadow-lg transition flex flex-col">
                   <div class="h-36 relative flex items-center justify-center text-white overflow-hidden" style="background:linear-gradient(135deg, ${esc(v.color || '#063d23')}, #0f172a)">
-                    <div class="islamic-pattern absolute inset-0 opacity-60"></div>
-                    <div class="relative z-10 w-12 h-12 rounded-full bg-white/20 border border-white/50 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition">${icon('play', 'w-5 h-5 fill-white')}</div>
-                    <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/70 text-[10px] font-mono font-bold">${esc(v.duration)}</span>
+                    ${v.thumbUrl ? `<img src="${esc(v.thumbUrl)}" alt="${esc(v.title)}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300" /><div class="absolute inset-0 bg-black/35"></div>` : `<div class="islamic-pattern absolute inset-0 opacity-60"></div>`}
+                    <div class="relative z-10 w-12 h-12 rounded-full bg-white/25 border border-white/60 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition">${icon('play', 'w-5 h-5 fill-white')}</div>
+                    <span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded bg-black/75 text-[10px] font-mono font-bold">${esc(v.duration)}</span>
                   </div>
                   <div class="p-3.5 space-y-1 flex-1 flex flex-col">
                     <div class="text-[10px] font-bold uppercase text-primary">${esc(v.channel)}</div>
@@ -2495,9 +2640,9 @@ render();
     /** 7. Tiga Kolom Edukasi: Mimbar Agama, Cek Fakta, Kisah Inspiratif (persis kemenag.go.id) */
     function renderTigaKolomEdukasi() {
       const cols = [
-        { title: 'Mimbar Agama', badge: 'Tausiyah', icon: 'sparkles', tone: 'text-emerald-800 bg-emerald-50 border-emerald-200', items: siteConfig.mimbarItems || DEFAULT_SITE_CONFIG.mimbarItems },
-        { title: 'Cek Fakta', badge: 'Klarifikasi', icon: 'shield-check', tone: 'text-rose-800 bg-rose-50 border-rose-200', items: siteConfig.cekFaktaItems || DEFAULT_SITE_CONFIG.cekFaktaItems },
-        { title: 'Kisah Inspiratif', badge: 'Teladan', icon: 'award', tone: 'text-amber-800 bg-amber-50 border-amber-200', items: siteConfig.kisahItems || DEFAULT_SITE_CONFIG.kisahItems },
+        { key: 'mimbarItems', title: 'Mimbar Agama', badge: 'Tausiyah', icon: 'sparkles', tone: 'text-emerald-800 bg-emerald-50 border-emerald-200', items: siteConfig.mimbarItems || DEFAULT_SITE_CONFIG.mimbarItems },
+        { key: 'cekFaktaItems', title: 'Cek Fakta', badge: 'Klarifikasi', icon: 'shield-check', tone: 'text-rose-800 bg-rose-50 border-rose-200', items: siteConfig.cekFaktaItems || DEFAULT_SITE_CONFIG.cekFaktaItems },
+        { key: 'kisahItems', title: 'Kisah Inspiratif', badge: 'Teladan', icon: 'award', tone: 'text-amber-800 bg-amber-50 border-amber-200', items: siteConfig.kisahItems || DEFAULT_SITE_CONFIG.kisahItems },
       ];
       return `
       <section id="sec-edukasi" class="py-12">
@@ -2509,8 +2654,8 @@ render();
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${col.tone} inline-flex items-center gap-1">${icon(col.icon, 'w-3 h-3')} ${esc(col.badge)}</span>
               </div>
               <div class="divide-y divide-slate-100 flex-1">
-                ${(col.items || []).map((it) => `
-                  <button type="button" onclick="openEditorialModal('${esc(it.title)}','${esc(col.title)}','${esc(it.date)}','Redaksi Yayasan Ar Rasyid','${esc(it.content)}')" class="w-full text-left py-3 group block">
+                ${(col.items || []).map((it, idx) => `
+                  <button type="button" onclick="openEditorialByList('${col.key}', ${idx}, '${esc(col.title)}')" class="w-full text-left py-3 group block">
                     <h3 class="font-bold text-[13px] text-slate-800 group-hover:text-primary leading-snug line-clamp-2">${esc(it.title)}</h3>
                     <div class="text-[10.5px] text-slate-400 mt-1">${formatDateIndo(it.date, true)}</div>
                   </button>`).join('')}
@@ -2523,12 +2668,12 @@ render();
     /** 8. Tiga Kolom Kontributor: Kolom Pendidik, Tanya Jawab Fiqih, Opini (persis kemenag.go.id) */
     function renderTigaKolomKontributor() {
       const cols = [
-        { title: 'Kolom Pendidik', items: siteConfig.kolomPendidik || DEFAULT_SITE_CONFIG.kolomPendidik },
-        { title: 'Tanya Jawab Fiqih', items: siteConfig.fiqihItems || DEFAULT_SITE_CONFIG.fiqihItems },
-        { title: 'Opini', items: siteConfig.opiniItems || DEFAULT_SITE_CONFIG.opiniItems },
+        { key: 'kolomPendidik', title: 'Kolom Pendidik', items: siteConfig.kolomPendidik || DEFAULT_SITE_CONFIG.kolomPendidik },
+        { key: 'fiqihItems', title: 'Tanya Jawab Fiqih', items: siteConfig.fiqihItems || DEFAULT_SITE_CONFIG.fiqihItems },
+        { key: 'opiniItems', title: 'Opini', items: siteConfig.opiniItems || DEFAULT_SITE_CONFIG.opiniItems },
       ];
       return `
-      <section id="sec-kontributor" class="bg-white border-y border-slate-200/80 py-12">
+      <section id="sec-kontributor" class="kmg-section-bg border-y border-slate-200/80 py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
           ${cols.map((col) => `
             <div class="space-y-3">
@@ -2536,8 +2681,8 @@ render();
                 <h2 class="kmg-section-title !text-base">${esc(col.title)}</h2>
               </div>
               <div class="space-y-2.5">
-                ${(col.items || []).map((it) => `
-                  <button type="button" onclick="openEditorialModal('${esc(it.title)}','${esc(col.title)}','${esc(it.date)}','${esc(it.author)}','${esc(it.content)}')" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-primary/40 hover:bg-emerald-50/30 transition group flex items-start gap-3">
+                ${(col.items || []).map((it, idx) => `
+                  <button type="button" onclick="openEditorialByList('${col.key}', ${idx}, '${esc(col.title)}')" class="w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-primary/40 hover:bg-emerald-50/30 transition group flex items-start gap-3">
                     <div class="w-8 h-8 rounded-full bg-emerald-100 text-primary font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${icon('user', 'w-4 h-4')}</div>
                     <div class="min-w-0 flex-1">
                       <div class="text-[10.5px] font-bold text-primary truncate">${esc(it.author)}</div>
@@ -2580,15 +2725,16 @@ render();
     /** 10. Profil Singkat, Visi, Misi & Legalitas Yayasan */
     function renderAboutSection() {
       const a = siteConfig.about || DEFAULT_SITE_CONFIG.about;
+      const meta = siteConfig.sectionMeta?.about || {};
       return `
-      <section id="sec-about" class="py-12 bg-white border-b border-slate-200/80">
+      <section id="sec-about" class="py-12 kmg-section-bg border-b border-slate-200/80">
         <div class="site-container px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div class="lg:col-span-5 hero-gradient islamic-pattern rounded-2xl p-6 text-white flex flex-col justify-between gap-4 shadow-md">
-            <div class="space-y-2">
-              <span class="text-[10.5px] font-bold uppercase tracking-widest text-amber-300">Visi &amp; Legalitas Resmi</span>
+          <div class="lg:col-span-5 hero-gradient islamic-pattern rounded-2xl p-6 text-white flex flex-col justify-between gap-4 shadow-md relative overflow-hidden">
+            <div class="space-y-3 relative z-10">
+              ${a.imageUrl ? `<div class="flex items-center gap-3 pb-2 border-b border-white/15"><img src="${esc(a.imageUrl)}" alt="${esc(a.leaderName || 'Profil')}" onerror="this.style.display='none'" class="w-16 h-16 rounded-2xl object-cover border-2 border-amber-300 shadow" /><div><div class="text-[10px] uppercase tracking-widest text-amber-300 font-bold">Pimpinan Lembaga</div><div class="font-bold text-sm">${esc(a.leaderName || 'Pimpinan Yayasan')}</div></div></div>` : `<span class="text-[10.5px] font-bold uppercase tracking-widest text-amber-300">Visi &amp; Legalitas Resmi</span>`}
               <p class="font-serif-ed text-base sm:text-lg leading-relaxed">"${esc(a.visi)}"</p>
             </div>
-            <div class="space-y-1.5 pt-3 border-t border-white/20 text-xs">
+            <div class="space-y-1.5 pt-3 border-t border-white/20 text-xs relative z-10">
               ${(a.legalitas || []).map((l) => `
                 <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5">
                   <span class="opacity-80">${esc(l.label)}:</span>
@@ -2596,9 +2742,9 @@ render();
                 </div>`).join('')}
             </div>
           </div>
-          <div class="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-4">
-            <h2 class="kmg-section-title">Tentang ${esc(siteConfig.brand.name)} ${esc(siteConfig.brand.subname || '')}</h2>
-            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${esc(a.sejarah)}</p>
+          <div class="lg:col-span-7 bg-slate-50/90 rounded-2xl border border-slate-200 p-6 space-y-4">
+            <h2 class="kmg-section-title">${esc(meta.title || `Tentang ${siteConfig.brand.name} ${siteConfig.brand.subname || ''}`)}</h2>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${esc(a.sejarah)}</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
               ${(a.misi || []).map((m, i) => `
                 <div class="flex items-start gap-2.5 bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-700">
@@ -2999,14 +3145,540 @@ render();
 
     function renderAdminDashboard() {
       const tabs = [
-        { id: 1, label: 'Tema & Brand', icon: 'palette' },
-        { id: 2, label: 'Hero, Banner & Urutan', icon: 'layout' },
-        { id: 3, label: 'Program & Portal', icon: 'layout-grid' },
-        { id: 4, label: 'Berita, Info & Kontak', icon: 'newspaper' },
+        { id: 1, label: 'Tema, Background & Brand', icon: 'palette' },
+        { id: 2, label: 'Teks Awal, Banner & Urutan', icon: 'layout' },
+        { id: 3, label: 'Program & Profil', icon: 'layout-grid' },
+        { id: 4, label: 'Berita, Video & Kontak', icon: 'newspaper' },
         { id: 5, label: 'Aplikasi HTML/URL', icon: 'code-2' },
         { id: 6, label: `Pendaftar (${registrations.length})`, icon: 'users' },
       ];
-      let body = '';
+    function refreshAdminPreviews() {
+      const heroPrev = document.getElementById('hero-live-preview');
+      if (heroPrev) heroPrev.innerHTML = renderHeroLayananSection(true);
+      const banners = siteConfig.banners || [];
+      const bIdx = Math.min(Math.max(0, ui.adminBannerEditIdx || 0), Math.max(0, banners.length - 1));
+      const banPrev = document.getElementById('banner-live-preview');
+      if (banPrev && banners[bIdx]) banPrev.innerHTML = renderSingleBannerSlide(banners[bIdx], false);
+      const bgPrev = document.getElementById('global-bg-preview');
+      if (bgPrev) bgPrev.innerHTML = buildGlobalBgPreviewInner();
+      refreshIcons();
+    }
+
+    function buildGlobalBgPreviewInner() {
+      const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
+      const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
+      let bgCss = `background-color:${esc(t.bgSurface || '#f4f6f5')};`;
+      if (bg.mode === 'gradient') bgCss = `background-image:linear-gradient(${Number(bg.gradAngle) || 135}deg, ${esc(bg.gradStart || '#ecfdf5')}, ${esc(bg.gradEnd || '#f4f6f5')});`;
+      else if (bg.mode === 'image' && bg.imageUrl) bgCss = `background-image:url('${String(bg.imageUrl).replace(/'/g, '%27')}'); background-size:${esc(bg.imageSize || 'cover')}; background-position:${esc(bg.imagePosition || 'center')};`;
+      const patCss = getPatternCss(bg.pattern || 'none', bg.patternColor || t.primary, bg.patternOpacity ?? 0.06);
+      const ovBg = bg.mode === 'image' ? hexToRgba(bg.overlayColor || '#ffffff', bg.overlayOpacity ?? 0.72) : 'transparent';
+      const cardRgba = hexToRgba(t.cardSurface || '#ffffff', t.cardOpacity ?? 1);
+      return `<div class="relative h-28 rounded-xl overflow-hidden border border-slate-300 flex items-center justify-center p-3">
+        <div class="absolute inset-0" style="${bgCss} filter:${bg.mode === 'image' && Number(bg.blurPx) > 0 ? `blur(${Number(bg.blurPx)}px)` : 'none'};"></div>
+        <div class="absolute inset-0" style="background-image:${patCss};"></div>
+        <div class="absolute inset-0" style="background:${ovBg};"></div>
+        <div class="relative z-10 px-4 py-2.5 border border-slate-200/80 shadow text-center" style="background:${cardRgba}; border-radius:${Number(t.cardRadius) || 14}px; color:${esc(t.textMain || '#0f172a')};">
+          <div class="font-bold text-xs">Contoh Kartu &amp; Latar Menyeluruh</div>
+          <div class="text-[10px] opacity-75">Mode: ${esc(bg.mode)} • Pola: ${esc(bg.pattern)} • Section: ${esc(t.sectionSurfaceMode || 'auto')}</div>
+        </div>
+      </div>`;
+    }
+
+    function renderAdminTab1() {
+      const t = siteConfig.theme;
+      const b = siteConfig.brand;
+      const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
+      const seo = siteConfig.seo || {};
+      const hs = siteConfig.heroServices || DEFAULT_SITE_CONFIG.heroServices;
+
+      return `<div class="space-y-5 text-xs">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Preset Tema & Warna Lengkap -->
+          <div class="bg-white rounded-2xl border p-5 space-y-4">
+            <h3 class="font-bold text-sm text-primary-dark">Preset Tema &amp; Palet Warna</h3>
+            <div class="flex flex-wrap gap-2">${COLOR_PRESETS.map((p, i) => `<button type="button" onclick="applyThemePreset(${i})" class="px-3 py-1.5 rounded-lg font-bold text-white border" style="background:${p.primary}; border-color:${p.accent}">${esc(p.name)}</button>`).join('')}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${[['primary', 'Utama'], ['primaryDark', 'Utama Gelap'], ['accent', 'Aksen Emas'], ['heroStart', 'Hero Awal'], ['heroEnd', 'Hero Akhir'], ['heroText', 'Teks Hero'], ['bgSurface', 'Latar Dasar'], ['cardSurface', 'Warna Kartu'], ['headerText', 'Teks Header'], ['footerBg', 'Latar Footer'], ['footerText', 'Teks Footer'], ['textMain', 'Teks Utama']].map(([k, lbl]) => `
+                <div><label class="font-bold">${lbl}</label><div class="flex gap-1 mt-1"><input type="color" value="${esc(t[k] || '#0a5c36')}" oninput="siteConfig.theme.${k}=this.value; markDirty(true);" class="w-8 h-8 border rounded cursor-pointer shrink-0" /><input value="${esc(t[k] || '')}" onchange="siteConfig.theme.${k}=this.value; markDirty(true);" class="w-full min-w-0 border rounded px-1.5 font-mono text-[10.5px]" /></div></div>`).join('')}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t">
+              <div><label class="font-bold">Font Utama</label><select onchange="siteConfig.theme.fontMain=this.value; markDirty(false);" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white">${FONT_OPTIONS.map((f) => `<option value="${esc(f.value)}" ${t.fontMain === f.value ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
+              <div><label class="font-bold">Font Judul</label><select onchange="siteConfig.theme.fontHeading=this.value; markDirty(false);" class="w-full mt-1 border rounded-xl px-3 py-2 bg-white">${FONT_OPTIONS.map((f) => `<option value="${esc(f.value)}" ${t.fontHeading === f.value ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
+              <div><label class="font-bold">Ukuran Teks Dasar: <span class="font-mono">${Number(t.bodySize) || 14.5}px</span></label><input type="range" min="12" max="18" step="0.5" value="${Number(t.bodySize) || 14.5}" oninput="siteConfig.theme.bodySize=Number(this.value); markDirty(false);" class="w-full mt-1 accent-emerald-700" /></div>
+              <div><label class="font-bold">Radius Sudut Kartu: <span class="font-mono">${Number(t.cardRadius ?? 14)}px</span></label><input type="range" min="0" max="28" step="1" value="${Number(t.cardRadius ?? 14)}" oninput="siteConfig.theme.cardRadius=Number(this.value); markDirty(true);" class="w-full mt-1 accent-emerald-700" /></div>
+              <div><label class="font-bold">Transparansi Kartu: <span class="font-mono">${Math.round((t.cardOpacity ?? 1) * 100)}%</span></label><input type="range" min="0.4" max="1" step="0.05" value="${Number(t.cardOpacity ?? 1)}" oninput="siteConfig.theme.cardOpacity=Number(this.value); markDirty(true);" class="w-full mt-1 accent-emerald-700" /></div>
+              <div><label class="font-bold">Lebar Kontainer (px)</label><input type="number" min="960" max="1600" step="20" value="${Number(t.containerMax) || 1280}" oninput="siteConfig.theme.containerMax=Number(this.value); markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5 font-mono" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2 border-t">
+              <div><label class="font-bold">Bayangan Kartu</label><select onchange="siteConfig.theme.cardShadow=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5 bg-white">${[['none', 'Tanpa Bayangan'], ['soft', 'Halus'], ['medium', 'Sedang'], ['strong', 'Tegas']].map(([v, l]) => `<option value="${v}" ${(t.cardShadow || 'soft') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+              <label class="flex items-center gap-2 font-bold pt-5"><input type="checkbox" ${t.headerBlur !== false ? 'checked' : ''} onchange="siteConfig.theme.headerBlur=this.checked; markDirty(false);" /> Header Blur Transparan</label>
+            </div>
+          </div>
+
+          <!-- Background Menyeluruh -->
+          <div class="bg-white rounded-2xl border p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-primary-dark">Background Menyeluruh Halaman</h3>
+              <button type="button" onclick="siteConfig.background=deepClone(DEFAULT_SITE_CONFIG.background); markDirty(true); render();" class="px-2.5 py-1 rounded border text-[10.5px] font-bold hover:bg-slate-50">Reset BG</button>
+            </div>
+            <div id="global-bg-preview">${buildGlobalBgPreviewInner()}</div>
+            <div class="grid grid-cols-3 gap-2">
+              ${[['solid', 'Warna Solid'], ['gradient', 'Gradasi'], ['image', 'Foto / Gambar']].map(([m, lbl]) => `
+                <button type="button" onclick="siteConfig.background.mode='${m}'; markDirty(true); render();" class="py-2 rounded-xl border font-bold transition ${bg.mode === m ? 'bg-primary text-white border-primary' : 'bg-slate-50 hover:bg-slate-100'}">${lbl}</button>`).join('')}
+            </div>
+
+            ${bg.mode === 'gradient' ? `
+              <div class="grid grid-cols-3 gap-2 p-3 rounded-xl bg-slate-50 border">
+                <div><label class="font-bold">Warna 1</label><input type="color" value="${esc(bg.gradStart || '#ecfdf5')}" oninput="siteConfig.background.gradStart=this.value; markDirty(true);" class="w-full h-9 mt-1 border rounded cursor-pointer" /></div>
+                <div><label class="font-bold">Warna 2</label><input type="color" value="${esc(bg.gradEnd || '#f4f6f5')}" oninput="siteConfig.background.gradEnd=this.value; markDirty(true);" class="w-full h-9 mt-1 border rounded cursor-pointer" /></div>
+                <div><label class="font-bold">Sudut (°)</label><input type="number" min="0" max="360" value="${Number(bg.gradAngle) || 135}" oninput="siteConfig.background.gradAngle=Number(this.value); markDirty(true);" class="w-full mt-1 border rounded-lg px-2 py-2 font-mono bg-white" /></div>
+              </div>` : ''}
+
+            ${bg.mode === 'image' ? `
+              <div class="space-y-3 p-3 rounded-xl bg-slate-50 border">
+                <div class="flex flex-wrap gap-2">
+                  <input value="${esc(bg.imageUrl || '')}" onchange="siteConfig.background.imageUrl=this.value; markDirty(true);" placeholder="URL Foto Background (https://...)" class="flex-1 min-w-[160px] border rounded-lg px-2.5 py-1.5 bg-white" />
+                  <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1">${icon('upload', 'w-3.5 h-3.5')} Upload Foto<input type="file" accept="image/*" class="hidden" onchange="uploadGlobalBgImage(this)" /></label>
+                  ${bg.imageUrl ? `<button type="button" onclick="siteConfig.background.imageUrl=''; markDirty(true); render();" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>` : ''}
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div><label class="font-bold">Ukuran</label><select onchange="siteConfig.background.imageSize=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="cover" ${bg.imageSize === 'cover' ? 'selected' : ''}>Cover (Penuh)</option><option value="contain" ${bg.imageSize === 'contain' ? 'selected' : ''}>Contain (Utuh)</option><option value="auto" ${bg.imageSize === 'auto' ? 'selected' : ''}>Repeat (Ulang)</option></select></div>
+                  <div><label class="font-bold">Posisi</label><select onchange="siteConfig.background.imagePosition=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="center" ${bg.imagePosition === 'center' ? 'selected' : ''}>Tengah</option><option value="top" ${bg.imagePosition === 'top' ? 'selected' : ''}>Atas</option><option value="bottom" ${bg.imagePosition === 'bottom' ? 'selected' : ''}>Bawah</option></select></div>
+                  <div><label class="font-bold">Gulir</label><select onchange="siteConfig.background.imageAttachment=this.value; markDirty(false);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="fixed" ${bg.imageAttachment !== 'scroll' ? 'selected' : ''}>Tetap (Fixed)</option><option value="scroll" ${bg.imageAttachment === 'scroll' ? 'selected' : ''}>Ikut Gulir</option></select></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+                  <div><label class="font-bold">Warna Overlay</label><input type="color" value="${esc(bg.overlayColor || '#ffffff')}" oninput="siteConfig.background.overlayColor=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
+                  <div><label class="font-bold">Opasitas Overlay: ${Math.round((bg.overlayOpacity ?? 0.72) * 100)}%</label><input type="range" min="0" max="0.95" step="0.05" value="${Number(bg.overlayOpacity ?? 0.72)}" oninput="siteConfig.background.overlayOpacity=Number(this.value); markDirty(true);" class="w-full accent-emerald-700" /></div>
+                  <div><label class="font-bold">Blur Foto: ${Number(bg.blurPx) || 0}px</label><input type="range" min="0" max="16" step="1" value="${Number(bg.blurPx) || 0}" oninput="siteConfig.background.blurPx=Number(this.value); markDirty(true);" class="w-full accent-emerald-700" /></div>
+                </div>
+              </div>` : ''}
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t items-end">
+              <div><label class="font-bold">Pola / Ornamen</label><select onchange="siteConfig.background.pattern=this.value; markDirty(true);" class="w-full mt-1 border rounded-lg px-2 py-1.5 bg-white">${[['none', 'Tanpa Pola'], ['islamic', 'Geometris Islami'], ['dots', 'Titik-Titik'], ['grid', 'Kotak Grid'], ['waves', 'Gelombang']].map(([v, l]) => `<option value="${v}" ${(bg.pattern || 'none') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+              <div><label class="font-bold">Warna Pola</label><input type="color" value="${esc(bg.patternColor || t.primary)}" oninput="siteConfig.background.patternColor=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
+              <div><label class="font-bold">Opasitas Pola: ${Math.round((bg.patternOpacity ?? 0.06) * 100)}%</label><input type="range" min="0.02" max="0.35" step="0.02" value="${Number(bg.patternOpacity ?? 0.06)}" oninput="siteConfig.background.patternOpacity=Number(this.value); markDirty(true);" class="w-full accent-emerald-700" /></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t">
+              <div><label class="font-bold">Mode Latar Section</label><select onchange="siteConfig.theme.sectionSurfaceMode=this.value; markDirty(true);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5 bg-white">${[['auto', 'Otomatis (Kaca jika ada BG)'], ['solid', 'Putih Solid'], ['glass', 'Semi-Transparan (Kaca)'], ['transparent', 'Transparan Penuh']].map(([v, l]) => `<option value="${v}" ${(t.sectionSurfaceMode || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+              <div><label class="font-bold">Opasitas Kaca Section: ${Math.round((t.sectionGlassOpacity ?? 0.86) * 100)}%</label><input type="range" min="0.2" max="0.98" step="0.04" value="${Number(t.sectionGlassOpacity ?? 0.86)}" oninput="siteConfig.theme.sectionGlassOpacity=Number(this.value); markDirty(true);" class="w-full mt-2 accent-emerald-700" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Identitas Lembaga & Header/Topbar -->
+          <div class="bg-white rounded-2xl border p-5 space-y-3">
+            <h3 class="font-bold text-sm text-primary-dark">Identitas Lembaga, Logo &amp; Bar Atas</h3>
+            <div class="flex flex-wrap items-center gap-3 pb-2 border-b">
+              ${renderLogoSvg(44)}
+              <label class="px-3 py-1.5 rounded-lg bg-emerald-50 text-primary border border-emerald-200 font-bold cursor-pointer">Upload Logo<input type="file" accept="image/*" class="hidden" onchange="uploadBrandLogo(this)" /></label>
+              <button type="button" onclick="siteConfig.brand.logoUrl=''; markDirty(false); render();" class="px-3 py-1.5 rounded-lg border text-rose-700 font-bold">SVG Default</button>
+              <label class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-bold cursor-pointer">Upload Favicon<input type="file" accept="image/*" class="hidden" onchange="uploadBrandFavicon(this)" /></label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="font-bold">Nama Utama</label><input value="${esc(b.name)}" oninput="siteConfig.brand.name=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-bold" /></div>
+              <div><label class="font-bold">Subnama / Wilayah</label><input value="${esc(b.subname || '')}" oninput="siteConfig.brand.subname=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
+              <div><label class="font-bold">Slogan</label><input value="${esc(b.slogan)}" oninput="siteConfig.brand.slogan=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
+              <div><label class="font-bold">Monogram SVG</label><input value="${esc(b.monogram || 'أر')}" oninput="siteConfig.brand.monogram=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-arabic text-base" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t">
+              <div class="sm:col-span-2"><label class="font-bold">Teks Bar Atas (kosongkan = ikuti slogan)</label><input value="${esc(b.topBarText || '')}" oninput="siteConfig.brand.topBarText=this.value; markDirty(false);" placeholder="Contoh: Portal Resmi Yayasan Ar Rasyid Cirebon" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
+              <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showTopBar !== false ? 'checked' : ''} onchange="siteConfig.brand.showTopBar=this.checked; markDirty(false);" /> Tampilkan Bar Atas</label>
+              <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showTopBarDate !== false ? 'checked' : ''} onchange="siteConfig.brand.showTopBarDate=this.checked; markDirty(false);" /> Tampilkan Tanggal Hari Ini</label>
+              <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showAdminInHeader !== false ? 'checked' : ''} onchange="siteConfig.brand.showAdminInHeader=this.checked; markDirty(false);" /> Ikon Admin di Header</label>
+              <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showAdminInFooter !== false ? 'checked' : ''} onchange="siteConfig.brand.showAdminInFooter=this.checked; markDirty(false);" /> Tombol Admin di Footer</label>
+            </div>
+          </div>
+
+          <!-- Foto Latar Hero & SEO / WhatsApp Preview -->
+          <div class="space-y-5">
+            <div class="bg-white rounded-2xl border p-5 space-y-3">
+              <h3 class="font-bold text-sm text-primary-dark">Foto Latar Bagian Hero Atas</h3>
+              <div class="flex flex-wrap gap-2">
+                <input value="${esc(hs.bgImageUrl || '')}" onchange="siteConfig.heroServices.bgImageUrl=this.value; markDirty(true);" placeholder="URL Foto Hero (opsional)" class="flex-1 min-w-[150px] border rounded-lg px-2.5 py-1.5" />
+                <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1">${icon('upload', 'w-3.5 h-3.5')} Upload<input type="file" accept="image/*" class="hidden" onchange="uploadHeroBgImage(this)" /></label>
+                ${hs.bgImageUrl ? `<button type="button" onclick="siteConfig.heroServices.bgImageUrl=''; markDirty(true); render();" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>` : ''}
+              </div>
+              <div class="grid grid-cols-3 gap-2 items-end">
+                <div><label class="font-bold">Overlay Warna</label><input type="color" value="${esc(hs.bgOverlayColor || '#04321c')}" oninput="siteConfig.heroServices.bgOverlayColor=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
+                <div><label class="font-bold">Opasitas: ${Math.round((hs.bgOverlayOpacity ?? 0.52) * 100)}%</label><input type="range" min="0" max="0.9" step="0.05" value="${Number(hs.bgOverlayOpacity ?? 0.52)}" oninput="siteConfig.heroServices.bgOverlayOpacity=Number(this.value); markDirty(true);" class="w-full accent-emerald-700" /></div>
+                <div><label class="font-bold">Pola Hero</label><select onchange="siteConfig.heroServices.pattern=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white">${[['islamic', 'Islami'], ['dots', 'Titik'], ['grid', 'Grid'], ['waves', 'Gelombang'], ['none', 'Tanpa Pola']].map(([v, l]) => `<option value="${v}" ${(hs.pattern || 'islamic') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border p-5 space-y-3">
+              <h3 class="font-bold text-sm text-primary-dark">SEO &amp; Cuplikan Share WhatsApp (Open Graph)</h3>
+              <div><label class="font-bold">Judul Browser / og:title</label><input value="${esc(seo.pageTitle || '')}" oninput="siteConfig.seo.pageTitle=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
+              <div><label class="font-bold">Deskripsi / og:description</label><textarea rows="2" oninput="siteConfig.seo.metaDescription=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(seo.metaDescription || '')}</textarea></div>
+              <div class="flex flex-wrap gap-2">
+                <input value="${esc(seo.ogImageUrl || '')}" onchange="siteConfig.seo.ogImageUrl=this.value; markDirty(false);" placeholder="URL gambar preview 1200x630 (https://...)" class="flex-1 min-w-[150px] border rounded-lg px-2.5 py-1.5" />
+                <label class="px-3 py-1.5 rounded-lg bg-emerald-50 text-primary border border-emerald-200 font-bold cursor-pointer">Upload OG<input type="file" accept="image/*" class="hidden" onchange="uploadOgImage(this)" /></label>
+              </div>
+              <p class="text-[10.5px] text-slate-500">Catatan: Untuk preview WhatsApp publik di GitHub Pages/hosting, disarankan gunakan URL HTTPS absolut gambar 1200×630 px.</p>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function applyThemePreset(idx) {
+      const p = COLOR_PRESETS[idx]; if (!p) return;
+      Object.assign(siteConfig.theme, { primary: p.primary, primaryDark: p.primaryDark, accent: p.accent, heroStart: p.heroStart, heroEnd: p.heroEnd, bgSurface: p.bgSurface, headerBg: p.headerBg, headerText: p.headerText, footerBg: p.footerBg, footerText: p.footerText });
+      markDirty(true); render();
+    }
+    async function uploadBrandLogo(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.brand.logoUrl = await compressImageToDataUrl(f, 320, 0.85); markDirty(false); render(); showToast('Logo berhasil diunggah.'); }
+    async function uploadBrandFavicon(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.brand.faviconUrl = await compressImageToDataUrl(f, 96, 0.85); markDirty(false); render(); showToast('Favicon berhasil diperbarui.'); }
+    async function uploadGlobalBgImage(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.background.imageUrl = await compressImageToDataUrl(f, 1280, 0.68); siteConfig.background.mode = 'image'; markDirty(true); render(); showToast('Foto background menyeluruh diterapkan.'); }
+    async function uploadHeroBgImage(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.heroServices.bgImageUrl = await compressImageToDataUrl(f, 1280, 0.7); markDirty(true); render(); showToast('Foto latar hero diterapkan.'); }
+    async function uploadOgImage(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.seo.ogImageUrl = await compressImageToDataUrl(f, 1200, 0.72); markDirty(false); render(); showToast('Gambar OG preview disimpan.'); }
+    async function uploadBannerPhoto(inp, idx) {
+      const f = inp.files?.[0]; if (!f || !siteConfig.banners[idx]) return;
+      siteConfig.banners[idx].imageUrl = await compressImageToDataUrl(f, 1280, 0.72);
+      siteConfig.banners[idx].bgMode = 'image';
+      markDirty(true); render(); showToast('Foto banner diunggah!');
+    }
+    async function createBannerFromPhoto(inp) {
+      const f = inp.files?.[0]; if (!f) return;
+      const dataUrl = await compressImageToDataUrl(f, 1280, 0.74);
+      if (!Array.isArray(siteConfig.banners)) siteConfig.banners = [];
+      siteConfig.banners.push({ ...deepClone(BANNER_TEXT_DEFAULTS), id: 'bn-' + Date.now(), title: 'Banner Foto Baru', subtitle: '', arabicText: '', badge: '', description: '', onlyImage: false, bgMode: 'image', imageUrl: dataUrl, imagePosition: 'center', imageFit: 'cover', gradStart: '#05331e', gradEnd: '#0d6e41', overlayColor: '#04321c', overlayOpacity: 0.35, pattern: 'none', cta1Text: '', cta1Target: '', cta2Text: '', cta2Target: '', clickUrl: '', visible: true });
+      ui.adminBannerEditIdx = siteConfig.banners.length - 1;
+      markDirty(true); render(); showToast('Banner foto baru berhasil dibuat.');
+    }
+    function moveItem(arr, idx, dir) { const t = idx + dir; if (t < 0 || t >= arr.length) return; const tmp = arr[idx]; arr[idx] = arr[t]; arr[t] = tmp; markDirty(false); render(); }
+
+    function renderAdminTab2() {
+      const hs = { ...DEFAULT_SITE_CONFIG.heroServices, ...(siteConfig.heroServices || {}) };
+      siteConfig.heroServices = hs;
+      if (!Array.isArray(siteConfig.banners)) siteConfig.banners = [];
+      const banners = siteConfig.banners;
+      const bIdx = banners.length ? Math.min(Math.max(0, ui.adminBannerEditIdx || 0), banners.length - 1) : -1;
+      ui.adminBannerEditIdx = Math.max(0, bIdx);
+      const bn = bIdx >= 0 ? { ...BANNER_TEXT_DEFAULTS, ...banners[bIdx] } : null;
+      const bs = siteConfig.bannerSettings || DEFAULT_SITE_CONFIG.bannerSettings;
+      const indeks = siteConfig.indeksItems || [];
+      const tk = siteConfig.ticker || DEFAULT_SITE_CONFIG.ticker;
+      const menus = siteConfig.menus || [];
+      const eco = siteConfig.ecosystemApps || [];
+
+      return `<div class="space-y-5 text-xs">
+        <!-- 1. Pengaturan Tampilkan Teks di Awal (Hero) -->
+        <div class="bg-white rounded-2xl border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+            <div>
+              <h3 class="font-bold text-sm text-primary-dark">Pengaturan Tampilkan Teks di Awal (Hero Beranda)</h3>
+              <p class="text-[11px] text-slate-500">Atur teks apa saja yang tampil atau disembunyikan di halaman awal beserta gaya &amp; posisinya.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border bg-emerald-50 border-emerald-200 font-bold text-primary cursor-pointer">
+              <input type="checkbox" ${hs.showHeroText !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroText=this.checked; markDirty(true); render();" /> Tampilkan Blok Teks Awal
+            </label>
+          </div>
+
+          <div id="hero-live-preview">${renderHeroLayananSection(true)}</div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border font-bold">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showEyebrow !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showEyebrow=this.checked; markDirty(true);" /> Tampil Label Atas</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showArabic ? 'checked' : ''} onchange="siteConfig.heroServices.showArabic=this.checked; markDirty(true);" /> Tampil Teks Arab</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showHeadline !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showHeadline=this.checked; markDirty(true);" /> Tampil Judul Utama</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showSubheadline !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showSubheadline=this.checked; markDirty(true);" /> Tampil Subjudul</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showWelcomeNote ? 'checked' : ''} onchange="siteConfig.heroServices.showWelcomeNote=this.checked; markDirty(true);" /> Tampil Kotak Sambutan</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showHeroCta ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroCta=this.checked; markDirty(true);" /> Tampil Tombol CTA</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showServicesGrid !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showServicesGrid=this.checked; markDirty(true);" /> Tampil 8 Tile Layanan</label>
+            <div><select onchange="siteConfig.heroServices.bannerPosition=this.value; markDirty(true);" class="w-full border rounded px-1.5 py-1 bg-white text-[10.5px]"><option value="above" ${hs.bannerPosition !== 'below' ? 'selected' : ''}>Banner di Atas Teks</option><option value="below" ${hs.bannerPosition === 'below' ? 'selected' : ''}>Banner di Bawah Teks</option></select></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="font-bold">Label Atas (Eyebrow)</label><input value="${esc(hs.eyebrow || '')}" oninput="siteConfig.heroServices.eyebrow=this.value; markDirty(true);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
+            <div><label class="font-bold">Teks Arab / Bismillah</label><input value="${esc(hs.arabicText || '')}" oninput="siteConfig.heroServices.arabicText=this.value; markDirty(true);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-arabic text-base" /></div>
+            <div class="sm:col-span-2"><label class="font-bold">Judul Utama (Headline)</label><input value="${esc(hs.headline || '')}" oninput="siteConfig.heroServices.headline=this.value; markDirty(true);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-bold" /></div>
+            <div class="sm:col-span-2"><label class="font-bold">Subjudul</label><textarea rows="2" oninput="siteConfig.heroServices.subheadline=this.value; markDirty(true);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(hs.subheadline || '')}</textarea></div>
+            <div class="sm:col-span-2"><label class="font-bold">Teks Kotak Sambutan (Tampil jika dicentang di atas)</label><textarea rows="2" oninput="siteConfig.heroServices.welcomeNote=this.value; markDirty(true);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(hs.welcomeNote || '')}</textarea></div>
+            <div class="grid grid-cols-2 gap-2"><div><label class="font-bold">Tombol CTA 1</label><input value="${esc(hs.cta1Text || '')}" oninput="siteConfig.heroServices.cta1Text=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2.5 py-1.5" /></div><div><label class="font-bold">Target CTA 1</label><input value="${esc(hs.cta1Target || '')}" oninput="siteConfig.heroServices.cta1Target=this.value; markDirty(false);" placeholder="program:mdtu:daftar" class="w-full mt-1 border rounded px-2.5 py-1.5 font-mono text-[10.5px]" /></div></div>
+            <div class="grid grid-cols-2 gap-2"><div><label class="font-bold">Tombol CTA 2</label><input value="${esc(hs.cta2Text || '')}" oninput="siteConfig.heroServices.cta2Text=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2.5 py-1.5" /></div><div><label class="font-bold">Target CTA 2</label><input value="${esc(hs.cta2Target || '')}" oninput="siteConfig.heroServices.cta2Target=this.value; markDirty(false);" placeholder="program:mdtu:cek" class="w-full mt-1 border rounded px-2.5 py-1.5 font-mono text-[10.5px]" /></div></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-2 border-t items-end">
+            <div><label class="font-bold">Rata Teks</label><select onchange="siteConfig.heroServices.textAlign=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="center" ${hs.textAlign === 'center' ? 'selected' : ''}>Tengah</option><option value="left" ${hs.textAlign === 'left' ? 'selected' : ''}>Kiri</option><option value="right" ${hs.textAlign === 'right' ? 'selected' : ''}>Kanan</option></select></div>
+            <div><label class="font-bold">Bayangan</label><select onchange="siteConfig.heroServices.textShadow=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="soft" ${hs.textShadow !== 'strong' && hs.textShadow !== 'none' ? 'selected' : ''}>Halus</option><option value="strong" ${hs.textShadow === 'strong' ? 'selected' : ''}>Tegas</option><option value="none" ${hs.textShadow === 'none' ? 'selected' : ''}>Tanpa</option></select></div>
+            <div><label class="font-bold">Ukuran Judul</label><input type="number" min="20" max="56" value="${Number(hs.headlineSizePx) || 36}" oninput="siteConfig.heroServices.headlineSizePx=Number(this.value); markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 font-mono" /></div>
+            <div><label class="font-bold">Warna Teks</label><input type="color" value="${esc(hs.textColor || '#ffffff')}" oninput="siteConfig.heroServices.textColor=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
+            <div><label class="font-bold">Warna Label</label><input type="color" value="${esc(hs.eyebrowColor || '#fcd34d')}" oninput="siteConfig.heroServices.eyebrowColor=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
+            <div><label class="font-bold">Judul Grid</label><input value="${esc(hs.servicesTitle || 'Layanan Unggulan')}" oninput="siteConfig.heroServices.servicesTitle=this.value; markDirty(false);" class="w-full mt-1 border rounded px-2 py-1.5" /></div>
+          </div>
+        </div>
+
+        <!-- 2. Editor Lengkap Banner Foto & Slider -->
+        <div class="bg-white rounded-2xl border p-5 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2.5">
+            <div>
+              <h3 class="font-bold text-sm text-primary-dark">Banner Foto &amp; Slider (${banners.length})</h3>
+              <p class="text-[11px] text-slate-500">Upload foto banner, atur tampilkan foto saja atau lengkap dengan teks, tombol CTA, overlay, dan kotak teks.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1">${icon('image-plus', 'w-3.5 h-3.5')} + Upload Foto<input type="file" accept="image/*" class="hidden" onchange="createBannerFromPhoto(this)" /></label>
+              <button type="button" onclick="addBannerFromTemplate(0)" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-primary border border-emerald-200 font-bold">+ Template PPDB</button>
+              <button type="button" onclick="addBannerFromTemplate(1)" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">+ Template ZISWAF</button>
+            </div>
+          </div>
+
+          <!-- Pengaturan Global Slider Banner -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border items-center">
+            <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" ${bs.autoplay !== false ? 'checked' : ''} onchange="siteConfig.bannerSettings.autoplay=this.checked; markDirty(false);" /> Autoplay</label>
+            <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" ${bs.showArrows !== false ? 'checked' : ''} onchange="siteConfig.bannerSettings.showArrows=this.checked; markDirty(false);" /> Panah</label>
+            <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" ${bs.showDots !== false ? 'checked' : ''} onchange="siteConfig.bannerSettings.showDots=this.checked; markDirty(false);" /> Indikator</label>
+            <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" ${bs.rounded !== false ? 'checked' : ''} onchange="siteConfig.bannerSettings.rounded=this.checked; markDirty(false);" /> Rounded</label>
+            <div><label class="font-bold text-[10px]">Interval (dtk)</label><input type="number" min="2" max="20" value="${Number(bs.intervalSec) || 5}" oninput="siteConfig.bannerSettings.intervalSec=Number(this.value); markDirty(false);" class="w-full border rounded px-2 py-1 font-mono bg-white" /></div>
+            <div><label class="font-bold text-[10px]">Tinggi Desktop (px)</label><input type="number" min="200" max="620" value="${Number(bs.heightDesktop) || 400}" oninput="siteConfig.bannerSettings.heightDesktop=Number(this.value); markDirty(false);" class="w-full border rounded px-2 py-1 font-mono bg-white" /></div>
+          </div>
+
+          ${banners.length ? `
+            <div class="flex flex-wrap gap-2 items-center">
+              ${banners.map((item, i) => `
+                <button type="button" onclick="ui.adminBannerEditIdx=${i}; render();" class="px-3 py-1.5 rounded-lg border font-bold inline-flex items-center gap-1.5 ${i === bIdx ? 'bg-primary text-white border-primary' : 'bg-slate-50 text-slate-700'}">
+                  ${item.visible === false ? icon('eye-off', 'w-3 h-3 opacity-60') : icon('image', 'w-3 h-3')}
+                  <span>Slide ${i + 1}: ${esc((item.title || 'Foto').slice(0, 18))}</span>
+                </button>`).join('')}
+            </div>
+
+            ${bn ? `
+              <div class="border rounded-2xl p-4 space-y-4 bg-slate-50/60">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2 font-bold">
+                    <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border"><input type="checkbox" ${bn.visible !== false ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].visible=this.checked; markDirty(false); render();" /> Tampil</label>
+                    <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 border border-amber-200 text-amber-900"><input type="checkbox" ${bn.onlyImage ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].onlyImage=this.checked; markDirty(true); render();" /> Hanya Foto (Tanpa Teks)</label>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="moveItem(siteConfig.banners,${bIdx},-1); ui.adminBannerEditIdx=Math.max(0,${bIdx}-1); render();" class="px-2.5 py-1 rounded bg-white border font-bold">↑</button>
+                    <button type="button" onclick="moveItem(siteConfig.banners,${bIdx},1); ui.adminBannerEditIdx=Math.min(siteConfig.banners.length-1,${bIdx}+1); render();" class="px-2.5 py-1 rounded bg-white border font-bold">↓</button>
+                    <button type="button" onclick="siteConfig.banners.splice(${bIdx},1); ui.adminBannerEditIdx=0; markDirty(false); render();" class="px-3 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus Slide</button>
+                  </div>
+                </div>
+
+                <div id="banner-live-preview" class="rounded-xl overflow-hidden shadow border border-slate-300 h-60 sm:h-72">${renderSingleBannerSlide(bn, false)}</div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border">
+                  <div><label class="font-bold">Mode Latar</label><select onchange="siteConfig.banners[${bIdx}].bgMode=this.value; markDirty(true); render();" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="image" ${bn.bgMode === 'image' ? 'selected' : ''}>Foto / Gambar</option><option value="gradient" ${bn.bgMode === 'gradient' ? 'selected' : ''}>Gradasi</option><option value="solid" ${bn.bgMode === 'solid' ? 'selected' : ''}>Solid</option></select></div>
+                  <div class="sm:col-span-2 flex flex-wrap gap-2 items-end">
+                    <div class="flex-1 min-w-[140px]"><label class="font-bold">URL Foto Banner</label><input value="${esc(bn.imageUrl || '')}" onchange="siteConfig.banners[${bIdx}].imageUrl=this.value; markDirty(true);" placeholder="https://..." class="w-full mt-1 border rounded px-2.5 py-1.5" /></div>
+                    <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1">${icon('upload', 'w-3.5 h-3.5')} Upload Foto<input type="file" accept="image/*" class="hidden" onchange="uploadBannerPhoto(this, ${bIdx})" /></label>
+                    ${bn.imageUrl ? `<button type="button" onclick="siteConfig.banners[${bIdx}].imageUrl=''; markDirty(true); render();" class="px-2.5 py-1.5 rounded-lg border text-rose-700 font-bold">Hapus Foto</button>` : ''}
+                  </div>
+                  <div><label class="font-bold">Fit Foto</label><select onchange="siteConfig.banners[${bIdx}].imageFit=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="cover" ${bn.imageFit !== 'contain' ? 'selected' : ''}>Cover (Penuh)</option><option value="contain" ${bn.imageFit === 'contain' ? 'selected' : ''}>Contain (Utuh)</option></select></div>
+                  <div><label class="font-bold">Posisi Foto</label><select onchange="siteConfig.banners[${bIdx}].imagePosition=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2 py-1.5 bg-white"><option value="center" ${bn.imagePosition === 'center' ? 'selected' : ''}>Tengah</option><option value="top" ${bn.imagePosition === 'top' ? 'selected' : ''}>Atas</option><option value="bottom" ${bn.imagePosition === 'bottom' ? 'selected' : ''}>Bawah</option></select></div>
+                  <div><label class="font-bold">Link Klik Banner (opsional)</label><input value="${esc(bn.clickUrl || '')}" oninput="siteConfig.banners[${bIdx}].clickUrl=this.value; markDirty(false);" placeholder="https:// atau program:..." class="w-full mt-1 border rounded px-2 py-1.5" /></div>
+                  <div><label class="font-bold">Gradasi / Solid 1</label><input type="color" value="${esc(bn.gradStart || '#05331e')}" oninput="siteConfig.banners[${bIdx}].gradStart=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
+                  <div><label class="font-bold">Gradasi 2</label><input type="color" value="${esc(bn.gradEnd || '#0d6e41')}" oninput="siteConfig.banners[${bIdx}].gradEnd=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
+                  <div><label class="font-bold">Overlay: ${Math.round((bn.overlayOpacity ?? 0.42) * 100)}%</label><div class="flex gap-1 mt-1"><input type="color" value="${esc(bn.overlayColor || '#04321c')}" oninput="siteConfig.banners[${bIdx}].overlayColor=this.value; markDirty(true);" class="w-9 h-8 border rounded cursor-pointer" /><input type="range" min="0" max="0.9" step="0.05" value="${Number(bn.overlayOpacity ?? 0.42)}" oninput="siteConfig.banners[${bIdx}].overlayOpacity=Number(this.value); markDirty(true);" class="flex-1 accent-emerald-700" /></div></div>
+                </div>
+
+                ${!bn.onlyImage ? `
+                  <div class="space-y-3 bg-white p-3.5 rounded-xl border">
+                    <div class="flex flex-wrap gap-3 font-bold pb-2 border-b">
+                      <label><input type="checkbox" ${bn.showArabic !== false ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].showArabic=this.checked; markDirty(true);" /> Arab</label>
+                      <label><input type="checkbox" ${bn.showBadge !== false ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].showBadge=this.checked; markDirty(true);" /> Badge</label>
+                      <label><input type="checkbox" ${bn.showTitle !== false ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].showTitle=this.checked; markDirty(true);" /> Judul</label>
+                      <label><input type="checkbox" ${bn.showSubtitle !== false ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].showSubtitle=this.checked; markDirty(true);" /> Subjudul</label>
+                      <label><input type="checkbox" ${bn.showDescription !== false ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].showDescription=this.checked; markDirty(true);" /> Deskripsi</label>
+                      <label><input type="checkbox" ${bn.showCta !== false ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].showCta=this.checked; markDirty(true);" /> CTA</label>
+                      <label class="text-primary"><input type="checkbox" ${bn.textBoxEnabled ? 'checked' : ''} onchange="siteConfig.banners[${bIdx}].textBoxEnabled=this.checked; markDirty(true);" /> Kotak Latar Teks</label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div><label class="font-bold">Judul Slide</label><input value="${esc(bn.title || '')}" oninput="siteConfig.banners[${bIdx}].title=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2.5 py-1.5 font-bold" /></div>
+                      <div><label class="font-bold">Subjudul</label><input value="${esc(bn.subtitle || '')}" oninput="siteConfig.banners[${bIdx}].subtitle=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2.5 py-1.5" /></div>
+                      <div><label class="font-bold">Teks Arab</label><input value="${esc(bn.arabicText || '')}" oninput="siteConfig.banners[${bIdx}].arabicText=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2.5 py-1.5 font-arabic text-base" /></div>
+                      <div><label class="font-bold">Badge</label><input value="${esc(bn.badge || '')}" oninput="siteConfig.banners[${bIdx}].badge=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2.5 py-1.5" /></div>
+                      <div class="sm:col-span-2"><label class="font-bold">Deskripsi Singkat</label><textarea rows="2" oninput="siteConfig.banners[${bIdx}].description=this.value; markDirty(true);" class="w-full mt-1 border rounded px-2.5 py-1.5">${esc(bn.description || '')}</textarea></div>
+                      <div class="grid grid-cols-2 gap-1.5"><input value="${esc(bn.cta1Text || '')}" oninput="siteConfig.banners[${bIdx}].cta1Text=this.value; markDirty(true);" placeholder="Teks CTA 1" class="border rounded px-2 py-1" /><input value="${esc(bn.cta1Target || '')}" oninput="siteConfig.banners[${bIdx}].cta1Target=this.value; markDirty(false);" placeholder="Target CTA 1" class="border rounded px-2 py-1 font-mono text-[10px]" /></div>
+                      <div class="grid grid-cols-2 gap-1.5"><input value="${esc(bn.cta2Text || '')}" oninput="siteConfig.banners[${bIdx}].cta2Text=this.value; markDirty(true);" placeholder="Teks CTA 2" class="border rounded px-2 py-1" /><input value="${esc(bn.cta2Target || '')}" oninput="siteConfig.banners[${bIdx}].cta2Target=this.value; markDirty(false);" placeholder="Target CTA 2" class="border rounded px-2 py-1 font-mono text-[10px]" /></div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-2 border-t items-end">
+                      <div><label class="font-bold">Pola</label><select onchange="siteConfig.banners[${bIdx}].pattern=this.value; markDirty(true);" class="w-full mt-1 border rounded px-1.5 py-1 bg-white">${[['none', 'Tanpa'], ['islamic', 'Islami'], ['dots', 'Titik'], ['grid', 'Grid']].map(([v, l]) => `<option value="${v}" ${bn.pattern === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+                      <div><label class="font-bold">Rata Horizontal</label><select onchange="siteConfig.banners[${bIdx}].align=this.value; markDirty(true);" class="w-full mt-1 border rounded px-1.5 py-1 bg-white"><option value="center" ${bn.align === 'center' ? 'selected' : ''}>Tengah</option><option value="left" ${bn.align === 'left' ? 'selected' : ''}>Kiri</option><option value="right" ${bn.align === 'right' ? 'selected' : ''}>Kanan</option></select></div>
+                      <div><label class="font-bold">Posisi Vertikal</label><select onchange="siteConfig.banners[${bIdx}].valign=this.value; markDirty(true);" class="w-full mt-1 border rounded px-1.5 py-1 bg-white"><option value="center" ${bn.valign === 'center' ? 'selected' : ''}>Tengah</option><option value="top" ${bn.valign === 'top' ? 'selected' : ''}>Atas</option><option value="bottom" ${bn.valign === 'bottom' ? 'selected' : ''}>Bawah</option></select></div>
+                      <div><label class="font-bold">Font Judul</label><select onchange="siteConfig.banners[${bIdx}].titleFont=this.value; markDirty(true);" class="w-full mt-1 border rounded px-1.5 py-1 bg-white">${BANNER_FONT_OPTIONS.map((f) => `<option value="${esc(f.value)}" ${bn.titleFont === f.value ? 'selected' : ''}>${f.label.split(' ')[0]}</option>`).join('')}</select></div>
+                      <div><label class="font-bold">Ukuran Judul</label><input type="number" min="18" max="60" value="${Number(bn.titleSizePx) || 38}" oninput="siteConfig.banners[${bIdx}].titleSizePx=Number(this.value); markDirty(true);" class="w-full mt-1 border rounded px-2 py-1 font-mono" /></div>
+                      <div><label class="font-bold">Warna Teks</label><input type="color" value="${esc(bn.textColor || '#ffffff')}" oninput="siteConfig.banners[${bIdx}].textColor=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
+                    </div>
+                  </div>` : ''}
+              </div>` : ''}
+          ` : `<p class="text-slate-500">Belum ada banner foto/slider. Klik <strong>+ Upload Foto</strong> atau pilih template di atas untuk menampilkan slider banner di beranda.</p>`}
+        </div>
+
+        <!-- 3. Kartu Layanan Unggulan -->
+        <div class="bg-white rounded-2xl border p-5 space-y-3">
+          <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Kartu Layanan Unggulan (${(hs.items || []).length})</h3><button type="button" onclick="siteConfig.heroServices.items.push({code:'BARU',title:'Layanan Baru',icon:'star',color:'#0a5c36',target:'section:programs',external:false}); markDirty(false); render();" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${(hs.items || []).map((it, i) => `
+            <div class="p-2.5 rounded-xl bg-slate-50 border flex flex-wrap gap-1.5 items-center">
+              <button type="button" onclick="openIconPickerModal((ic)=>{siteConfig.heroServices.items[${i}].icon=ic; markDirty(false); render();})" class="w-8 h-8 rounded bg-white border flex items-center justify-center shrink-0" title="Pilih Ikon">${icon(it.icon || 'star', 'w-4 h-4 text-primary')}</button>
+              <input value="${esc(it.code)}" oninput="siteConfig.heroServices.items[${i}].code=this.value; markDirty(false);" class="w-20 border rounded px-2 py-1 font-bold bg-white" placeholder="Kode" />
+              <input value="${esc(it.title)}" oninput="siteConfig.heroServices.items[${i}].title=this.value; markDirty(false);" class="flex-1 min-w-[100px] border rounded px-2 py-1 bg-white" placeholder="Judul" />
+              <input value="${esc(it.target)}" oninput="siteConfig.heroServices.items[${i}].target=this.value; markDirty(false);" class="w-32 border rounded px-2 py-1 font-mono bg-white text-[10px]" placeholder="app:/program:/https://" />
+              <input type="color" value="${esc(it.color || '#0a5c36')}" oninput="siteConfig.heroServices.items[${i}].color=this.value; markDirty(false);" class="w-7 h-7 border rounded cursor-pointer" />
+              <button type="button" onclick="moveItem(siteConfig.heroServices.items,${i},-1)" class="w-7 h-7 rounded bg-white border">↑</button>
+              <button type="button" onclick="siteConfig.heroServices.items.splice(${i},1); markDirty(false); render();" class="w-7 h-7 rounded bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center">${icon('trash-2', 'w-3.5 h-3.5')}</button>
+            </div>`).join('')}</div>
+        </div>
+
+        <!-- 4. Menu Navigasi Atas & Ticker Indeks -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border p-5 space-y-3">
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Menu Navigasi Header (${menus.length})</h3><button type="button" onclick="siteConfig.menus.push({id:'mn-'+Date.now(),label:'Menu Baru',type:'section',target:'about',newTab:false,visible:true}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+            <div class="space-y-1.5">${menus.map((m, i) => `
+              <div class="p-2 rounded-lg bg-slate-50 border flex flex-wrap gap-1.5 items-center">
+                <input type="checkbox" ${m.visible !== false ? 'checked' : ''} onchange="siteConfig.menus[${i}].visible=this.checked; markDirty(false);" />
+                <input value="${esc(m.label)}" oninput="siteConfig.menus[${i}].label=this.value; markDirty(false);" class="w-24 border rounded px-2 py-1 font-bold bg-white" />
+                <select onchange="siteConfig.menus[${i}].type=this.value; markDirty(false);" class="border rounded px-1.5 py-1 bg-white"><option value="section" ${m.type === 'section' ? 'selected' : ''}>Section</option><option value="program" ${m.type === 'program' ? 'selected' : ''}>Program</option><option value="url" ${m.type === 'url' ? 'selected' : ''}>URL</option></select>
+                <input value="${esc(m.target)}" oninput="siteConfig.menus[${i}].target=this.value; markDirty(false);" class="flex-1 min-w-[90px] border rounded px-2 py-1 font-mono bg-white text-[10px]" />
+                <button type="button" onclick="moveItem(siteConfig.menus,${i},-1)" class="w-6 h-6 rounded bg-white border">↑</button>
+                <button type="button" onclick="siteConfig.menus.splice(${i},1); markDirty(false); render();" class="w-6 h-6 rounded bg-rose-50 text-rose-700 border">×</button>
+              </div>`).join('')}</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border p-5 space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-sm text-primary-dark">Ticker / Pita Berjalan Indeks</h3>
+              <label class="inline-flex items-center gap-1.5 font-bold"><input type="checkbox" ${tk.enabled !== false ? 'checked' : ''} onchange="siteConfig.ticker.enabled=this.checked; markDirty(false);" /> Aktif</label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <input value="${esc(tk.badge || '')}" oninput="siteConfig.ticker.badge=this.value; markDirty(false);" placeholder="Label Badge" class="col-span-2 border rounded px-2 py-1" />
+              <input type="color" value="${esc(tk.bgColor || '#063d23')}" oninput="siteConfig.ticker.bgColor=this.value; markDirty(false);" title="Warna Latar" class="w-full h-8 border rounded cursor-pointer" />
+              <input type="color" value="${esc(tk.textColor || '#fef3c7')}" oninput="siteConfig.ticker.textColor=this.value; markDirty(false);" title="Warna Teks" class="w-full h-8 border rounded cursor-pointer" />
+            </div>
+            <label class="inline-flex items-center gap-2 font-bold"><input type="checkbox" ${tk.showAnnouncement ? 'checked' : ''} onchange="siteConfig.ticker.showAnnouncement=this.checked; markDirty(false);" /> Tampilkan Teks Pengumuman Berjalan di Awal Ticker</label>
+            <input value="${esc(tk.text || '')}" oninput="siteConfig.ticker.text=this.value; markDirty(false);" placeholder="Teks pengumuman..." class="w-full border rounded px-2.5 py-1.5" />
+            <div class="flex items-center gap-2"><span>Kecepatan (dtk):</span><input type="number" min="12" max="80" value="${Number(tk.speedSec) || 34}" oninput="siteConfig.ticker.speedSec=Number(this.value); markDirty(false);" class="w-20 border rounded px-2 py-1 font-mono" /><button type="button" onclick="siteConfig.indeksItems.push({label:'Metrik Baru',value:'100%'}); markDirty(false); render();" class="ml-auto px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Metrik</button></div>
+            <div class="space-y-1.5 max-h-40 overflow-y-auto">${indeks.map((it, i) => `
+              <div class="flex gap-1.5"><input value="${esc(it.label)}" oninput="siteConfig.indeksItems[${i}].label=this.value; markDirty(false);" class="flex-1 border rounded px-2 py-1" /><input value="${esc(it.value)}" oninput="siteConfig.indeksItems[${i}].value=this.value; markDirty(false);" class="w-20 border rounded px-2 py-1 font-mono font-bold" /><button type="button" onclick="siteConfig.indeksItems.splice(${i},1); markDirty(false); render();" class="w-7 rounded bg-rose-50 text-rose-700 border">×</button></div>`).join('')}</div>
+          </div>
+        </div>
+
+        <!-- 5. Urutan Section & Ekosistem Bawah -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border p-5 space-y-3">
+            <h3 class="font-bold text-sm text-primary-dark">Urutan &amp; Visibilitas Section Beranda</h3>
+            <div class="space-y-1.5">${(siteConfig.sections || []).map((s, idx) => `
+              <div class="p-2 rounded-lg border bg-slate-50 flex items-center justify-between gap-2">
+                <span class="font-semibold truncate">${idx + 1}. ${esc(s.label)}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <label class="px-2 py-0.5 rounded bg-white border cursor-pointer"><input type="checkbox" ${s.visible ? 'checked' : ''} onchange="siteConfig.sections[${idx}].visible=this.checked; markDirty(false);" /> Tampil</label>
+                  <button type="button" onclick="moveItem(siteConfig.sections,${idx},-1)" class="w-7 h-7 rounded bg-white border flex items-center justify-center">${icon('arrow-up', 'w-3.5 h-3.5')}</button>
+                  <button type="button" onclick="moveItem(siteConfig.sections,${idx},1)" class="w-7 h-7 rounded bg-white border flex items-center justify-center">${icon('arrow-down', 'w-3.5 h-3.5')}</button>
+                </div>
+              </div>`).join('')}</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border p-5 space-y-3">
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Ekosistem Aplikasi Pendukung Bawah (${eco.length})</h3><button type="button" onclick="siteConfig.ecosystemApps.push({title:'Aplikasi',subtitle:'Keterangan',icon:'globe',color:'#0a5c36',target:'https://',external:true}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+            <div class="space-y-1.5 max-h-72 overflow-y-auto">${eco.map((a, i) => `
+              <div class="p-2 rounded-lg bg-slate-50 border flex flex-wrap gap-1.5 items-center">
+                <button type="button" onclick="openIconPickerModal((ic)=>{siteConfig.ecosystemApps[${i}].icon=ic; markDirty(false); render();})" class="w-7 h-7 rounded bg-white border flex items-center justify-center">${icon(a.icon || 'globe', 'w-3.5 h-3.5 text-primary')}</button>
+                <input value="${esc(a.title)}" oninput="siteConfig.ecosystemApps[${i}].title=this.value; markDirty(false);" class="w-28 border rounded px-2 py-1 font-bold bg-white" />
+                <input value="${esc(a.subtitle)}" oninput="siteConfig.ecosystemApps[${i}].subtitle=this.value; markDirty(false);" class="w-24 border rounded px-2 py-1 bg-white" />
+                <input value="${esc(a.target)}" oninput="siteConfig.ecosystemApps[${i}].target=this.value; markDirty(false);" class="flex-1 min-w-[90px] border rounded px-2 py-1 font-mono bg-white text-[10px]" />
+                <input type="color" value="${esc(a.color || '#0a5c36')}" oninput="siteConfig.ecosystemApps[${i}].color=this.value; markDirty(false);" class="w-7 h-7 border rounded cursor-pointer" />
+                <button type="button" onclick="siteConfig.ecosystemApps.splice(${i},1); markDirty(false); render();" class="w-6 h-6 rounded bg-rose-50 text-rose-700 border">×</button>
+              </div>`).join('')}</div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function addBannerFromTemplate(idx) {
+      const tpl = BANNER_TEMPLATES[idx]?.banner; if (!tpl) return;
+      if (!Array.isArray(siteConfig.banners)) siteConfig.banners = [];
+      siteConfig.banners.push({ ...deepClone(BANNER_TEXT_DEFAULTS), ...deepClone(tpl), id: 'bn-' + Date.now() });
+      ui.adminBannerEditIdx = siteConfig.banners.length - 1;
+      markDirty(true); render();
+    }
+
+    function renderAdminTab3() {
+      const programs = siteConfig.programs || [];
+      const ps = siteConfig.programSettings || DEFAULT_SITE_CONFIG.programSettings;
+      const pIdx = Math.max(0, programs.findIndex((x) => x.id === ui.adminProgEditId));
+      const p = programs[pIdx];
+      const ab = siteConfig.about || DEFAULT_SITE_CONFIG.about;
+      if (!Array.isArray(ab.misi)) ab.misi = [];
+      if (!Array.isArray(ab.legalitas)) ab.legalitas = [];
+
+      return `<div class="space-y-5 text-xs">
+        <div class="bg-white rounded-2xl border p-4 flex flex-wrap justify-between items-center gap-3">
+          <div><h3 class="font-bold text-sm text-primary-dark">Kelola Program &amp; Portal (${programs.length})</h3><p class="text-slate-500">Setiap program otomatis memiliki kartu beranda &amp; portal 4 tab sendiri.</p></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select onchange="siteConfig.programSettings.columnsDesktop=Number(this.value); markDirty(false);" class="border rounded-lg px-2.5 py-1.5 bg-white font-bold">
+              <option value="2" ${Number(ps.columnsDesktop) === 2 ? 'selected' : ''}>2 Kolom</option>
+              <option value="3" ${Number(ps.columnsDesktop) === 3 ? 'selected' : ''}>3 Kolom</option>
+              <option value="4" ${Number(ps.columnsDesktop || 4) === 4 ? 'selected' : ''}>4 Kolom</option>
+            </select>
+            <label class="inline-flex items-center gap-1 font-bold"><input type="checkbox" ${ps.showAppCount !== false ? 'checked' : ''} onchange="siteConfig.programSettings.showAppCount=this.checked; markDirty(false);" /> Jumlah App</label>
+            <label class="inline-flex items-center gap-1 font-bold"><input type="checkbox" ${ps.showQuickRegBtn !== false ? 'checked' : ''} onchange="siteConfig.programSettings.showQuickRegBtn=this.checked; markDirty(false);" /> Tombol Daftar</label>
+            <button type="button" onclick="openNewProgramModal()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">+ Tambah Program</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">${programs.map((pr, idx) => `<div class="inline-flex"><button type="button" onclick="ui.adminProgEditId='${esc(pr.id)}'; render();" class="px-3.5 py-2 rounded-l-xl border font-bold ${p && p.id === pr.id ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700'}">${esc(pr.shortName)}</button><button type="button" onclick="moveItem(siteConfig.programs,${idx},-1)" class="px-1.5 py-2 border-y border-r rounded-r-xl bg-slate-50 hover:bg-slate-100" title="Geser Kiri">←</button></div>`).join('')}</div>
+        ${p ? `<div class="bg-white rounded-2xl border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b">
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="openIconPickerModal((ic)=>{siteConfig.programs[${pIdx}].icon=ic; markDirty(false); render();})" class="w-10 h-10 rounded-xl text-white flex items-center justify-center shadow" style="background:${esc(p.accentColor || '#0a5c36')}" title="Ganti Ikon">${icon(p.icon || 'star', 'w-5 h-5')}</button>
+              <div><div class="font-bold text-sm text-slate-900">${esc(p.name)}</div><div class="text-[10.5px] text-slate-500">ID: <span class="font-mono">${esc(p.id)}</span> • Klik ikon untuk ganti</div></div>
+            </div>
+            ${programs.length > 1 ? `<button type="button" onclick="openConfirmModal('Hapus Program?','Program ${esc(p.shortName)} akan dihapus dari daftar.',()=>{siteConfig.programs.splice(${pIdx},1); ui.adminProgEditId=siteConfig.programs[0]?.id||''; markDirty(false); render();},'Hapus')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus Program</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="font-bold">Nama Singkat</label><input value="${esc(p.shortName)}" oninput="siteConfig.programs[${pIdx}].shortName=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-bold" /></div>
+            <div><label class="font-bold">Nama Lengkap</label><input value="${esc(p.name)}" oninput="siteConfig.programs[${pIdx}].name=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-bold" /></div>
+            <div><label class="font-bold">Tagline</label><input value="${esc(p.tagline || '')}" oninput="siteConfig.programs[${pIdx}].tagline=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
+            <div><label class="font-bold">Warna Aksen</label><div class="flex gap-1.5 mt-1"><input type="color" value="${esc(p.accentColor || '#0a5c36')}" oninput="siteConfig.programs[${pIdx}].accentColor=this.value; markDirty(false); render();" class="w-10 h-8 border rounded cursor-pointer" /><input value="${esc(p.accentColor || '#0a5c36')}" onchange="siteConfig.programs[${pIdx}].accentColor=this.value; markDirty(false); render();" class="flex-1 border rounded px-2 font-mono" /></div></div>
+            <div class="sm:col-span-2 flex flex-wrap gap-2 items-end bg-slate-50 p-3 rounded-xl border">
+              <div class="flex-1 min-w-[160px]"><label class="font-bold">Foto Thumbnail Kartu Program (opsional)</label><input value="${esc(p.imageUrl || '')}" onchange="siteConfig.programs[${pIdx}].imageUrl=this.value; markDirty(false);" placeholder="URL Foto atau klik Upload" class="w-full mt-1 border rounded px-2.5 py-1.5 bg-white" /></div>
+              <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer">Upload Foto<input type="file" accept="image/*" class="hidden" onchange="uploadProgramPhoto(this,${pIdx})" /></label>
+              ${p.imageUrl ? `<button type="button" onclick="siteConfig.programs[${pIdx}].imageUrl=''; markDirty(false); render();" class="px-2.5 py-1.5 rounded-lg border text-rose-700 font-bold">Hapus</button>` : ''}
+            </div>
+            <div class="sm:col-span-2"><label class="font-bold">Ringkasan Kartu</label><textarea rows="2" oninput="siteConfig.programs[${pIdx}].shortDesc=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.shortDesc)}</textarea></div>
+            <div class="sm:col-span-2"><label class="font-bold">Deskripsi Lengkap Portal</label><textarea rows="3" oninput="siteConfig.programs[${pIdx}].description=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.description || '')}</textarea></div>
+            <div class="sm:col-span-2"><label class="font-bold">Kurikulum (1 poin/baris)</label><textarea rows="3" oninput="siteConfig.programs[${pIdx}].curriculum=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.curriculum || '')}</textarea></div>
+            <div><label class="font-bold">Jadwal</label><textarea rows="2" oninput="siteConfig.programs[${pIdx}].schedule=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.schedule || '')}</textarea></div>
+            <div><label class="font-bold">Syarat (1 poin/baris)</label><textarea rows="2" oninput="siteConfig.programs[${pIdx}].requirements=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.requirements || '')}</textarea></div>
+            <div class="sm:col-span-2"><label class="font-bold">Info Infaq / Biaya</label><textarea rows="2" oninput="siteConfig.programs[${pIdx}].infaqInfo=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(p.infaqInfo || '')}</textarea></div>
+            <div><label class="font-bold">Penanggung Jawab</label><input value="${esc(p.picName)}" oninput="siteConfig.programs[${pIdx}].picName=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
+            <div><label class="font-bold">WhatsApp PJ</label><input value="${esc(p.picWa)}" oninput="siteConfig.programs[${pIdx}].picWa=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-mono" /></div>
+            <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${p.visible !== false ? 'checked' : ''} onchange="siteConfig.programs[${pIdx}].visible=this.checked; markDirty(false);" /> Tampilkan di Beranda</label>
+            <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${p.regOpen !== false ? 'checked' : ''} onchange="siteConfig.programs[${pIdx}].regOpen=this.checked; markDirty(false);" /> Buka Pendaftaran Online</label>
+          </div>
+        </div>` : ''}
+
+        <!-- Editor Profil Yayasan (Tentang Kami) -->
+        <div class="bg-white rounded-2xl border p-5 space-y-4">
+          <h3 class="font-bold text-sm text-primary-dark">Profil Yayasan, Visi, Misi &amp; Legalitas</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2 flex flex-wrap gap-3 items-center bg-slate-50 p-3 rounded-xl border">
+              ${ab.imageUrl ? `<img src="${esc(ab.imageUrl)}" class="w-12 h-12 rounded-xl object-cover border" />` : `<div class="w-12 h-12 rounded-xl bg-emerald-100 text-primary flex items-center justify-center">${icon('user', 'w-5 h-5')}</div>`}
+              <input value="${esc(ab.leaderName || '')}" oninput="siteConfig.about.leaderName=this.value; markDirty(false);" placeholder="Nama Pimpinan" class="flex-1 min-w-[140px] border rounded px-2.5 py-1.5 bg-white font-bold" />
+              <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer">Upload Foto<input type="file" accept="image/*" class="hidden" onchange="uploadAboutPhoto(this)" /></label>
+              ${ab.imageUrl ? `<button type="button" onclick="siteConfig.about.imageUrl=''; markDirty(false); render();" class="px-2.5 py-1.5 rounded-lg border text-rose-700 font-bold">Hapus</button>` : ''}
+            </div>
+            <div class="sm:col-span-2"><label class="font-bold">Judul Section Tentang Kami</label><input value="${esc(siteConfig.sectionMeta?.about?.title || '')}" oninput="siteConfig.sectionMeta.about.title=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
+            <div class="sm:col-span-2"><label class="font-bold">Visi Yayasan</label><textarea rows="2" oninput="siteConfig.about.visi=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(ab.visi || '')}</textarea></div>
+            <div class="sm:col-span-2"><label class="font-bold">Sejarah / Profil Singkat</label><textarea rows="3" oninput="siteConfig.about.sejarah=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5">${esc(ab.sejarah || '')}</textarea></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t">
+            <div class="space-y-2">
+              <div class="flex justify-between items-center"><span class="font-bold">Daftar Misi</span><button type="button" onclick="siteConfig.about.misi.push('Misi baru'); markDirty(false); render();" class="px-2.5 py-1 rounded bg-primary text-white font-bold">+ Misi</button></div>
+              ${ab.misi.map((m, i) => `<div class="flex gap-1.5"><input value="${esc(m)}" oninput="siteConfig.about.misi[${i}]=this.value; markDirty(false);" class="flex-1 border rounded px-2.5 py-1" /><button type="button" onclick="siteConfig.about.misi.splice(${i},1); markDirty(false); render();" class="w-7 rounded bg-rose-50 text-rose-700 border">×</button></div>`).join('')}
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center"><span class="font-bold">Data Legalitas</span><button type="button" onclick="siteConfig.about.legalitas.push({label:'Legalitas',value:'-'}); markDirty(false); render();" class="px-2.5 py-1 rounded bg-primary text-white font-bold">+ Data</button></div>
+              ${ab.legalitas.map((l, i) => `<div class="flex gap-1.5"><input value="${esc(l.label)}" oninput="siteConfig.about.legalitas[${i}].label=this.value; markDirty(false);" class="w-36 border rounded px-2 py-1 font-bold" /><input value="${esc(l.value)}" oninput="siteConfig.about.legalitas[${i}].value=this.value; markDirty(false);" class="flex-1 border rounded px-2 py-1 font-mono" /><button type="button" onclick="siteConfig.about.legalitas.splice(${i},1); markDirty(false); render();" class="w-7 rounded bg-rose-50 text-rose-700 border">×</button></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    async function uploadProgramPhoto(inp, pIdx) { const f = inp.files?.[0]; if (!f || !siteConfig.programs[pIdx]) return; siteConfig.programs[pIdx].imageUrl = await compressImageToDataUrl(f, 800, 0.72); markDirty(false); render(); showToast('Foto program disimpan.'); }
+    async function uploadAboutPhoto(inp) { const f = inp.files?.[0]; if (!f) return; siteConfig.about.imageUrl = await compressImageToDataUrl(f, 480, 0.78); markDirty(false); render(); showToast('Foto profil disimpan.'); }
+    async function uploadVideoThumb(inp, vIdx) { const f = inp.files?.[0]; if (!f || !siteConfig.videos[vIdx]) return; siteConfig.videos[vIdx].thumbUrl = await compressImageToDataUrl(f, 640, 0.72); markDirty(false); render(); showToast('Thumbnail video disimpan.'); }
+
       if (ui.adminTab === 1) body = renderAdminTab1();
       else if (ui.adminTab === 2) body = renderAdminTab2();
       else if (ui.adminTab === 3) body = renderAdminTab3();
@@ -3178,35 +3850,160 @@ render();
     }
 
     function renderAdminTab4() {
+      const sub = ui.adminTab4Sub || 'berita';
+      const subTabs = [
+        { id: 'berita', label: 'Berita & Pengaturan' },
+        { id: 'pojok', label: 'Pojok & Informasi' },
+        { id: 'kamus', label: 'Kamus & Video' },
+        { id: 'edukasi', label: 'Mimbar, Fakta & Opini' },
+        { id: 'kontak', label: 'Kontak, Donasi, WA & Sistem' },
+      ];
+      const navBar = `<div class="flex flex-wrap gap-1.5 bg-white border rounded-2xl p-2">${subTabs.map((s) => `<button type="button" onclick="ui.adminTab4Sub='${s.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === s.id ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-emerald-50'}">${s.label}</button>`).join('')}</div>`;
       const c = siteConfig.contact || DEFAULT_SITE_CONFIG.contact;
-      return `<div class="space-y-5 text-xs">
-        <div class="bg-white rounded-2xl border p-5 space-y-3">
-          <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Berita &amp; Pengumuman (${(siteConfig.news || []).length})</h3><button type="button" onclick="openNewsEditorModal()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">+ Tambah Berita</button></div>
+      const ft = siteConfig.footer || DEFAULT_SITE_CONFIG.footer;
+      const fw = siteConfig.floatingWa || DEFAULT_SITE_CONFIG.floatingWa;
+      const ns = siteConfig.newsSettings || DEFAULT_SITE_CONFIG.newsSettings;
+      if (!Array.isArray(siteConfig.donations)) siteConfig.donations = [];
+      if (!Array.isArray(siteConfig.pojokPimpinan)) siteConfig.pojokPimpinan = [];
+      if (!Array.isArray(siteConfig.informasiDocs)) siteConfig.informasiDocs = [];
+      if (!Array.isArray(siteConfig.kamusItems)) siteConfig.kamusItems = [];
+      if (!Array.isArray(siteConfig.videos)) siteConfig.videos = [];
+
+      let content = '';
+      if (sub === 'berita') {
+        content = `<div class="bg-white rounded-2xl border p-5 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div><h3 class="font-bold text-sm text-primary-dark">Berita &amp; Pengumuman (${(siteConfig.news || []).length})</h3></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1 font-bold">Batas Beranda: <input type="number" min="2" max="20" value="${Number(ns.homeLimit) || 6}" oninput="siteConfig.newsSettings.homeLimit=Number(this.value); markDirty(false);" class="w-14 border rounded px-2 py-1 font-mono" /></label>
+              <label class="inline-flex items-center gap-1 font-bold"><input type="checkbox" ${ns.showDate !== false ? 'checked' : ''} onchange="siteConfig.newsSettings.showDate=this.checked; markDirty(false);" /> Tanggal</label>
+              <label class="inline-flex items-center gap-1 font-bold"><input type="checkbox" ${ns.showCategory !== false ? 'checked' : ''} onchange="siteConfig.newsSettings.showCategory=this.checked; markDirty(false);" /> Kategori</label>
+              <button type="button" onclick="openNewsEditorModal()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">+ Tambah Berita</button>
+            </div>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${(siteConfig.news || []).map((n) => `
             <div class="p-3.5 rounded-xl border bg-slate-50 flex flex-col gap-2">
-              <div class="flex justify-between text-[10px]"><span class="font-bold text-primary">${esc(n.category)}</span><span>${esc(n.date)}</span></div>
+              ${n.imageUrl ? `<img src="${esc(n.imageUrl)}" onerror="this.style.display='none'" class="w-full h-24 object-cover rounded-lg border" />` : ''}
+              <div class="flex justify-between text-[10px]"><span class="font-bold text-primary">${esc(n.category)}${n.featured ? ' • ★ Headline' : ''}</span><span>${esc(n.date)}</span></div>
               <div class="font-bold text-slate-900 line-clamp-2">${esc(n.title)}</div>
               <div class="flex gap-1.5 pt-2 border-t mt-auto"><button type="button" onclick="openNewsEditorModal('${esc(n.id)}')" class="px-3 py-1 rounded bg-primary text-white font-bold">Edit</button><button type="button" onclick="deleteNewsItem('${esc(n.id)}')" class="px-3 py-1 rounded bg-rose-50 text-rose-700 font-bold ml-auto">Hapus</button></div>
             </div>`).join('')}</div>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        </div>`;
+      } else if (sub === 'pojok') {
+        content = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white rounded-2xl border p-5 space-y-3">
-            <h3 class="font-bold text-sm text-primary-dark">Kontak, Maps &amp; Media Sosial</h3>
-            <textarea rows="2" oninput="siteConfig.contact.address=this.value; markDirty(false);" class="w-full border rounded-lg px-3 py-1.5">${esc(c.address)}</textarea>
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Pojok Pimpinan (${siteConfig.pojokPimpinan.length})</h3><button type="button" onclick="siteConfig.pojokPimpinan.unshift({id:'pj-'+Date.now(),title:'Arahan Pimpinan Baru',date:new Date().toISOString().slice(0,10),author:'Pimpinan Yayasan',excerpt:'Isi pesan arahan...'}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+            <div class="space-y-3 max-h-[520px] overflow-y-auto pr-1">${siteConfig.pojokPimpinan.map((p, i) => `
+              <div class="p-3 rounded-xl bg-slate-50 border space-y-2">
+                <div class="flex gap-2"><input value="${esc(p.title)}" oninput="siteConfig.pojokPimpinan[${i}].title=this.value; markDirty(false);" class="flex-1 border rounded px-2 py-1 font-bold bg-white" /><button type="button" onclick="siteConfig.pojokPimpinan.splice(${i},1); markDirty(false); render();" class="px-2 rounded bg-rose-50 text-rose-700 border font-bold">×</button></div>
+                <div class="grid grid-cols-2 gap-2"><input value="${esc(p.author || '')}" oninput="siteConfig.pojokPimpinan[${i}].author=this.value; markDirty(false);" placeholder="Penulis" class="border rounded px-2 py-1 bg-white" /><input type="date" value="${esc(p.date || '')}" oninput="siteConfig.pojokPimpinan[${i}].date=this.value; markDirty(false);" class="border rounded px-2 py-1 bg-white" /></div>
+                <textarea rows="2" oninput="siteConfig.pojokPimpinan[${i}].excerpt=this.value; markDirty(false);" class="w-full border rounded px-2 py-1 bg-white">${esc(p.excerpt || '')}</textarea>
+              </div>`).join('')}</div>
+          </div>
+          <div class="bg-white rounded-2xl border p-5 space-y-3">
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Dokumen Informasi Resmi (${siteConfig.informasiDocs.length})</h3><button type="button" onclick="siteConfig.informasiDocs.unshift({id:'inf-'+Date.now(),title:'Pengumuman Baru',date:new Date().toISOString().slice(0,10),files:'1 Berkas',type:'Pengumuman',summary:'Ringkasan dokumen...',target:'program:mdtu:daftar'}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+            <div class="space-y-3 max-h-[520px] overflow-y-auto pr-1">${siteConfig.informasiDocs.map((d, i) => `
+              <div class="p-3 rounded-xl bg-slate-50 border space-y-2">
+                <div class="flex gap-2"><input value="${esc(d.title)}" oninput="siteConfig.informasiDocs[${i}].title=this.value; markDirty(false);" class="flex-1 border rounded px-2 py-1 font-bold bg-white" /><button type="button" onclick="siteConfig.informasiDocs.splice(${i},1); markDirty(false); render();" class="px-2 rounded bg-rose-50 text-rose-700 border font-bold">×</button></div>
+                <div class="grid grid-cols-3 gap-1.5"><input value="${esc(d.type || '')}" oninput="siteConfig.informasiDocs[${i}].type=this.value; markDirty(false);" placeholder="Jenis" class="border rounded px-2 py-1 bg-white" /><input value="${esc(d.files || '')}" oninput="siteConfig.informasiDocs[${i}].files=this.value; markDirty(false);" placeholder="1 Berkas" class="border rounded px-2 py-1 bg-white" /><input type="date" value="${esc(d.date || '')}" oninput="siteConfig.informasiDocs[${i}].date=this.value; markDirty(false);" class="border rounded px-2 py-1 bg-white" /></div>
+                <textarea rows="2" oninput="siteConfig.informasiDocs[${i}].summary=this.value; markDirty(false);" class="w-full border rounded px-2 py-1 bg-white">${esc(d.summary || '')}</textarea>
+                <input value="${esc(d.target || '')}" oninput="siteConfig.informasiDocs[${i}].target=this.value; markDirty(false);" placeholder="Target (mis: program:mdtu:daftar / https://...)" class="w-full border rounded px-2 py-1 font-mono bg-white text-[10px]" />
+              </div>`).join('')}</div>
+          </div>
+        </div>`;
+      } else if (sub === 'kamus') {
+        content = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border p-5 space-y-3">
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Kamus Keagamaan (${siteConfig.kamusItems.length})</h3><button type="button" onclick="siteConfig.kamusItems.unshift({term:'Istilah Baru',def:'Pengertian singkat...'}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+            <div class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">${siteConfig.kamusItems.map((k, i) => `
+              <div class="p-3 rounded-xl bg-slate-50 border space-y-1.5">
+                <div class="flex gap-2"><input value="${esc(k.term)}" oninput="siteConfig.kamusItems[${i}].term=this.value; markDirty(false);" class="flex-1 border rounded px-2 py-1 font-bold bg-white" /><button type="button" onclick="siteConfig.kamusItems.splice(${i},1); markDirty(false); render();" class="px-2 rounded bg-rose-50 text-rose-700 border font-bold">×</button></div>
+                <textarea rows="2" oninput="siteConfig.kamusItems[${i}].def=this.value; markDirty(false);" class="w-full border rounded px-2 py-1 bg-white">${esc(k.def)}</textarea>
+              </div>`).join('')}</div>
+          </div>
+          <div class="bg-white rounded-2xl border p-5 space-y-3">
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Galeri Video &amp; Dokumentasi (${siteConfig.videos.length})</h3><button type="button" onclick="siteConfig.videos.unshift({id:'vid-'+Date.now(),title:'Video Baru',channel:'Ar Rasyid TV',duration:'05:00',date:new Date().toISOString().slice(0,10),color:'#063d23',thumbUrl:'',url:'https://www.youtube.com/'}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+            <div class="space-y-3 max-h-[520px] overflow-y-auto pr-1">${siteConfig.videos.map((v, i) => `
+              <div class="p-3 rounded-xl bg-slate-50 border space-y-2">
+                <div class="flex gap-2"><input value="${esc(v.title)}" oninput="siteConfig.videos[${i}].title=this.value; markDirty(false);" class="flex-1 border rounded px-2 py-1 font-bold bg-white" /><button type="button" onclick="siteConfig.videos.splice(${i},1); markDirty(false); render();" class="px-2 rounded bg-rose-50 text-rose-700 border font-bold">×</button></div>
+                <div class="grid grid-cols-3 gap-1.5"><input value="${esc(v.channel || '')}" oninput="siteConfig.videos[${i}].channel=this.value; markDirty(false);" placeholder="Kanal" class="border rounded px-2 py-1 bg-white" /><input value="${esc(v.duration || '')}" oninput="siteConfig.videos[${i}].duration=this.value; markDirty(false);" placeholder="05:00" class="border rounded px-2 py-1 font-mono bg-white" /><input type="color" value="${esc(v.color || '#063d23')}" oninput="siteConfig.videos[${i}].color=this.value; markDirty(false);" class="w-full h-7 border rounded cursor-pointer" /></div>
+                <input value="${esc(v.url || '')}" oninput="siteConfig.videos[${i}].url=this.value; markDirty(false);" placeholder="URL Video YouTube" class="w-full border rounded px-2 py-1 font-mono bg-white text-[10px]" />
+                <div class="flex gap-1.5 items-center"><input value="${esc(v.thumbUrl || '')}" onchange="siteConfig.videos[${i}].thumbUrl=this.value; markDirty(false);" placeholder="URL Thumbnail Foto (opsional)" class="flex-1 border rounded px-2 py-1 bg-white text-[10.5px]" /><label class="px-2.5 py-1 rounded bg-primary text-white font-bold cursor-pointer">Upload<input type="file" accept="image/*" class="hidden" onchange="uploadVideoThumb(this,${i})" /></label></div>
+              </div>`).join('')}</div>
+          </div>
+        </div>`;
+      } else if (sub === 'edukasi') {
+        const groups = [
+          { key: 'mimbarItems', label: 'Mimbar Agama', hasAuthor: false },
+          { key: 'cekFaktaItems', label: 'Cek Fakta', hasAuthor: false },
+          { key: 'kisahItems', label: 'Kisah Inspiratif', hasAuthor: false },
+          { key: 'kolomPendidik', label: 'Kolom Pendidik', hasAuthor: true },
+          { key: 'fiqihItems', label: 'Tanya Jawab Fiqih', hasAuthor: true },
+          { key: 'opiniItems', label: 'Opini', hasAuthor: true },
+        ];
+        content = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${groups.map((g) => {
+          if (!Array.isArray(siteConfig[g.key])) siteConfig[g.key] = [];
+          const arr = siteConfig[g.key];
+          return `<div class="bg-white rounded-2xl border p-4 space-y-2.5">
+            <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold text-sm text-primary-dark">${g.label} (${arr.length})</h3><button type="button" onclick="siteConfig.${g.key}.unshift({id:'ed-'+Date.now(),title:'Judul Baru',date:new Date().toISOString().slice(0,10),${g.hasAuthor ? "author:'Redaksi'," : ''}content:'Isi tulisan...'}); markDirty(false); render();" class="px-2.5 py-1 rounded bg-primary text-white font-bold">+ Tambah</button></div>
+            <div class="space-y-2 max-h-72 overflow-y-auto pr-1">${arr.map((it, idx) => `
+              <div class="p-2.5 rounded-xl bg-slate-50 border space-y-1.5">
+                <div class="flex gap-1.5"><input value="${esc(it.title || '')}" oninput="siteConfig.${g.key}[${idx}].title=this.value; markDirty(false);" class="flex-1 border rounded px-2 py-1 font-bold bg-white" /><button type="button" onclick="siteConfig.${g.key}.splice(${idx},1); markDirty(false); render();" class="px-2 rounded bg-rose-50 text-rose-700 border font-bold">×</button></div>
+                <div class="grid ${g.hasAuthor ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">${g.hasAuthor ? `<input value="${esc(it.author || '')}" oninput="siteConfig.${g.key}[${idx}].author=this.value; markDirty(false);" placeholder="Penulis" class="border rounded px-2 py-1 bg-white" />` : ''}<input type="date" value="${esc(it.date || '')}" oninput="siteConfig.${g.key}[${idx}].date=this.value; markDirty(false);" class="border rounded px-2 py-1 bg-white" /></div>
+                <textarea rows="2" oninput="siteConfig.${g.key}[${idx}].content=this.value; markDirty(false);" class="w-full border rounded px-2 py-1 bg-white">${esc(it.content || '')}</textarea>
+              </div>`).join('')}</div>
+          </div>`;
+        }).join('')}</div>`;
+      } else {
+        content = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border p-5 space-y-3">
+            <h3 class="font-bold text-sm text-primary-dark">Kontak, Peta Lokasi &amp; Media Sosial</h3>
+            <label class="block font-bold">Alamat Sekretariat<textarea rows="2" oninput="siteConfig.contact.address=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-normal">${esc(c.address)}</textarea></label>
             <div class="grid grid-cols-2 gap-2">
-              <input value="${esc(c.whatsapp)}" oninput="siteConfig.contact.whatsapp=this.value; markDirty(false);" placeholder="WhatsApp" class="border rounded-lg px-3 py-1.5 font-mono" />
-              <input value="${esc(c.email)}" oninput="siteConfig.contact.email=this.value; markDirty(false);" placeholder="Email" class="border rounded-lg px-3 py-1.5" />
-              <input value="${esc(c.social?.youtube || '')}" oninput="siteConfig.contact.social.youtube=this.value; markDirty(false);" placeholder="URL YouTube" class="border rounded-lg px-3 py-1.5" />
-              <input value="${esc(c.social?.facebook || '')}" oninput="siteConfig.contact.social.facebook=this.value; markDirty(false);" placeholder="URL Facebook" class="border rounded-lg px-3 py-1.5" />
+              <div><label class="font-bold">WhatsApp</label><input value="${esc(c.whatsapp)}" oninput="siteConfig.contact.whatsapp=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5 font-mono" /></div>
+              <div><label class="font-bold">Email</label><input value="${esc(c.email)}" oninput="siteConfig.contact.email=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5" /></div>
+              <div class="col-span-2"><label class="font-bold">Jam Layanan</label><input value="${esc(c.hours || '')}" oninput="siteConfig.contact.hours=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5" /></div>
+              <div class="col-span-2"><label class="font-bold">Embed Peta Google Maps (src iframe)</label><input value="${esc(c.mapsEmbedUrl || '')}" oninput="siteConfig.contact.mapsEmbedUrl=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5 font-mono text-[10px]" /></div>
+              <div><label class="font-bold">URL YouTube</label><input value="${esc(c.social?.youtube || '')}" oninput="siteConfig.contact.social.youtube=this.value; markDirty(false);" class="w-full mt-1 border rounded px-2 py-1" /></div>
+              <div><label class="font-bold">Label YouTube</label><input value="${esc(c.social?.youtubeLabel || '')}" oninput="siteConfig.contact.social.youtubeLabel=this.value; markDirty(false);" class="w-full mt-1 border rounded px-2 py-1" /></div>
+              <div><label class="font-bold">URL Facebook</label><input value="${esc(c.social?.facebook || '')}" oninput="siteConfig.contact.social.facebook=this.value; markDirty(false);" class="w-full mt-1 border rounded px-2 py-1" /></div>
+              <div><label class="font-bold">URL Instagram</label><input value="${esc(c.social?.instagram || '')}" oninput="siteConfig.contact.social.instagram=this.value; markDirty(false);" class="w-full mt-1 border rounded px-2 py-1" /></div>
+            </div>
+            <div class="pt-3 border-t space-y-2">
+              <div class="flex justify-between items-center"><h4 class="font-bold text-primary-dark">Rekening Donasi / ZISWAF</h4><button type="button" onclick="siteConfig.donations.push({id:'don-'+Date.now(),bank:'Nama Bank',accountNo:'00000000',accountName:'Yayasan Ar Rasyid',note:''}); markDirty(false); render();" class="px-2.5 py-1 rounded bg-primary text-white font-bold">+ Rekening</button></div>
+              ${siteConfig.donations.map((d, i) => `<div class="p-2.5 rounded-xl bg-slate-50 border grid grid-cols-2 gap-1.5">
+                <input value="${esc(d.bank)}" oninput="siteConfig.donations[${i}].bank=this.value; markDirty(false);" placeholder="Bank" class="border rounded px-2 py-1 bg-white font-bold" />
+                <div class="flex gap-1"><input value="${esc(d.accountNo)}" oninput="siteConfig.donations[${i}].accountNo=this.value; markDirty(false);" placeholder="No Rek" class="flex-1 border rounded px-2 py-1 bg-white font-mono" /><button type="button" onclick="siteConfig.donations.splice(${i},1); markDirty(false); render();" class="px-2 rounded bg-rose-50 text-rose-700 border">×</button></div>
+                <input value="${esc(d.accountName)}" oninput="siteConfig.donations[${i}].accountName=this.value; markDirty(false);" placeholder="Atas Nama" class="col-span-2 border rounded px-2 py-1 bg-white" />
+              </div>`).join('')}
             </div>
           </div>
-          <div class="bg-white rounded-2xl border border-rose-200 p-5 space-y-3">
-            <h3 class="font-bold text-sm text-rose-800">Keamanan &amp; Password Admin</h3>
-            <label class="flex items-center gap-2 font-bold text-rose-700"><input type="checkbox" ${siteConfig.maintenance?.enabled ? 'checked' : ''} onchange="siteConfig.maintenance.enabled=this.checked; markDirty(false);" /> Aktifkan Mode Maintenance</label>
-            <div class="flex gap-2"><input id="new-admin-pwd" placeholder="Password baru (min 4 karakter)" class="flex-1 border rounded-xl px-3 py-2 font-mono" /><button type="button" onclick="const v=document.getElementById('new-admin-pwd').value.trim(); if(v.length<4){showToast('Min 4 karakter','warning');return;} siteConfig.security.adminPassword=v; saveAllChangesNow();" class="px-4 py-2 rounded-xl bg-rose-700 text-white font-bold">Ubah</button></div>
+
+          <div class="space-y-5">
+            <div class="bg-white rounded-2xl border p-5 space-y-3">
+              <h3 class="font-bold text-sm text-primary-dark">Tombol WhatsApp Mengambang &amp; Footer</h3>
+              <label class="inline-flex items-center gap-2 font-bold"><input type="checkbox" ${fw.enabled !== false ? 'checked' : ''} onchange="siteConfig.floatingWa.enabled=this.checked; markDirty(false);" /> Aktifkan Tombol WhatsApp Mengambang</label>
+              <input value="${esc(fw.label || '')}" oninput="siteConfig.floatingWa.label=this.value; markDirty(false);" placeholder="Label tombol" class="w-full border rounded px-2.5 py-1.5" />
+              <textarea rows="2" oninput="siteConfig.floatingWa.message=this.value; markDirty(false);" placeholder="Pesan otomatis WA..." class="w-full border rounded px-2.5 py-1.5">${esc(fw.message || '')}</textarea>
+              <div class="pt-2 border-t space-y-2">
+                <label class="block font-bold">Deskripsi Footer<textarea rows="2" oninput="siteConfig.footer.description=this.value; markDirty(false);" class="w-full mt-1 border rounded px-2.5 py-1.5 font-normal">${esc(ft.description || '')}</textarea></label>
+                <input value="${esc(ft.copyrightText || '')}" oninput="siteConfig.footer.copyrightText=this.value; markDirty(false);" placeholder="Teks Copyright (kosong = otomatis)" class="w-full border rounded px-2.5 py-1.5" />
+                <div class="flex flex-wrap gap-3 font-bold"><label><input type="checkbox" ${ft.showProgramsCol !== false ? 'checked' : ''} onchange="siteConfig.footer.showProgramsCol=this.checked; markDirty(false);" /> Kolom Program</label><label><input type="checkbox" ${ft.showContactCol !== false ? 'checked' : ''} onchange="siteConfig.footer.showContactCol=this.checked; markDirty(false);" /> Kolom Layanan</label><label><input type="checkbox" ${ft.showSocialCol !== false ? 'checked' : ''} onchange="siteConfig.footer.showSocialCol=this.checked; markDirty(false);" /> Kolom Sosmed</label></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-rose-200 p-5 space-y-3">
+              <h3 class="font-bold text-sm text-rose-800">Pemeliharaan &amp; Password Admin</h3>
+              <label class="flex items-center gap-2 font-bold text-rose-700"><input type="checkbox" ${siteConfig.maintenance?.enabled ? 'checked' : ''} onchange="siteConfig.maintenance.enabled=this.checked; markDirty(false);" /> Aktifkan Mode Maintenance</label>
+              <input value="${esc(siteConfig.maintenance?.title || '')}" oninput="siteConfig.maintenance.title=this.value; markDirty(false);" placeholder="Judul Maintenance" class="w-full border rounded px-2.5 py-1.5" />
+              <textarea rows="2" oninput="siteConfig.maintenance.message=this.value; markDirty(false);" placeholder="Pesan Maintenance..." class="w-full border rounded px-2.5 py-1.5">${esc(siteConfig.maintenance?.message || '')}</textarea>
+              <div class="flex gap-2 pt-2 border-t"><input id="new-admin-pwd" placeholder="Password admin baru (min 4 karakter)" class="flex-1 border rounded-xl px-3 py-2 font-mono" /><button type="button" onclick="const v=document.getElementById('new-admin-pwd').value.trim(); if(v.length<4){showToast('Min 4 karakter','warning');return;} siteConfig.security.adminPassword=v; saveAllChangesNow();" class="px-4 py-2 rounded-xl bg-rose-700 text-white font-bold">Ubah</button></div>
+            </div>
           </div>
-        </div>
-      </div>`;
+        </div>`;
+      }
+
+      return `<div class="space-y-4 text-xs">${navBar}${content}</div>`;
     }
 
     function openNewsEditorModal(newsId = null) {
@@ -3235,12 +4032,20 @@ render();
     function deleteNewsItem(id) { openConfirmModal('Hapus Berita?', 'Artikel ini akan dihapus permanen.', async () => { siteConfig.news = siteConfig.news.filter((x) => x.id !== id); await saveConfigToSupabase(); render(); }, 'Hapus'); }
 
     function renderAdminTab5() {
-      const apps = siteConfig.programApps || [];
+      const fProg = ui.adminAppFilter || 'all';
+      const allApps = siteConfig.programApps || [];
+      const apps = fProg === 'all' ? allApps : allApps.filter((a) => a.programId === fProg);
       return `<div class="space-y-4 text-xs">
-        <div class="bg-white rounded-2xl border p-4 flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-sm text-primary-dark">Kelola Aplikasi HTML / URL (${apps.length})</h3><p class="text-slate-500">Tambahkan link web eksternal atau paste kode HTML langsung untuk dijalankan di modal fullscreen.</p></div><button type="button" onclick="openAppEditorModal()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">+ Tambah Aplikasi</button></div>
+        <div class="bg-white rounded-2xl border p-4 flex flex-wrap justify-between items-center gap-2">
+          <div><h3 class="font-bold text-sm text-primary-dark">Kelola Aplikasi HTML / URL (${allApps.length})</h3><p class="text-slate-500">Tambahkan tautan web eksternal atau upload/paste file HTML tunggal untuk dijalankan di modal fullscreen.</p></div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <select onchange="ui.adminAppFilter=this.value; render();" class="border rounded-xl px-3 py-2 bg-white font-bold"><option value="all">Semua Program</option>${(siteConfig.programs || []).map((pr) => `<option value="${esc(pr.id)}" ${fProg === pr.id ? 'selected' : ''}>${esc(pr.shortName)}</option>`).join('')}</select>
+            <button type="button" onclick="openAppEditorModal()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">+ Tambah Aplikasi</button>
+          </div>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${apps.map((a) => `
-          <div class="bg-white rounded-2xl border p-4 flex flex-col gap-2">
-            <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-lg text-white flex items-center justify-center shrink-0" style="background:${esc(a.color || '#0a5c36')}">${icon(a.icon || 'code-2', 'w-4 h-4')}</div><div class="min-w-0"><div class="font-bold text-slate-900 truncate">${esc(a.name)}</div><div class="text-[10px] text-primary font-bold">${esc(a.programId)} • ${esc(a.sourceType)}</div></div></div>
+          <div class="bg-white rounded-2xl border p-4 flex flex-col gap-2 ${a.active === false ? 'opacity-65' : ''}">
+            <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-lg text-white flex items-center justify-center shrink-0" style="background:${esc(a.color || '#0a5c36')}">${icon(a.icon || 'code-2', 'w-4 h-4')}</div><div class="min-w-0 flex-1"><div class="font-bold text-slate-900 truncate">${esc(a.name)}</div><div class="text-[10px] text-primary font-bold">${esc(a.programId)} • ${esc(a.sourceType)}${a.active === false ? ' • Nonaktif' : ''}</div></div></div>
             <p class="text-slate-600 line-clamp-2 flex-1">${esc(a.description)}</p>
             <div class="flex gap-1.5 pt-2 border-t"><button type="button" onclick="launchProgramApp('${esc(a.id)}')" class="px-3 py-1 rounded bg-emerald-50 text-primary font-bold">Uji</button><button type="button" onclick="openAppEditorModal('${esc(a.id)}')" class="px-3 py-1 rounded bg-primary text-white font-bold">Edit</button><button type="button" onclick="deleteProgramApp('${esc(a.id)}')" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold ml-auto">Hapus</button></div>
           </div>`).join('')}</div>
@@ -3256,18 +4061,33 @@ render();
           <select id="app-prog" class="border rounded-xl px-3 py-2 bg-white font-bold">${(siteConfig.programs || []).map((pr) => `<option value="${esc(pr.id)}" ${a.programId === pr.id ? 'selected' : ''}>${esc(pr.shortName)}</option>`).join('')}</select>
           <input id="app-name" required value="${esc(a.name)}" placeholder="Nama Aplikasi" class="border rounded-xl px-3 py-2 font-bold" />
         </div>
+        <div class="grid grid-cols-3 gap-2 items-center">
+          <input id="app-userlbl" value="${esc(a.userLabel || 'Terpadu')}" placeholder="Label Pengguna" class="border rounded-xl px-2.5 py-1.5" />
+          <input id="app-color" type="color" value="${esc(a.color || '#0a5c36')}" class="w-full h-9 border rounded-xl cursor-pointer" />
+          <label class="inline-flex items-center gap-1.5 font-bold"><input id="app-active" type="checkbox" ${a.active !== false ? 'checked' : ''} /> Aktif</label>
+        </div>
         <textarea id="app-desc" required rows="2" placeholder="Deskripsi..." class="w-full border rounded-xl px-3 py-2">${esc(a.description)}</textarea>
-        <div class="flex gap-3 font-bold"><label><input type="radio" name="app-src" value="html" ${a.sourceType !== 'url' ? 'checked' : ''} /> Kode HTML</label><label><input type="radio" name="app-src" value="url" ${a.sourceType === 'url' ? 'checked' : ''} /> URL Eksternal</label></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-3 font-bold"><label><input type="radio" name="app-src" value="html" ${a.sourceType !== 'url' ? 'checked' : ''} /> Kode HTML</label><label><input type="radio" name="app-src" value="url" ${a.sourceType === 'url' ? 'checked' : ''} /> URL Eksternal</label></div>
+          <label class="px-3 py-1.5 rounded-lg bg-emerald-50 text-primary border border-emerald-200 font-bold cursor-pointer">Upload File .html<input type="file" accept=".html,.htm" class="hidden" onchange="uploadHtmlFileToAppEditor(this)" /></label>
+        </div>
         <input id="app-url" value="${esc(a.url || '')}" placeholder="https://..." class="w-full border rounded-xl px-3 py-2 font-mono" />
         <textarea id="app-html-inp" rows="7" placeholder="Paste kode lengkap HTML di sini..." class="w-full border rounded-xl px-3 py-2 font-mono bg-slate-900 text-emerald-100"></textarea>
         <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-bold">Batal</button><button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white font-bold">Simpan</button></div>
       </form>`, 'max-w-2xl');
       const htmlEl = document.getElementById('app-html-inp'); if (htmlEl) htmlEl.value = a.htmlContent || '';
     }
+    function uploadHtmlFileToAppEditor(inp) {
+      const f = inp.files?.[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { const el = document.getElementById('app-html-inp'); if (el) el.value = String(ev.target.result || ''); showToast(`File "${f.name}" dimuat ke editor.`); };
+      reader.readAsText(f, 'UTF-8');
+    }
     async function saveAppEditorForm(e, editId) {
       e.preventDefault();
       const sourceType = document.querySelector('input[name="app-src"]:checked')?.value || 'html';
-      const obj = { id: editId || 'app-' + Date.now(), programId: document.getElementById('app-prog').value, name: document.getElementById('app-name').value.trim(), description: document.getElementById('app-desc').value.trim(), userLabel: 'Terpadu', icon: 'file-text', color: '#0a5c36', sourceType, url: sourceType === 'url' ? document.getElementById('app-url').value.trim() : '', htmlContent: sourceType === 'html' ? (document.getElementById('app-html-inp')?.value || '') : '', active: true };
+      const existing = editId ? (siteConfig.programApps || []).find((x) => x.id === editId) : null;
+      const obj = { id: editId || 'app-' + Date.now(), programId: document.getElementById('app-prog').value, name: document.getElementById('app-name').value.trim(), description: document.getElementById('app-desc').value.trim(), userLabel: document.getElementById('app-userlbl').value.trim() || 'Terpadu', icon: existing?.icon || 'file-text', color: document.getElementById('app-color').value || '#0a5c36', sourceType, url: sourceType === 'url' ? document.getElementById('app-url').value.trim() : '', htmlContent: sourceType === 'html' ? (document.getElementById('app-html-inp')?.value || '') : '', active: Boolean(document.getElementById('app-active')?.checked) };
       if (!Array.isArray(siteConfig.programApps)) siteConfig.programApps = [];
       if (editId) { const i = siteConfig.programApps.findIndex((x) => x.id === editId); if (i >= 0) siteConfig.programApps[i] = obj; }
       else siteConfig.programApps.push(obj);
@@ -3277,24 +4097,55 @@ render();
 
     function renderAdminTab6() {
       const q = String(ui.adminRegSearch || '').toLowerCase();
-      const list = registrations.filter((r) => !q || `${r.id} ${r.fullName} ${r.guardianName}`.toLowerCase().includes(q));
+      const fp = ui.adminRegFilter || 'all';
+      const fs = ui.adminRegStatusFilter || 'all';
+      const list = registrations.filter((r) => {
+        if (fp !== 'all' && r.programId !== fp) return false;
+        if (fs !== 'all' && r.status !== fs) return false;
+        if (q && !`${r.id} ${r.fullName} ${r.guardianName} ${r.whatsapp}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
       return `<div class="space-y-4 text-xs">
         <div class="bg-white rounded-2xl border p-4 flex flex-wrap justify-between items-center gap-2">
-          <input value="${esc(ui.adminRegSearch || '')}" oninput="ui.adminRegSearch=this.value; render();" placeholder="Cari nama / nomor daftar..." class="border rounded-xl px-3 py-2 w-60" />
+          <div class="flex flex-wrap gap-2 items-center">
+            <input value="${esc(ui.adminRegSearch || '')}" oninput="ui.adminRegSearch=this.value; render();" placeholder="Cari nama / nomor daftar..." class="border rounded-xl px-3 py-2 w-52" />
+            <select onchange="ui.adminRegFilter=this.value; render();" class="border rounded-xl px-2.5 py-2 bg-white font-bold"><option value="all">Semua Program</option>${(siteConfig.programs || []).map((pr) => `<option value="${esc(pr.id)}" ${fp === pr.id ? 'selected' : ''}>${esc(pr.shortName)}</option>`).join('')}</select>
+            <select onchange="ui.adminRegStatusFilter=this.value; render();" class="border rounded-xl px-2.5 py-2 bg-white font-bold"><option value="all">Semua Status</option>${['Menunggu Verifikasi', 'Diterima', 'Perlu Perbaikan Berkas', 'Ditolak'].map((s) => `<option value="${s}" ${fs === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+          </div>
           <button type="button" onclick="exportRegistrationsCsv()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold inline-flex items-center gap-1.5">${icon('download', 'w-4 h-4')} Export CSV</button>
         </div>
         <div class="bg-white rounded-2xl border overflow-x-auto">
-          <table class="w-full min-w-[700px] text-xs"><thead class="bg-slate-50 border-b text-slate-600 uppercase"><tr><th class="p-3 text-left">No. Daftar</th><th class="p-3 text-left">Nama</th><th class="p-3 text-left">Program</th><th class="p-3 text-left">Wali / WA</th><th class="p-3 text-left">Status</th><th class="p-3 text-right">Aksi</th></tr></thead>
+          <table class="w-full min-w-[760px] text-xs"><thead class="bg-slate-50 border-b text-slate-600 uppercase"><tr><th class="p-3 text-left">No. Daftar</th><th class="p-3 text-left">Nama</th><th class="p-3 text-left">Program</th><th class="p-3 text-left">Wali / WA</th><th class="p-3 text-left">Status</th><th class="p-3 text-right">Aksi</th></tr></thead>
           <tbody>${list.map((r) => `<tr class="border-b hover:bg-slate-50">
             <td class="p-3 font-mono font-bold text-primary">${esc(r.id)}</td>
             <td class="p-3 font-bold">${esc(r.fullName)}</td>
             <td class="p-3 uppercase">${esc(r.programId)}</td>
             <td class="p-3">${esc(r.guardianName)}<div class="font-mono text-[10px] text-slate-500">${esc(r.whatsapp)}</div></td>
             <td class="p-3"><select onchange="updateRegStatus('${esc(r.id)}',this.value)" class="border rounded px-2 py-1 font-bold ${getStatusBadgeClass(r.status)}">${['Menunggu Verifikasi', 'Diterima', 'Perlu Perbaikan Berkas', 'Ditolak'].map((s) => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
-            <td class="p-3 text-right whitespace-nowrap"><button type="button" onclick="printRegistrationCard('${esc(r.id)}')" class="px-2.5 py-1 rounded bg-slate-100 border font-bold mr-1">Cetak</button><button type="button" onclick="deleteRegistration('${esc(r.id)}')" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold">Hapus</button></td>
+            <td class="p-3 text-right whitespace-nowrap"><button type="button" onclick="openRegDetailModal('${esc(r.id)}')" class="px-2.5 py-1 rounded bg-emerald-50 text-primary border border-emerald-200 font-bold mr-1">Detail</button><button type="button" onclick="printRegistrationCard('${esc(r.id)}')" class="px-2.5 py-1 rounded bg-slate-100 border font-bold mr-1">Cetak</button><button type="button" onclick="deleteRegistration('${esc(r.id)}')" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold">Hapus</button></td>
           </tr>`).join('')}</tbody></table>
         </div>
       </div>`;
+    }
+
+    function openRegDetailModal(regId) {
+      const r = registrations.find((x) => x.id === regId); if (!r) return;
+      const filesHtml = Object.entries(r.files || {}).map(([k, f]) => `<a href="${esc(f.dataUrl)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl border bg-slate-50 hover:bg-emerald-50 font-bold text-primary inline-flex items-center gap-1.5">${icon('paperclip', 'w-3.5 h-3.5')} ${esc(k.toUpperCase())}: ${esc(f.name)}</a>`).join('');
+      openModal(`<div class="p-6 space-y-4 text-xs">
+        <div class="flex justify-between items-center border-b pb-3"><h3 class="font-bold text-base text-primary-dark">Detail Pendaftar — ${esc(r.id)}</h3><button type="button" onclick="closeModal()">${icon('x', 'w-5 h-5')}</button></div>
+        ${buildRegistrationCardHtml(r)}
+        ${filesHtml ? `<div class="flex flex-wrap gap-2">${filesHtml}</div>` : ''}
+        <div class="space-y-2 pt-3 border-t">
+          <label class="font-bold block">Catatan Panitia (tampil di halaman Cek Status)</label>
+          <textarea id="reg-admin-note" rows="2" class="w-full border rounded-xl px-3 py-2">${esc(r.adminNote || '')}</textarea>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-bold">Tutup</button><button type="button" onclick="saveRegAdminNote('${esc(r.id)}')" class="px-5 py-2 rounded-xl bg-primary text-white font-bold">Simpan Catatan</button></div>
+        </div>
+      </div>`, 'max-w-3xl');
+    }
+    async function saveRegAdminNote(regId) {
+      const r = registrations.find((x) => x.id === regId); if (!r) return;
+      r.adminNote = document.getElementById('reg-admin-note')?.value.trim() || '';
+      await submitRegistrationToSupabase(r); closeModal(); render(); showToast('Catatan panitia disimpan.');
     }
 
     async function updateRegStatus(regId, newStatus) { const r = registrations.find((x) => x.id === regId); if (!r) return; r.status = newStatus; await submitRegistrationToSupabase(r); showToast(`Status ${regId} diperbarui.`); render(); }
