@@ -1479,13 +1479,24 @@ render();
         message: 'Kami sedang memperbarui layanan untuk kenyamanan bersama. Silakan kembali beberapa saat lagi atau hubungi kami via WhatsApp.',
       },
       appearanceOverrides: {
-        topbar: { useCustom: false, bgColor: '#063d23', opacity: 1, blur: false, blurPx: 8, textColor: '#d1fae5' },
-        header: { useCustom: false, bgColor: '#ffffff', opacity: 0.97, blur: true, blurPx: 12, textColor: '#0f172a' },
-        hero: { useCustom: false, bgColor: '#05331e', opacity: 1, blur: false, blurPx: 8, textColor: '#ffffff' },
-        servicesBox: { useCustom: false, bgColor: '#ffffff', opacity: 1, blur: false, blurPx: 10, textColor: '#0f172a' },
-        serviceCard: { useCustom: false, bgColor: '#f8fafc', opacity: 0.9, blur: false, blurPx: 8, textColor: '#0f172a' },
-        ticker: { useCustom: false, bgColor: '#063d23', opacity: 1, blur: false, blurPx: 8, textColor: '#fef3c7' },
-        footer: { useCustom: false, bgColor: '#04321c', opacity: 1, blur: false, blurPx: 10, textColor: '#ecfdf5' },
+        topbar:          { useCustom: false, bgColor: '#063d23', opacity: 1,    blur: false, blurPx: 8,  textColor: '#d1fae5', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        header:          { useCustom: false, bgColor: '#ffffff', opacity: 0.97, blur: true,  blurPx: 12, textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        hero:            { useCustom: false, bgColor: '#05331e', opacity: 1,    blur: false, blurPx: 8,  textColor: '#ffffff', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        servicesBox:     { useCustom: false, bgColor: '#ffffff', opacity: 1,    blur: false, blurPx: 10, textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        serviceCard:     { useCustom: false, bgColor: '#f8fafc', opacity: 0.9,  blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        ticker:          { useCustom: false, bgColor: '#063d23', opacity: 1,    blur: false, blurPx: 8,  textColor: '#fef3c7', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        editorial:       { useCustom: false, bgColor: '#f4f6f5', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        newsHub:         { useCustom: false, bgColor: '#ffffff', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        programs:        { useCustom: false, bgColor: '#f4f6f5', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        kamusVideo:      { useCustom: false, bgColor: '#ffffff', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        edukasi:         { useCustom: false, bgColor: '#f4f6f5', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        kontributor:     { useCustom: false, bgColor: '#ffffff', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        ekosistem:       { useCustom: false, bgColor: '#022c22', opacity: 1,    blur: false, blurPx: 8,  textColor: '#ffffff', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        about:           { useCustom: false, bgColor: '#ffffff', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        contact:         { useCustom: false, bgColor: '#f4f6f5', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        footer:          { useCustom: false, bgColor: '#04321c', opacity: 1,    blur: false, blurPx: 10, textColor: '#ecfdf5', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        programPage:     { useCustom: false, bgColor: '#f4f6f5', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
+        maintenancePage: { useCustom: false, bgColor: '#05331e', opacity: 1,    blur: false, blurPx: 8,  textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 },
       },
       security: { adminPassword: 'admin123' },
     });
@@ -2558,7 +2569,7 @@ render();
       const subNews = newsList.filter((n) => headline && n.id !== headline.id).slice(0, 4);
 
       return `
-      <section id="sec-editorial" class="py-10 sm:py-12">
+      <section data-vt="editorial" id="sec-editorial" class="py-10 sm:py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- Kolom Kiri: Pojok Pimpinan (ala Pojok Menag) -->
           <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -2632,7 +2643,7 @@ render();
       const newsMeta = siteConfig.sectionMeta?.news || {};
 
       return `
-      <section id="sec-news-hub" class="kmg-section-bg border-y border-slate-200/80 py-12">
+      <section data-vt="newsHub" id="sec-news-hub" class="kmg-section-bg border-y border-slate-200/80 py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <!-- Kolom Utama (8 col): Berita Terkini dengan Filter Kategori -->
           <div class="lg:col-span-8 space-y-5">
@@ -2715,7 +2726,7 @@ render();
       const colsMap = { 2: 'grid-cols-1 md:grid-cols-2', 3: 'grid-cols-1 md:grid-cols-3', 4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' };
 
       return `
-      <section id="sec-programs" class="py-12">
+      <section data-vt="programs" id="sec-programs" class="py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 space-y-6">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div class="space-y-1">
@@ -2762,7 +2773,7 @@ render();
     function renderKamusAndVideoSection() {
       const vids = siteConfig.videos || DEFAULT_SITE_CONFIG.videos;
       return `
-      <section id="sec-kamus-video" class="kmg-section-bg border-y border-slate-200/80 py-12">
+      <section data-vt="kamusVideo" id="sec-kamus-video" class="kmg-section-bg border-y border-slate-200/80 py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 space-y-10">
           <!-- Kamus Keagamaan -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-5 sm:p-6">
@@ -2815,7 +2826,7 @@ render();
         { key: 'kisahItems', title: 'Kisah Inspiratif', badge: 'Teladan', icon: 'award', tone: 'text-amber-800 bg-amber-50 border-amber-200', items: siteConfig.kisahItems || DEFAULT_SITE_CONFIG.kisahItems },
       ];
       return `
-      <section id="sec-edukasi" class="py-12">
+      <section data-vt="edukasi" id="sec-edukasi" class="py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
           ${cols.map((col) => `
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col gap-3">
@@ -2843,7 +2854,7 @@ render();
         { key: 'opiniItems', title: 'Opini', items: siteConfig.opiniItems || DEFAULT_SITE_CONFIG.opiniItems },
       ];
       return `
-      <section id="sec-kontributor" class="kmg-section-bg border-y border-slate-200/80 py-12">
+      <section data-vt="kontributor" id="sec-kontributor" class="kmg-section-bg border-y border-slate-200/80 py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
           ${cols.map((col) => `
             <div class="space-y-3">
@@ -2870,7 +2881,7 @@ render();
     function renderPartnerAppsRibbon() {
       const apps = siteConfig.ecosystemApps || DEFAULT_SITE_CONFIG.ecosystemApps;
       return `
-      <section id="sec-ekosistem" class="py-10 bg-emerald-950 text-white islamic-pattern">
+      <section data-vt="ekosistem" id="sec-ekosistem" class="py-10 bg-emerald-950 text-white islamic-pattern">
         <div class="site-container px-4 sm:px-6 lg:px-8 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -2897,7 +2908,7 @@ render();
       const a = siteConfig.about || DEFAULT_SITE_CONFIG.about;
       const meta = siteConfig.sectionMeta?.about || {};
       return `
-      <section id="sec-about" class="py-12 kmg-section-bg border-b border-slate-200/80">
+      <section data-vt="about" id="sec-about" class="py-12 kmg-section-bg border-b border-slate-200/80">
         <div class="site-container px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <div class="lg:col-span-5 hero-gradient islamic-pattern rounded-2xl p-6 text-white flex flex-col justify-between gap-4 shadow-md relative overflow-hidden">
             <div class="space-y-3 relative z-10">
@@ -2933,7 +2944,7 @@ render();
       const donations = siteConfig.donations || [];
       const wa = cleanPhoneWa(c.whatsapp);
       return `
-      <section id="sec-contact" class="py-12">
+      <section data-vt="contact" id="sec-contact" class="py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 space-y-6">
           <h2 class="kmg-section-title">${esc(siteConfig.sectionMeta?.contact?.title || 'Sekretariat, Peta Lokasi & Rekening ZISWAF')}</h2>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -3051,7 +3062,7 @@ render();
     function renderMaintenanceScreen() {
       const mt = siteConfig.maintenance || {};
       const wa = cleanPhoneWa(siteConfig.contact?.whatsapp);
-      return `<div class="min-h-screen flex items-center justify-center p-6 hero-gradient islamic-pattern">
+      return `<div data-vt="maintenancePage" class="min-h-screen flex items-center justify-center p-6 hero-gradient islamic-pattern">
         <div class="max-w-lg w-full bg-white text-slate-800 rounded-3xl p-8 shadow-2xl text-center space-y-5">
           <div class="flex justify-center">${renderLogoSvg(64)}</div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">${icon('wrench', 'w-3.5 h-3.5')} Mode Pemeliharaan</span>
@@ -3104,7 +3115,7 @@ render();
       else body = renderProgramTabAplikasi(p, apps);
 
       return `
-      <div class="flex-1 pb-14">
+      <div data-vt="programPage" class="flex-1 pb-14">
         <section class="relative overflow-hidden text-white py-9 sm:py-11" style="background:linear-gradient(135deg, ${esc(p.accentColor || '#0a5c36')}, #04321c);">
           <div class="absolute inset-0 islamic-pattern opacity-60"></div>
           <div class="relative z-10 site-container px-4 sm:px-6 lg:px-8 space-y-4">
@@ -5125,13 +5136,24 @@ render();
     // BAGIAN 10: TAB 7 — TAMPILAN, TRANSPARANSI & CEKLIST VISIBILITAS TERPADU
     // =========================================================================
     const VT_SECTIONS = [
-      { key: 'topbar', label: 'Bar Atas (Top Bar)', icon: 'panel-top', previewTarget: 'top', selector: '[data-vt="topbar"]', desc: 'Strip informasi paling atas di atas navbar.' },
-      { key: 'header', label: 'Header / Navbar Utama', icon: 'layout-template', previewTarget: 'top', selector: '[data-vt="header"]', desc: 'Bilah navigasi utama logo, menu, dan pencarian.' },
-      { key: 'hero', label: 'Latar Hero Beranda', icon: 'image', previewTarget: 'hero', selector: '[data-vt="hero"]', desc: 'Area utama sambutan dan banner di halaman awal.' },
-      { key: 'servicesBox', label: 'Kotak Layanan Unggulan', icon: 'layout-grid', previewTarget: 'hero', selector: '[data-vt="servicesBox"]', desc: 'Bingkai pembungkus 8 tile layanan di bawah hero.' },
-      { key: 'serviceCard', label: 'Kartu Tile Layanan (8x)', icon: 'square', previewTarget: 'hero', selector: '[data-vt="serviceCard"]', desc: 'Setiap kartu ikon pintasan layanan unggulan.' },
-      { key: 'ticker', label: 'Pita Ticker Indeks', icon: 'activity', previewTarget: 'indeks', selector: '[data-vt="ticker"]', desc: 'Teks berjalan capaian dan pengumuman yayasan.' },
-      { key: 'footer', label: 'Footer Utama', icon: 'panel-bottom', previewTarget: 'footer', selector: '[data-vt="footer"]', desc: 'Bagian kaki halaman alamat, program, dan sosmed.' },
+      { key: 'topbar',          label: 'Bar Atas (Top Bar)',            icon: 'panel-top',       previewTarget: 'top',         page: 'home',        selector: '[data-vt="topbar"]',          desc: 'Strip informasi paling atas di atas navbar.' },
+      { key: 'header',          label: 'Header / Navbar Utama',         icon: 'layout-template', previewTarget: 'top',         page: 'home',        selector: '[data-vt="header"]',          desc: 'Bilah navigasi utama logo, menu, dan pencarian.' },
+      { key: 'hero',            label: 'Latar Hero Beranda',            icon: 'image',           previewTarget: 'hero',        page: 'home',        selector: '[data-vt="hero"]',            desc: 'Area utama sambutan dan banner di halaman awal.' },
+      { key: 'servicesBox',     label: 'Kotak Layanan Unggulan',        icon: 'layout-grid',     previewTarget: 'hero',        page: 'home',        selector: '[data-vt="servicesBox"]',     desc: 'Bingkai pembungkus 8 tile layanan di bawah hero.' },
+      { key: 'serviceCard',     label: 'Kartu Tile Layanan (8x)',       icon: 'square',          previewTarget: 'hero',        page: 'home',        selector: '[data-vt="serviceCard"]',     desc: 'Setiap kartu ikon pintasan layanan unggulan.' },
+      { key: 'ticker',          label: 'Pita Ticker Indeks',            icon: 'activity',        previewTarget: 'indeks',      page: 'home',        selector: '[data-vt="ticker"]',          desc: 'Teks berjalan capaian dan pengumuman yayasan.' },
+      { key: 'editorial',       label: 'Pojok Pimpinan & Sorotan',      icon: 'quote',           previewTarget: 'editorial',   page: 'home',        selector: '[data-vt="editorial"]',       desc: 'Pesan/arahan pimpinan, sorotan utama & berita sorotan.' },
+      { key: 'newsHub',         label: 'Berita, Informasi & Populer',   icon: 'newspaper',       previewTarget: 'news-hub',    page: 'home',        selector: '[data-vt="newsHub"]',         desc: 'Berita terkini, dokumen informasi, dan daftar terpopuler.' },
+      { key: 'programs',        label: 'Pilar Program & Portal',        icon: 'layers',          previewTarget: 'programs',    page: 'home',        selector: '[data-vt="programs"]',        desc: 'Katalog 4 pilar program utama yayasan.' },
+      { key: 'kamusVideo',      label: 'Kamus & Galeri Video',          icon: 'video',           previewTarget: 'kamus-video', page: 'home',        selector: '[data-vt="kamusVideo"]',      desc: 'Kamus keagamaan interaktif dan dokumentasi video.' },
+      { key: 'edukasi',         label: 'Mimbar, Cek Fakta & Kisah',     icon: 'sparkles',        previewTarget: 'edukasi',     page: 'home',        selector: '[data-vt="edukasi"]',         desc: '3 kolom: Mimbar Agama, Cek Fakta, dan Kisah Inspiratif.' },
+      { key: 'kontributor',     label: 'Kolom Pendidik, Fiqih & Opini', icon: 'pen-square',      previewTarget: 'kontributor', page: 'home',        selector: '[data-vt="kontributor"]',     desc: '3 kolom kontributor: Pendidik, Tanya Jawab Fiqih, Opini.' },
+      { key: 'ekosistem',       label: 'Pita Ekosistem Digital',        icon: 'globe',           previewTarget: 'ekosistem',   page: 'home',        selector: '[data-vt="ekosistem"]',       desc: 'Tautan aplikasi pendukung dan mitra resmi.' },
+      { key: 'about',           label: 'Profil, Visi & Misi',           icon: 'landmark',        previewTarget: 'about',       page: 'home',        selector: '[data-vt="about"]',           desc: 'Sejarah, visi, misi, pimpinan, dan legalitas yayasan.' },
+      { key: 'contact',         label: 'Kontak, Peta & ZISWAF',         icon: 'map-pin',         previewTarget: 'contact',     page: 'home',        selector: '[data-vt="contact"]',         desc: 'Alamat sekretariat, rekening donasi, dan peta lokasi.' },
+      { key: 'footer',          label: 'Footer Utama',                  icon: 'panel-bottom',    previewTarget: 'footer',      page: 'home',        selector: '[data-vt="footer"]',          desc: 'Bagian kaki halaman alamat, program, dan sosmed.' },
+      { key: 'programPage',     label: 'Halaman Portal Program',        icon: 'graduation-cap',  previewTarget: 'top',         page: 'program',     selector: '[data-vt="programPage"]',     desc: 'Isi 4 tab Portal Program (Profil, Daftar, Cek, Aplikasi).' },
+      { key: 'maintenancePage', label: 'Halaman Maintenance',           icon: 'wrench',          previewTarget: 'top',         page: 'maintenance', selector: '[data-vt="maintenancePage"]', desc: 'Layar pemeliharaan saat mode maintenance aktif.' },
     ];
 
     const VT_DEFAULT_OVERRIDES = deepClone(DEFAULT_SITE_CONFIG.appearanceOverrides);
@@ -5141,9 +5163,9 @@ render();
         siteConfig.appearanceOverrides = deepClone(VT_DEFAULT_OVERRIDES);
       }
       VT_SECTIONS.forEach((sec) => {
-        if (!siteConfig.appearanceOverrides[sec.key] || typeof siteConfig.appearanceOverrides[sec.key] !== 'object') {
-          siteConfig.appearanceOverrides[sec.key] = deepClone(VT_DEFAULT_OVERRIDES[sec.key]);
-        }
+        const def = VT_DEFAULT_OVERRIDES[sec.key] || { useCustom: false, bgColor: '#ffffff', opacity: 1, blur: false, blurPx: 8, textColor: '#0f172a', headingColor: '', mutedColor: '', cardBgColor: '', cardOpacity: 1 };
+        const cur = siteConfig.appearanceOverrides[sec.key];
+        siteConfig.appearanceOverrides[sec.key] = (cur && typeof cur === 'object') ? { ...def, ...cur } : deepClone(def);
       });
       return siteConfig.appearanceOverrides;
     }
@@ -5163,6 +5185,7 @@ render();
       const rules = [];
       VT_SECTIONS.forEach((sec) => {
         const cfg = ov[sec.key] || {};
+        const s = sec.selector;
         if (cfg.useCustom) {
           const rgba = hexToRgba(cfg.bgColor || '#ffffff', cfg.opacity ?? 1);
           const blurPx = Math.max(0, Math.min(24, Number(cfg.blurPx ?? 10)));
@@ -5170,21 +5193,45 @@ render();
             ? `backdrop-filter: blur(${blurPx}px) !important; -webkit-backdrop-filter: blur(${blurPx}px) !important;`
             : `backdrop-filter: none !important; -webkit-backdrop-filter: none !important;`;
           const txtRule = cfg.textColor ? `color: ${cfg.textColor} !important;` : '';
-          rules.push(`${sec.selector} { background-color: ${rgba} !important; background-image: none !important; ${blurRule} ${txtRule} }`);
+
           if (sec.key === 'hero') {
-            rules.pop();
             const hasHeroPhoto = Boolean(siteConfig.heroServices?.bgImageUrl);
             const heroBg = (!hasHeroPhoto || Number(cfg.opacity ?? 1) >= 0.99)
               ? `background-color: ${rgba} !important; ${hasHeroPhoto ? '' : 'background-image: none !important;'}`
               : `background-color: ${rgba} !important; background-blend-mode: overlay !important;`;
-            rules.push(`${sec.selector} { ${heroBg} ${blurRule} ${txtRule} }`);
+            rules.push(`${s} { ${heroBg} ${blurRule} ${txtRule} }`);
+          } else if (sec.key === 'ekosistem' || sec.key === 'maintenancePage') {
+            const keepPat = Number(cfg.opacity ?? 1) < 0.99;
+            rules.push(`${s} { background-color: ${rgba} !important; ${keepPat ? '' : 'background-image: none !important;'} ${blurRule} ${txtRule} }`);
+          } else {
+            rules.push(`${s} { background-color: ${rgba} !important; background-image: none !important; ${blurRule} ${txtRule} }`);
           }
-          if (sec.key === 'header' || sec.key === 'topbar' || sec.key === 'footer' || sec.key === 'ticker') {
-            rules.push(`${sec.selector} button, ${sec.selector} a, ${sec.selector} nav { color: inherit; }`);
+
+          if (cfg.cardBgColor) {
+            const cardRgba = hexToRgba(cfg.cardBgColor, cfg.cardOpacity ?? 1);
+            rules.push(`${s} .bg-white, ${s} .bg-slate-50, ${s} [class*="bg-slate-50/"], ${s} [class*="bg-emerald-50/"] { background-color: ${cardRgba} !important; }`);
+          }
+
+          if (cfg.textColor) {
+            rules.push(`${s} :is(p, li, td, th, label):not(.text-white):not(.text-slate-200):not(.hero-gradient *):not([class*="bg-emerald-950"] *), ${s} :is(.text-slate-700, .text-slate-800, .text-slate-900):not(.hero-gradient *) { color: ${cfg.textColor} !important; }`);
+            if (['header', 'topbar', 'footer', 'ticker', 'ekosistem'].includes(sec.key)) {
+              rules.push(`${s} button:not(.bg-primary):not(.bg-amber-400), ${s} a, ${s} nav { color: ${cfg.textColor} !important; }`);
+            }
+          }
+
+          if (cfg.headingColor) {
+            rules.push(`${s} :is(.kmg-section-title, .text-primary-dark, h1, h2, h3, h4):not(.text-white):not(.hero-gradient *):not([class*="bg-emerald-950"] *) { color: ${cfg.headingColor} !important; }`);
+            if (['footer', 'ekosistem', 'hero'].includes(sec.key)) {
+              rules.push(`${s} :is(h1, h2, h3, h4) { color: ${cfg.headingColor} !important; }`);
+            }
+          }
+
+          if (cfg.mutedColor) {
+            rules.push(`${s} :is(.text-slate-400, .text-slate-500, .text-slate-600, .opacity-80, .opacity-85):not(.hero-gradient *) { color: ${cfg.mutedColor} !important; opacity: 1 !important; }`);
           }
         }
         if (highlightSelected && ui.adminLoggedIn && ui.adminTab === 7 && ui.vtSelectedSection === sec.key) {
-          rules.push(`${sec.selector} { outline: 2.5px dashed #c99722 !important; outline-offset: -2px !important; }`);
+          rules.push(`${s} { outline: 2.5px dashed #c99722 !important; outline-offset: -2px !important; }`);
         }
       });
       return rules.join('\n');
@@ -5389,6 +5436,10 @@ render();
       if (drawerValLabel && prop === 'opacity') drawerValLabel.textContent = Math.round(Number(val) * 100) + '%';
       const drawerBlurLabel = document.getElementById(`vtd-blur-val-${secKey}`);
       if (drawerBlurLabel && prop === 'blurPx') drawerBlurLabel.textContent = Number(val) + 'px';
+      const cardOpLabel = document.getElementById(`vt-cop-val-${secKey}`);
+      if (cardOpLabel && prop === 'cardOpacity') cardOpLabel.textContent = Math.round(Number(val) * 100) + '%';
+      const drawerCardOpLabel = document.getElementById(`vtd-cop-val-${secKey}`);
+      if (drawerCardOpLabel && prop === 'cardOpacity') drawerCardOpLabel.textContent = Math.round(Number(val) * 100) + '%';
       const cur = ov[secKey];
       const cssTxt = `${hexToRgba(cur.bgColor || '#ffffff', cur.opacity ?? 1)}${cur.blur ? ` • blur(${Number(cur.blurPx ?? 10)}px)` : ''}`;
       ['vt', 'vtd'].forEach((pfx) => {
@@ -5401,6 +5452,16 @@ render();
     function selectVtSection(secKey) {
       ui.vtSelectedSection = secKey;
       const meta = VT_SECTIONS.find((s) => s.key === secKey);
+      if (meta && meta.page && ui.previewPage !== meta.page) {
+        ui.previewPage = meta.page;
+        ui.previewScrollY = 0;
+        render();
+        setTimeout(() => {
+          applyVtOverrides();
+          if (meta.previewTarget) scrollPreviewToSection(meta.previewTarget);
+        }, 280);
+        return;
+      }
       applyVtOverrides();
       if (meta && meta.previewTarget) scrollPreviewToSection(meta.previewTarget);
       if (ui.adminTab === 7 || ui.vtDrawerOpen) render();
@@ -5504,6 +5565,7 @@ render();
       const pct = Math.round((Number(cfg.opacity ?? 1)) * 100);
       const blurPx = Number(cfg.blurPx ?? 10);
       const rgbaPreview = hexToRgba(cfg.bgColor || '#ffffff', cfg.opacity ?? 1);
+      const cardPct = Math.round((Number(cfg.cardOpacity ?? 1)) * 100);
 
       return `
       <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-3">
@@ -5520,7 +5582,7 @@ render();
 
         <div class="grid ${compact ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'} gap-3">
           <div>
-            <label class="block text-[10.5px] font-bold text-slate-700 mb-1">Warna Latar</label>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-1">Warna Latar Area / Section</label>
             <div class="flex items-center gap-1.5">
               <input type="color" value="${esc(cfg.bgColor || '#ffffff')}" oninput="updateVtOverride('${meta.key}', 'bgColor', this.value, false)" class="w-10 h-8 border rounded cursor-pointer bg-white" />
               <input type="text" value="${esc(cfg.bgColor || '#ffffff')}" onchange="updateVtOverride('${meta.key}', 'bgColor', this.value, true)" class="flex-1 border rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
@@ -5528,11 +5590,46 @@ render();
           </div>
 
           <div>
-            <label class="block text-[10.5px] font-bold text-slate-700 mb-1">Warna Teks</label>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-1">Warna Teks Utama</label>
             <div class="flex items-center gap-1.5">
               <input type="color" value="${esc(cfg.textColor || '#0f172a')}" oninput="updateVtOverride('${meta.key}', 'textColor', this.value, false)" class="w-10 h-8 border rounded cursor-pointer bg-white" />
               <input type="text" value="${esc(cfg.textColor || '#0f172a')}" onchange="updateVtOverride('${meta.key}', 'textColor', this.value, true)" class="flex-1 border rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
             </div>
+          </div>
+
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-1">Warna Judul (opsional)</label>
+            <div class="flex items-center gap-1.5">
+              <input type="color" value="${esc(cfg.headingColor || cfg.textColor || '#0f172a')}" oninput="updateVtOverride('${meta.key}', 'headingColor', this.value, false)" class="w-10 h-8 border rounded cursor-pointer bg-white" />
+              <input type="text" value="${esc(cfg.headingColor || '')}" placeholder="Otomatis" onchange="updateVtOverride('${meta.key}', 'headingColor', this.value, true)" class="flex-1 border rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+              ${cfg.headingColor ? `<button type="button" onclick="updateVtOverride('${meta.key}', 'headingColor', '', true)" title="Kembalikan otomatis" class="px-2 py-1 rounded border bg-white text-slate-500 hover:text-rose-600 font-bold">×</button>` : ''}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-1">Warna Teks Sekunder / Tanggal (opsional)</label>
+            <div class="flex items-center gap-1.5">
+              <input type="color" value="${esc(cfg.mutedColor || '#475569')}" oninput="updateVtOverride('${meta.key}', 'mutedColor', this.value, false)" class="w-10 h-8 border rounded cursor-pointer bg-white" />
+              <input type="text" value="${esc(cfg.mutedColor || '')}" placeholder="Otomatis" onchange="updateVtOverride('${meta.key}', 'mutedColor', this.value, true)" class="flex-1 border rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+              ${cfg.mutedColor ? `<button type="button" onclick="updateVtOverride('${meta.key}', 'mutedColor', '', true)" title="Kembalikan otomatis" class="px-2 py-1 rounded border bg-white text-slate-500 hover:text-rose-600 font-bold">×</button>` : ''}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-1">Warna Latar Kartu di Dalamnya (opsional)</label>
+            <div class="flex items-center gap-1.5">
+              <input type="color" value="${esc(cfg.cardBgColor || '#ffffff')}" oninput="updateVtOverride('${meta.key}', 'cardBgColor', this.value, false)" class="w-10 h-8 border rounded cursor-pointer bg-white" />
+              <input type="text" value="${esc(cfg.cardBgColor || '')}" placeholder="Bawaan" onchange="updateVtOverride('${meta.key}', 'cardBgColor', this.value, true)" class="flex-1 border rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+              ${cfg.cardBgColor ? `<button type="button" onclick="updateVtOverride('${meta.key}', 'cardBgColor', '', true)" title="Kembalikan bawaan" class="px-2 py-1 rounded border bg-white text-slate-500 hover:text-rose-600 font-bold">×</button>` : ''}
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[10.5px] font-bold text-slate-700 mb-1">
+              <span>Opasitas Kartu</span>
+              <span id="${compact ? 'vtd' : 'vt'}-cop-val-${meta.key}" class="font-mono text-primary">${cardPct}%</span>
+            </div>
+            <input type="range" min="0" max="1" step="0.02" value="${Number(cfg.cardOpacity ?? 1)}" ${cfg.cardBgColor ? '' : 'disabled'} oninput="updateVtOverride('${meta.key}', 'cardOpacity', Number(this.value), false)" class="w-full accent-emerald-700 ${cfg.cardBgColor ? 'cursor-pointer' : 'opacity-40'}" />
           </div>
         </div>
 
@@ -5639,7 +5736,7 @@ render();
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-primary font-bold text-[10.5px]">${activeItems}/${totalItems} Elemen Tampil</span>
-              <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[10.5px]">${customCount}/7 Gaya Kustom</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[10.5px]">${customCount}/${VT_SECTIONS.length} Gaya Kustom</span>
               <button type="button" onclick="toggleVtLiveDrawer()" class="px-3 py-1.5 rounded-xl bg-primary text-white font-bold text-[11px] inline-flex items-center gap-1.5 shadow-sm">${icon('panel-right-open', 'w-3.5 h-3.5 text-amber-300')} ${ui.vtDrawerOpen ? 'Tutup Panel Live' : 'Buka Panel Live'}</button>
             </div>
           </div>
@@ -5671,7 +5768,7 @@ render();
         <div class="bg-white rounded-2xl border p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
             <div>
-              <h4 class="font-extrabold text-sm text-primary-dark">2. Transparansi, Warna &amp; Efek Blur (7 Area Utama)</h4>
+              <h4 class="font-extrabold text-sm text-primary-dark">2. Transparansi, Warna &amp; Efek Blur (${VT_SECTIONS.length} Area &amp; Halaman)</h4>
               <p class="text-[11px] text-slate-500">Klik area untuk menyorot di preview, lalu geser opasitas atau aktifkan efek kaca buram (blur).</p>
             </div>
             <button type="button" onclick="confirmResetAllVtOverrides()" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Reset Semua Gaya</button>
