@@ -284,6 +284,22 @@
     @media print {
       #vt-live-drawer { display: none !important; }
     }
+    /* ===== MULTI-BAHASA (PIN HEADER & RTL ARAB) ===== */
+    #site-chrome-top { position: sticky; top: 0; z-index: 50; width: 100%; }
+    #lang-pin-wrapper { position: relative; }
+    #lang-pin-menu { inset-inline-end: 0; }
+    html[dir="rtl"] body { font-family: 'Amiri', 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    html[dir="rtl"] .marquee-track { direction: ltr; }
+    html[dir="rtl"] .font-mono,
+    html[dir="rtl"] [data-ltr] { direction: ltr; unicode-bidi: isolate; }
+
+    /* ===== PEMUTAR MUSIK LATAR (POJOK KIRI BAWAH) ===== */
+    @keyframes musicBar { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    .music-eq-bar { width: 2.5px; border-radius: 99px; background: #fcd34d; height: 5px; transition: height 0.2s; }
+    .music-playing .music-eq-bar:nth-child(1) { animation: musicBar 0.75s ease-in-out infinite; }
+    .music-playing .music-eq-bar:nth-child(2) { animation: musicBar 0.55s ease-in-out 0.15s infinite; }
+    .music-playing .music-eq-bar:nth-child(3) { animation: musicBar 0.85s ease-in-out 0.3s infinite; }
+    @media print { #floating-music-root, #lang-pin-wrapper { display: none !important; } }
   </style>
   <style id="vt-dynamic-styles"></style>
 </head>
@@ -301,6 +317,8 @@
 
   <!-- Tombol WhatsApp mengambang -->
   <div id="floating-wa-root" class="fixed bottom-5 right-5 z-40"></div>
+  <!-- Pemutar musik latar mengambang (pojok kiri bawah) -->
+  <div id="floating-music-root" class="fixed bottom-5 left-5 z-40"></div>
 
   <!-- Root modal umum -->
   <div id="modal-root" class="fixed inset-0 z-[150] hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"></div>
@@ -1521,6 +1539,20 @@ render();
         patternOpacity: 0.10,
         showGlobalPattern: true,
       },
+      music: {
+        enabled: true,
+        autoplay: true,
+        loop: true,
+        volume: 0.32,
+        preset: 'hijaz', // 'hijaz' | 'nahawand' | 'rast'
+        audioUrl: '',
+        title: 'Musik Latar Islami — Ar Rasyid',
+        showPlayer: true,
+      },
+      i18n: {
+        defaultLang: 'id', // 'id' | 'jv' | 'ar' | 'en'
+        pinInHeader: true,
+      },
       security: { adminPassword: 'admin123' },
     });
 
@@ -1567,6 +1599,8 @@ render();
       vtDrawerSide: 'right',
       vtDrawerCompact: false,
       vtDrawerTab: 'checklist',
+      lang: 'id',
+      langMenuOpen: false,
     };
 
     // =========================================================================
@@ -2307,28 +2341,33 @@ render();
       const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
       const b = siteConfig.brand || DEFAULT_SITE_CONFIG.brand;
       const showAdm = b.showAdminInHeader !== false;
-      const todayLabel = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+      const todayLabel = typeof formatTodayLocalized === 'function'
+        ? formatTodayLocalized()
+        : new Date().toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
       const topInfo = b.topBarText || b.slogan || '';
+      const hasTopBar = b.showTopBar !== false;
+      const pinWidget = (variant) => (typeof renderLangPinWidget === 'function' ? renderLangPinWidget(variant) : '');
 
       return `
-      ${b.showTopBar !== false ? `
+      <div id="site-chrome-top">
+      ${hasTopBar ? `
       <!-- Top institutional bar (slim) ala kemenag.go.id -->
-      <div data-vt="topbar" class="text-emerald-100/90 text-[11px] border-b border-[#c99722]/40" style="background:var(--primary-dark);">
+      <div data-vt="topbar" class="relative z-20 text-emerald-100/90 text-[11px] border-b border-[#c99722]/40" style="background:var(--primary-dark);">
         <div class="site-container px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between gap-2">
           <div class="flex items-center gap-3 min-w-0 truncate">
             <span class="inline-flex items-center gap-1.5 font-semibold text-amber-300 shrink-0">${icon('landmark', 'w-3.5 h-3.5')} ${esc(b.subname || 'Cirebon')}</span>
             ${topInfo ? `<span class="hidden sm:inline opacity-60">|</span><span class="hidden sm:inline truncate">${esc(topInfo)}</span>` : ''}
           </div>
-          <div class="flex items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2.5 shrink-0">
             ${b.showTopBarDate !== false ? `<span class="hidden md:inline opacity-85">${esc(todayLabel)}</span>` : ''}
-            <span class="px-2 py-0.5 rounded bg-white/10 text-amber-200 font-semibold text-[10px]">ID</span>
+            ${pinWidget('topbar')}
           </div>
         </div>
       </div>` : ''}
 
       ${b.showHeader !== false ? `
       <!-- Main sticky navbar -->
-      <header data-vt="header" class="sticky top-0 z-50 w-full border-b border-slate-200/90 shadow-sm ${t.headerBlur !== false ? 'backdrop-blur-md' : ''}" style="background:${esc(t.headerBg || 'rgba(255,255,255,0.97)')}; color:${esc(t.headerText || '#0f172a')};">
+      <header data-vt="header" class="relative z-10 w-full border-b border-slate-200/90 shadow-sm ${t.headerBlur !== false ? 'backdrop-blur-md' : ''}" style="background:${esc(t.headerBg || 'rgba(255,255,255,0.97)')}; color:${esc(t.headerText || '#0f172a')};">
         <div class="site-container px-4 sm:px-6 lg:px-8 h-[64px] flex items-center justify-between gap-3">
           <button type="button" onclick="goHome()" class="flex items-center gap-2.5 text-left min-w-0 shrink-0 focus:outline-none">
             ${renderLogoSvg(38)}
@@ -2346,6 +2385,7 @@ render();
           </nav>
 
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            ${!hasTopBar ? pinWidget('header') : ''}
             <button type="button" onclick="openGlobalSearchModal()" title="Cari di Portal" aria-label="Cari di Portal" class="w-9 h-9 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-primary hover:border-primary/40 flex items-center justify-center transition">
               ${icon('search', 'w-4 h-4')}
             </button>
@@ -2370,7 +2410,8 @@ render();
               ${icon('clipboard-list', 'w-4 h-4 text-amber-300')} Daftar Santri Online
             </button>
           </div>` : ''}
-      </header>` : ''}`;
+      </header>` : ''}
+      </div>`;
     }
 
     /** 1. Hero & Grid "Yuk, Manfaatkan Layanan!" persis pola utama kemenag.go.id */
@@ -3159,7 +3200,7 @@ render();
             </div>
           </div>
         </section>
-        <div class="bg-white border-b border-slate-200 sticky top-[64px] z-30 shadow-sm">
+        <div class="bg-white border-b border-slate-200 sticky ${(siteConfig.brand?.showTopBar !== false && siteConfig.brand?.showHeader !== false) ? 'top-[96px]' : (siteConfig.brand?.showTopBar !== false ? 'top-[32px]' : 'top-[64px]')} z-30 shadow-sm">
           <div class="site-container px-4 sm:px-6 lg:px-8 flex overflow-x-auto gap-1.5 py-2 no-scrollbar">
             ${tabs.map((t) => `<button type="button" onclick="ui.programTab='${t.id}'; render();" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${ui.programTab === t.id ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-emerald-50 hover:text-primary'}">${icon(t.icon, 'w-4 h-4')} ${esc(t.label)}</button>`).join('')}
           </div>
@@ -3559,6 +3600,9 @@ render();
     .marquee-track { display:inline-flex; align-items:center; width:max-content; animation:kmgMarquee var(--ticker-speed,32s) linear infinite; }
     .no-scrollbar::-webkit-scrollbar { display:none; }
     .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+    #site-chrome-top { position:sticky; top:0; z-index:50; width:100%; }
+    #lang-pin-wrapper { position:relative; }
+    #lang-pin-menu { inset-inline-end:0; }
   </style>
   <style id="pv-vars-css"></style>
   <style id="pv-vt-styles"></style>
@@ -3596,6 +3640,8 @@ render();
     function cycleKamus(){ pvToast('Mode Preview — navigasi kamus interaktif'); }
     function copyToClipboard(){ pvToast('Disalin (Mode Preview)'); }
     function submitProgramRegistration(e){ e.preventDefault(); pvToast('Mode Preview — pengiriman formulir dinonaktifkan'); }
+    function toggleLangMenu(ev){ if(ev) ev.stopPropagation(); pvToast('Mode Preview — dropdown Multi Bahasa (ID / JV / AR / EN)'); }
+    function setLanguage(){ pvToast('Mode Preview — pergantian bahasa aktif di web utama'); }
   <\/script>
 </body>
 </html>`;
@@ -4052,6 +4098,7 @@ render();
             </div>
           </div>
         </div>
+        ${typeof renderAdminMusicAndLangCard === 'function' ? renderAdminMusicAndLangCard() : ''}
       </div>`;
     }
 
@@ -5165,8 +5212,14 @@ render();
       } else {
         appEl.innerHTML = `${renderHeader()}<main id="main-content" class="flex-1">${renderHomePage()}</main>${renderFooter()}`;
       }
+      document.documentElement.setAttribute('dir', ui.view === 'admin' ? 'ltr' : (typeof getLangMeta === 'function' ? getLangMeta(ui.lang).dir : 'ltr'));
       renderFloatingWa();
+      if (typeof renderFloatingMusic === 'function') renderFloatingMusic();
       if (typeof renderVtLiveDrawer === 'function') renderVtLiveDrawer();
+      if (typeof applyI18nToDom === 'function') {
+        applyI18nToDom(appEl);
+        applyI18nToDom(document.getElementById('floating-wa-root'));
+      }
       refreshIcons();
       updateCloudSignalBadges();
       if (ui.view === 'admin' && ui.adminLoggedIn && ui.adminPreviewLayout !== 'hidden') {
@@ -5192,7 +5245,9 @@ render();
 
     window.onload = async function () {
       try { await loadConfigFromSupabase(); } catch (err) { siteConfig = deepClone(DEFAULT_SITE_CONFIG); registrations = deepClone(SAMPLE_REGISTRATIONS); }
+      if (typeof initI18n === 'function') initI18n();
       render();
+      if (typeof initBgMusic === 'function') initBgMusic();
       initRealtimeSubscription();
       startRealtimePollingFallback();
       const h = String(window.location.hash || '').toLowerCase();
@@ -6216,6 +6271,509 @@ render();
           </div>
 
           ${renderVtStyleEditorCard(selectedKey, false)}
+        </div>
+      </div>`;
+    }
+
+
+    // =========================================================================
+    // BAGIAN 11: MULTI BAHASA (ID / JV / AR RTL / EN) & MUSIK LATAR ISLAMI
+    // =========================================================================
+    const STORAGE_KEY_LANG = 'arRasyid_lang_v1';
+    const LANG_LIST = [
+      { code: 'id', short: 'ID', name: 'Bahasa Indonesia', sub: 'Indonesia', dir: 'ltr', locale: 'id-ID', color: '#dc2626' },
+      { code: 'jv', short: 'JV', name: 'Basa Jawa', sub: 'Krama Alus', dir: 'ltr', locale: 'id-ID', color: '#d97706' },
+      { code: 'ar', short: 'AR', name: 'العربية', sub: 'Arabic (RTL)', dir: 'rtl', locale: 'ar-SA', color: '#059669' },
+      { code: 'en', short: 'EN', name: 'English', sub: 'International', dir: 'ltr', locale: 'en-US', color: '#2563eb' },
+    ];
+
+    const I18N_MAP = {
+      'Beranda': { jv: 'Kaca Ngajeng', ar: 'الرئيسية', en: 'Home' },
+      'Berita': { jv: 'Pawarta', ar: 'الأخبار', en: 'News' },
+      'Profil': { jv: 'Profil', ar: 'الملف', en: 'Profile' },
+      'Layanan': { jv: 'Layanan', ar: 'الخدمات', en: 'Services' },
+      'Informasi': { jv: 'Informasi', ar: 'المعلومات', en: 'Information' },
+      'Artikel': { jv: 'Artikel', ar: 'المقالات', en: 'Articles' },
+      'Video': { jv: 'Video', ar: 'الفيديو', en: 'Video' },
+      'Kontak': { jv: 'Kontak', ar: 'اتصل بنا', en: 'Contact' },
+      'Lewati ke konten utama': { jv: 'Lumpati dhateng isi utama', ar: 'الانتقال إلى المحتوى الرئيسي', en: 'Skip to main content' },
+      'Kabupaten Cirebon': { jv: 'Kabupatèn Cirebon', ar: 'مقاطعة شيريبون', en: 'Cirebon Regency' },
+      'Dakwah • Pendidikan • Sosial • Kemanusiaan': {
+        jv: 'Dakwah • Pendidikan • Sosial • Kamanungsan',
+        ar: 'الدعوة • التعليم • العمل الاجتماعي • الإنسانية',
+        en: 'Da’wah • Education • Social • Humanity',
+      },
+      'Portal Layanan Digital Terpadu': {
+        jv: 'Portal Layanan Digital Manunggal',
+        ar: 'بوابة الخدمات الرقمية المتكاملة',
+        en: 'Integrated Digital Service Portal',
+      },
+      'Yuk, Manfaatkan Layanan Yayasan Ar Rasyid!': {
+        jv: 'Mangga, Migunakaken Layanan Yayasan Ar Rasyid!',
+        ar: 'هيا استفد من خدمات مؤسسة الرشيد!',
+        en: 'Explore Yayasan Ar Rasyid Services!',
+      },
+      'Beragam layanan pendidikan Qur’ani, dakwah, administrasi santri, dan sosial kemanusiaan hadir lebih dekat, mudah diakses, dan memberi dampak nyata bagi masyarakat.': {
+        jv: 'Manéka layanan pendidikan Qur’ani, dakwah, administrasi santri, lan sosial kamanungsan sampun cumawis langkung caket, gampil dipun-akses, saha migunani tumrap masyarakat.',
+        ar: 'تتوفر خدمات التعليم القرآني والدعوة وإدارة الطلاب والعمل الاجتماعي والإنساني بشكل أقرب وأسهل وصولاً وأكثر أثراً في المجتمع.',
+        en: 'Qur’anic education, da’wah, student administration, and humanitarian social services—closer, easier to access, and impactful for the community.',
+      },
+      'Layanan Unggulan': { jv: 'Layanan Unggulan', ar: 'الخدمات المميزة', en: 'Featured Services' },
+      'Semua Layanan': { jv: 'Sedaya Layanan', ar: 'جميع الخدمات', en: 'All Services' },
+      'Pendaftaran Santri': { jv: 'Pendhaftaran Santri', ar: 'تسجيل الطلاب', en: 'Student Registration' },
+      'Rapor & Tahfidz MDTU': { jv: 'Raport & Tahfidz MDTU', ar: 'تقرير وتحفيظ المدرسة', en: 'MDTU Report & Tahfidz' },
+      'Kendali Mengaji TPQ': { jv: 'Kendhali Ngaji TPQ', ar: 'متابعة تلاوة TPQ', en: 'TPQ Recitation Log' },
+      'Cek Status Daftar': { jv: 'Priksa Status Daftar', ar: 'تحقق من حالة التسجيل', en: 'Check Status' },
+      'Kalkulator Zakat': { jv: 'Kalkulator Zakat', ar: 'حاسبة الزكاة', en: 'Zakat Calculator' },
+      'Jadwal Kajian Rutin': { jv: 'Jadwal Pengaosan Rutin', ar: 'جدول الدروس الدورية', en: 'Study Schedule' },
+      'Portal Diniyah Kemenag': { jv: 'Portal Diniyah Kemenag', ar: 'بوابة المدارس الدينية', en: 'Ministry Religious Portal' },
+      "Al-Qur'an Digital": { jv: "Al-Qur'an Digital", ar: 'القرآن الكريم الرقمي', en: 'Digital Qur’an' },
+      'Daftar Santri Baru': { jv: 'Daftar Santri Énggal', ar: 'تسجيل طلاب جدد', en: 'New Student Registration' },
+      'Daftar Santri Online': { jv: 'Daftar Santri Daring', ar: 'التسجيل عبر الإنترنت', en: 'Online Registration' },
+      'Cek Status': { jv: 'Priksa Status', ar: 'تحقق من الحالة', en: 'Check Status' },
+      'Indeks & Capaian': { jv: 'Indèks & Capaian', ar: 'المؤشرات والإنجازات', en: 'Metrics & Milestones' },
+      'Santri Aktif TPQ & MDTU': { jv: 'Santri Aktif TPQ & MDTU', ar: 'الطلاب النشطون', en: 'Active TPQ & MDTU Students' },
+      'Tingkat Kehadiran Santri': { jv: 'Tingkat Rawuh Santri', ar: 'نسبة حضور الطلاب', en: 'Student Attendance Rate' },
+      'Tenaga Pengajar / Asatidz': { jv: 'Guru / Asatidz', ar: 'المعلمون والأساتذة', en: 'Teachers / Educators' },
+      'Kepuasan Wali Santri': { jv: 'Kepuasan Wali Santri', ar: 'رضا أولياء الأمور', en: 'Parent Satisfaction' },
+      'Program Sosial & Santunan': { jv: 'Program Sosial & Santunan', ar: 'البرامج الاجتماعية', en: 'Social & Charity Programs' },
+      'Penyaluran ZISWAF Amanah': { jv: 'Penyaluran ZISWAF Amanah', ar: 'توزيع الزكاة والوقف بأمانة', en: 'Trusted ZISWAF Distribution' },
+      'Tahun Khidmah Berdiri': { jv: 'Warsa Ngabdi Madeg', ar: 'سنة التأسيس والخدمة', en: 'Established Year' },
+      'Pesan & Arahan': { jv: 'Pesen & Arah', ar: 'رسائل وتوجيهات', en: 'Messages & Direction' },
+      'Pojok Pimpinan': { jv: 'Pojok Pimpinan', ar: 'زاوية القيادة', en: 'Leadership Corner' },
+      'Profil Pimpinan': { jv: 'Profil Pimpinan', ar: 'ملف القيادة', en: 'Leadership Profile' },
+      'Berita Terkini': { jv: 'Pawarta Énggal', ar: 'آخر الأخبار', en: 'Latest News' },
+      'Terkini': { jv: 'Énggal', ar: 'الأحدث', en: 'Latest' },
+      'Dokumen': { jv: 'Dhokumèn', ar: 'وثائق', en: 'Documents' },
+      'Terpopuler': { jv: 'Paling Misuwur', ar: 'الأكثر قراءة', en: 'Most Popular' },
+      'Semua': { jv: 'Sedaya', ar: 'الكل', en: 'All' },
+      'Layanan & Pilar Utama Yayasan': { jv: 'Layanan & Pilar Utama Yayasan', ar: 'الخدمات والركائز الأساسية', en: 'Core Programs & Pillars' },
+      'Tentang Yayasan Ar Rasyid Cirebon': { jv: 'Babagan Yayasan Ar Rasyid Cirebon', ar: 'عن مؤسسة الرشيد شيريبون', en: 'About Yayasan Ar Rasyid Cirebon' },
+      'Sekretariat, Peta Lokasi & Rekening ZISWAF': { jv: 'Sekretariat, Peta Lokasi & Rekening ZISWAF', ar: 'الأمانة والخريطة وحسابات التبرع', en: 'Secretariat, Map & Donation Accounts' },
+      'Unit & Program': { jv: 'Unit & Program', ar: 'الوحدات والبرامج', en: 'Units & Programs' },
+      'Informasi & Layanan': { jv: 'Informasi & Layanan', ar: 'المعلومات والخدمات', en: 'Information & Services' },
+      'Ikuti Kami': { jv: 'Tututi Kula', ar: 'تابعنا', en: 'Follow Us' },
+      'Tentang Kami': { jv: 'Babagan Kula', ar: 'من نحن', en: 'About Us' },
+      'Pendaftaran Online (PPDB)': { jv: 'Pendhaftaran Daring (PPDB)', ar: 'التسجيل عبر الإنترنت', en: 'Online Registration (PPDB)' },
+      'Cek Status Pendaftaran': { jv: 'Priksa Status Pendhaftaran', ar: 'تحقق من حالة التسجيل', en: 'Check Registration Status' },
+      'Kamus Keagamaan': { jv: 'Kamus Keagamaan', ar: 'القاموس الديني', en: 'Religious Glossary' },
+      'Mode Pemeliharaan': { jv: 'Mode Pangopènan', ar: 'وضع الصيانة', en: 'Maintenance Mode' },
+      'Website Sedang Dalam Perawatan': { jv: 'Website Saweg Dipun-openi', ar: 'الموقع قيد الصيانة', en: 'Website Under Maintenance' },
+      'WhatsApp Center': { jv: 'Layanan WhatsApp', ar: 'مركز واتساب', en: 'WhatsApp Center' },
+      'Admin CMS': { jv: 'Admin CMS', ar: 'لوحة التحكم', en: 'Admin CMS' },
+      'Cari di Portal': { jv: 'Padosi wonten Portal', ar: 'ابحث في البوابة', en: 'Search Portal' },
+      'Musik Latar Islami — Ar Rasyid': { jv: 'Musik Latar Islami — Ar Rasyid', ar: 'موسيقى خلفية إسلامية — الرشيد', en: 'Islamic Background Music — Ar Rasyid' },
+      'Putar Musik': { jv: 'Puter Musik', ar: 'تشغيل الموسيقى', en: 'Play Music' },
+      'Jeda Musik': { jv: 'Lèrèni Musik', ar: 'إيقاف مؤقت', en: 'Pause Music' },
+      'Ketuk untuk putar musik': { jv: 'Tutul kanggé muter musik', ar: 'اضغط لتشغيل الموسيقى', en: 'Tap to play music' },
+      'Pilih Bahasa': { jv: 'Pilih Basa', ar: 'اختر اللغة', en: 'Select Language' },
+    };
+
+    function ensureI18nCfg() {
+      if (!siteConfig.i18n || typeof siteConfig.i18n !== 'object') {
+        siteConfig.i18n = { defaultLang: 'id', pinInHeader: true };
+      }
+      return siteConfig.i18n;
+    }
+
+    function ensureMusicCfg() {
+      if (!siteConfig.music || typeof siteConfig.music !== 'object') {
+        siteConfig.music = {
+          enabled: true, autoplay: true, loop: true, volume: 0.32,
+          preset: 'hijaz', audioUrl: '', title: 'Musik Latar Islami — Ar Rasyid', showPlayer: true,
+        };
+      }
+      return siteConfig.music;
+    }
+
+    function getLangMeta(code = ui.lang) {
+      return LANG_LIST.find((l) => l.code === code) || LANG_LIST[0];
+    }
+
+    function tx(str) {
+      if (!str || ui.lang === 'id') return str;
+      const hit = I18N_MAP[String(str).trim()];
+      return (hit && hit[ui.lang]) ? hit[ui.lang] : str;
+    }
+
+    function formatTodayLocalized() {
+      const meta = getLangMeta();
+      const now = new Date();
+      if (ui.lang === 'jv') {
+        const days = ['Ngahad', 'Senèn', 'Selasa', 'Rebo', 'Kemis', 'Jemuwah', 'Setu'];
+        const months = ['Januari', 'Fébruari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'Sèptèmber', 'Oktober', 'Novèmber', 'Dhésèmber'];
+        return `${days[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+      }
+      try {
+        return now.toLocaleDateString(meta.locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+      } catch (e) {
+        return now.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+      }
+    }
+
+    function initI18n() {
+      let saved = '';
+      try { saved = localStorage.getItem(STORAGE_KEY_LANG) || ''; } catch (e) {}
+      const def = ensureI18nCfg().defaultLang || 'id';
+      ui.lang = LANG_LIST.some((l) => l.code === saved) ? saved : def;
+      const meta = getLangMeta(ui.lang);
+      document.documentElement.setAttribute('lang', meta.code);
+      document.documentElement.setAttribute('dir', ui.view === 'admin' ? 'ltr' : meta.dir);
+    }
+
+    function setLanguage(code) {
+      if (!LANG_LIST.some((l) => l.code === code)) return;
+      ui.lang = code;
+      ui.langMenuOpen = false;
+      try { localStorage.setItem(STORAGE_KEY_LANG, code); } catch (e) {}
+      const meta = getLangMeta(code);
+      document.documentElement.setAttribute('lang', meta.code);
+      document.documentElement.setAttribute('dir', ui.view === 'admin' ? 'ltr' : meta.dir);
+      render();
+      showToast(`${meta.name} (${meta.short})`, 'info');
+    }
+
+    function toggleLangMenu(ev) {
+      if (ev) ev.stopPropagation();
+      ui.langMenuOpen = !ui.langMenuOpen;
+      const menu = document.getElementById('lang-pin-menu');
+      if (menu) menu.classList.toggle('hidden', !ui.langMenuOpen);
+      refreshIcons();
+    }
+
+    function renderLangPinWidget(variant = 'topbar') {
+      if (ensureI18nCfg().pinInHeader === false) return '';
+      const cur = getLangMeta(ui.lang);
+      const btnCls = variant === 'topbar'
+        ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-amber-300/50 text-amber-200 font-bold text-[10.5px] transition shadow-sm'
+        : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-primary-dark font-bold text-[11px] transition';
+
+      return `
+      <div id="lang-pin-wrapper" data-no-i18n class="relative shrink-0">
+        <button type="button" onclick="toggleLangMenu(event)" title="${esc(tx('Pilih Bahasa'))}" aria-label="${esc(tx('Pilih Bahasa'))}" class="${btnCls}">
+          ${icon('pin', 'w-3 h-3 text-amber-400 shrink-0')}
+          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${cur.color}"></span>
+          <span>${cur.short}</span>
+          ${icon('chevron-down', 'w-3 h-3 opacity-80 shrink-0')}
+        </button>
+        <div id="lang-pin-menu" class="${ui.langMenuOpen ? '' : 'hidden'} absolute top-full mt-1.5 w-48 rounded-xl bg-white border border-slate-200 shadow-2xl py-1.5 z-[120] text-slate-800">
+          <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 flex items-center gap-1.5">
+            ${icon('globe', 'w-3 h-3 text-primary')} <span>${esc(tx('Pilih Bahasa'))}</span>
+          </div>
+          ${LANG_LIST.map((l) => {
+            const active = l.code === ui.lang;
+            return `
+            <button type="button" onclick="setLanguage('${l.code}')" class="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition ${active ? 'bg-emerald-50 text-primary font-bold' : 'hover:bg-slate-50'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold text-white shrink-0" style="background:${l.color}">${l.short}</span>
+                <div class="min-w-0 leading-tight">
+                  <div class="truncate">${esc(l.name)}</div>
+                  <div class="text-[9.5px] text-slate-400 font-medium">${esc(l.sub)}</div>
+                </div>
+              </div>
+              ${active ? icon('check', 'w-3.5 h-3.5 text-primary shrink-0') : ''}
+            </button>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    function applyI18nToDom(rootEl) {
+      if (!rootEl || ui.view === 'admin' || ui.lang === 'id') return;
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          const tag = p.tagName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'CODE' || tag === 'PRE') {
+            return NodeFilter.FILTER_REJECT;
+          }
+          if (p.closest('[data-no-i18n]')) return NodeFilter.FILTER_REJECT;
+          return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        },
+      });
+      let n;
+      while ((n = walker.nextNode())) {
+        const raw = n.nodeValue;
+        const trimmed = raw.trim();
+        const entry = I18N_MAP[trimmed];
+        if (entry && entry[ui.lang]) n.nodeValue = raw.replace(trimmed, entry[ui.lang]);
+      }
+      rootEl.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => {
+        if (el.closest('[data-no-i18n]')) return;
+        ['placeholder', 'title', 'aria-label'].forEach((attr) => {
+          const val = el.getAttribute(attr);
+          if (val && I18N_MAP[val.trim()]?.[ui.lang]) el.setAttribute(attr, I18N_MAP[val.trim()][ui.lang]);
+        });
+      });
+    }
+
+    document.addEventListener('click', (ev) => {
+      if (ui.langMenuOpen && !ev.target.closest('#lang-pin-wrapper')) {
+        ui.langMenuOpen = false;
+        const menu = document.getElementById('lang-pin-menu');
+        if (menu) menu.classList.add('hidden');
+      }
+    });
+
+    // --- Mesin Musik Latar Islami (Web Audio Synth + URL MP3/OGG) ---
+    const musicState = {
+      playing: false,
+      muted: false,
+      waitingGesture: false,
+      expanded: false,
+      volume: 0.32,
+      audioEl: null,
+      ctx: null,
+      masterGain: null,
+      stepTimer: null,
+      noteIdx: 0,
+      gestureBound: false,
+    };
+
+    const MUSIC_SCALES = {
+      hijaz:    [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 523.25, 587.33],
+      nahawand: [261.63, 293.66, 311.13, 349.23, 392.00, 415.30, 493.88, 523.25],
+      rast:     [293.66, 329.63, 369.99, 392.00, 440.00, 493.88, 523.25, 587.33],
+    };
+
+    function getMusicCfg() { return ensureMusicCfg(); }
+
+    function ensureAudioContext() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!musicState.ctx) {
+        musicState.ctx = new AC();
+        musicState.masterGain = musicState.ctx.createGain();
+        musicState.masterGain.gain.value = musicState.muted ? 0 : musicState.volume;
+        musicState.masterGain.connect(musicState.ctx.destination);
+      }
+      return musicState.ctx;
+    }
+
+    function playSynthStep() {
+      if (!musicState.playing || !musicState.ctx || !musicState.masterGain) return;
+      const cfg = getMusicCfg();
+      const scale = MUSIC_SCALES[cfg.preset] || MUSIC_SCALES.hijaz;
+      const pattern = [0, 2, 4, 3, 2, 1, 0, 4, 5, 4, 2, 3, 4, 6, 4, 2];
+      const now = musicState.ctx.currentTime;
+      const freq = scale[pattern[musicState.noteIdx % pattern.length]];
+
+      const osc = musicState.ctx.createOscillator();
+      const filt = musicState.ctx.createBiquadFilter();
+      const env = musicState.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(980, now);
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(0.22, now + 0.08);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+      osc.connect(filt); filt.connect(env); env.connect(musicState.masterGain);
+      osc.start(now); osc.stop(now + 1.6);
+
+      if (musicState.noteIdx % 4 === 0) {
+        const pad = musicState.ctx.createOscillator();
+        const padGain = musicState.ctx.createGain();
+        pad.type = 'sine';
+        pad.frequency.setValueAtTime(scale[0] / 2, now);
+        padGain.gain.setValueAtTime(0.0001, now);
+        padGain.gain.linearRampToValueAtTime(0.16, now + 0.9);
+        padGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+        pad.connect(padGain); padGain.connect(musicState.masterGain);
+        pad.start(now); pad.stop(now + 4.5);
+      }
+      musicState.noteIdx++;
+    }
+
+    function stopSynthLoop() {
+      if (musicState.stepTimer) { clearInterval(musicState.stepTimer); musicState.stepTimer = null; }
+    }
+
+    function startBgMusic(fromUserGesture = false, allowWhenDisabled = false) {
+      const cfg = getMusicCfg();
+      if (!cfg.enabled && !allowWhenDisabled) return;
+      musicState.volume = Math.max(0, Math.min(1, Number(cfg.volume ?? 0.32)));
+      const customUrl = String(cfg.audioUrl || '').trim();
+
+      if (customUrl) {
+        stopSynthLoop();
+        if (!musicState.audioEl || musicState.audioEl.dataset.src !== customUrl) {
+          if (musicState.audioEl) musicState.audioEl.pause();
+          musicState.audioEl = new Audio(customUrl);
+          musicState.audioEl.dataset.src = customUrl;
+          musicState.audioEl.loop = cfg.loop !== false;
+        }
+        musicState.audioEl.loop = cfg.loop !== false;
+        musicState.audioEl.volume = musicState.muted ? 0 : musicState.volume;
+        musicState.audioEl.play().then(() => {
+          musicState.playing = true;
+          musicState.waitingGesture = false;
+          renderFloatingMusic();
+        }).catch(() => {
+          musicState.playing = false;
+          musicState.waitingGesture = true;
+          if (!fromUserGesture) bindFirstGestureUnlock();
+          renderFloatingMusic();
+        });
+        return;
+      }
+
+      if (musicState.audioEl) { musicState.audioEl.pause(); musicState.audioEl = null; }
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const go = () => {
+        musicState.playing = true;
+        musicState.waitingGesture = false;
+        if (musicState.masterGain) musicState.masterGain.gain.value = musicState.muted ? 0 : musicState.volume;
+        stopSynthLoop();
+        playSynthStep();
+        musicState.stepTimer = setInterval(playSynthStep, 1150);
+        renderFloatingMusic();
+      };
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          if (ctx.state === 'running') go();
+          else { musicState.waitingGesture = true; bindFirstGestureUnlock(); renderFloatingMusic(); }
+        }).catch(() => { musicState.waitingGesture = true; bindFirstGestureUnlock(); renderFloatingMusic(); });
+      } else {
+        go();
+      }
+    }
+
+    function pauseBgMusic() {
+      musicState.playing = false;
+      musicState.waitingGesture = false;
+      stopSynthLoop();
+      if (musicState.audioEl) musicState.audioEl.pause();
+      renderFloatingMusic();
+    }
+
+    function toggleBgMusic(allowWhenDisabled = false) {
+      if (musicState.playing) pauseBgMusic();
+      else startBgMusic(true, allowWhenDisabled);
+    }
+
+    function setMusicVolume(val) {
+      musicState.volume = Math.max(0, Math.min(1, Number(val)));
+      musicState.muted = musicState.volume === 0;
+      ensureMusicCfg().volume = musicState.volume;
+      const lbl = document.getElementById('admin-music-vol-lbl');
+      if (lbl) lbl.textContent = `${Math.round(musicState.volume * 100)}%`;
+      if (musicState.audioEl) musicState.audioEl.volume = musicState.muted ? 0 : musicState.volume;
+      if (musicState.masterGain && musicState.ctx) {
+        musicState.masterGain.gain.setTargetAtTime(musicState.muted ? 0 : musicState.volume, musicState.ctx.currentTime, 0.05);
+      }
+    }
+
+    function bindFirstGestureUnlock() {
+      if (musicState.gestureBound) return;
+      musicState.gestureBound = true;
+      const handler = (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('#floating-music-root')) return;
+        document.removeEventListener('pointerdown', handler);
+        document.removeEventListener('keydown', handler);
+        musicState.gestureBound = false;
+        if (musicState.waitingGesture && getMusicCfg().autoplay && ui.view !== 'admin') {
+          startBgMusic(true);
+        }
+      };
+      document.addEventListener('pointerdown', handler, { once: true });
+      document.addEventListener('keydown', handler, { once: true });
+    }
+
+    function initBgMusic() {
+      const cfg = getMusicCfg();
+      musicState.volume = Math.max(0, Math.min(1, Number(cfg.volume ?? 0.32)));
+      if (cfg.enabled && cfg.autoplay && ui.view !== 'admin') startBgMusic(false);
+      renderFloatingMusic();
+    }
+
+    function renderFloatingMusic() {
+      const root = document.getElementById('floating-music-root');
+      if (!root) return;
+      const cfg = getMusicCfg();
+      if (!cfg.enabled || cfg.showPlayer === false || ui.view === 'admin') { root.innerHTML = ''; return; }
+      root.innerHTML = `
+      <div data-no-i18n class="flex items-center gap-2 ${musicState.playing ? 'music-playing' : ''}">
+        <button type="button" onclick="toggleBgMusic()" title="${esc(tx(musicState.playing ? 'Jeda Musik' : 'Putar Musik'))}" aria-label="${esc(tx(musicState.playing ? 'Jeda Musik' : 'Putar Musik'))}"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#063d23]/95 hover:bg-[#0a5c36] text-white border-2 border-[#c99722] shadow-xl backdrop-blur-sm transition hover:scale-105">
+          <span class="flex items-end gap-[2px] h-3.5 w-3 justify-center">
+            <span class="music-eq-bar"></span><span class="music-eq-bar"></span><span class="music-eq-bar"></span>
+          </span>
+          ${icon(musicState.playing ? 'pause' : 'volume-2', 'w-4 h-4 text-amber-300')}
+          <span class="hidden sm:inline text-[11px] font-bold whitespace-nowrap">${esc(musicState.waitingGesture ? tx('Ketuk untuk putar musik') : tx(musicState.playing ? 'Jeda Musik' : 'Putar Musik'))}</span>
+        </button>
+        <button type="button" onclick="musicState.expanded=!musicState.expanded; renderFloatingMusic();" title="Volume" class="w-8 h-8 rounded-full bg-white/95 border border-slate-300 shadow-lg flex items-center justify-center text-primary-dark hover:bg-emerald-50">
+          ${icon('sliders-horizontal', 'w-3.5 h-3.5')}
+        </button>
+        ${musicState.expanded ? `
+          <div class="bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-2xl px-3 py-2 flex items-center gap-2 text-[11px]">
+            <span class="font-bold text-primary-dark hidden md:inline max-w-[140px] truncate">${esc(tx(cfg.title))}</span>
+            <input type="range" min="0" max="1" step="0.02" value="${musicState.volume}" oninput="setMusicVolume(this.value)" class="w-20 accent-emerald-700" />
+          </div>` : ''}
+      </div>`;
+      refreshIcons();
+    }
+
+    // --- Kartu Kontrol Musik Latar & Multi Bahasa di Admin CMS Tab 1 ---
+    function renderAdminMusicAndLangCard() {
+      const m = ensureMusicCfg();
+      const lg = ensureI18nCfg();
+      return `
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-primary-dark inline-flex items-center gap-1.5">${icon('music', 'w-4 h-4 text-primary')} Musik Latar Otomatis</h3>
+            <button type="button" onclick="toggleBgMusic(true); render();" class="px-3 py-1.5 rounded-lg ${musicState.playing ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-primary text-white'} font-bold inline-flex items-center gap-1">
+              ${icon(musicState.playing ? 'pause' : 'play', 'w-3.5 h-3.5')} ${musicState.playing ? 'Hentikan Tes' : 'Tes Putar'}
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${m.enabled !== false ? 'checked' : ''} onchange="ensureMusicCfg().enabled=this.checked; if(!this.checked) pauseBgMusic(); markDirty(false);" /> Aktifkan Musik</label>
+            <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${m.autoplay !== false ? 'checked' : ''} onchange="ensureMusicCfg().autoplay=this.checked; markDirty(false);" /> Putar Otomatis</label>
+            <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${m.showPlayer !== false ? 'checked' : ''} onchange="ensureMusicCfg().showPlayer=this.checked; markDirty(false);" /> Tampilkan Mini-Player</label>
+            <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${m.loop !== false ? 'checked' : ''} onchange="ensureMusicCfg().loop=this.checked; markDirty(false);" /> Ulangi Terus (Loop)</label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t">
+            <div>
+              <label class="font-bold">Preset Instrumen Bawaan</label>
+              <select onchange="ensureMusicCfg().preset=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5 bg-white">
+                <option value="hijaz" ${m.preset === 'hijaz' ? 'selected' : ''}>Hijaz Damai (Default)</option>
+                <option value="nahawand" ${m.preset === 'nahawand' ? 'selected' : ''}>Nahawand Tenang</option>
+                <option value="rast" ${m.preset === 'rast' ? 'selected' : ''}>Rast Syahdu</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold">Volume Default: <span id="admin-music-vol-lbl" class="font-mono">${Math.round(Number(m.volume ?? 0.32) * 100)}%</span></label>
+              <input type="range" min="0" max="1" step="0.02" value="${Number(m.volume ?? 0.32)}" oninput="setMusicVolume(this.value); markDirty(false);" class="w-full mt-2 accent-emerald-700" />
+            </div>
+          </div>
+          <div>
+            <label class="font-bold">Judul Lagu / Audio</label>
+            <input value="${esc(m.title || '')}" oninput="ensureMusicCfg().title=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5" />
+          </div>
+          <div>
+            <label class="font-bold">URL MP3 / OGG Kustom (opsional)</label>
+            <input value="${esc(m.audioUrl || '')}" onchange="ensureMusicCfg().audioUrl=this.value.trim(); markDirty(false);" placeholder="Kosongkan untuk memakai instrumen Islami bawaan" class="w-full mt-1 border rounded-lg px-2.5 py-1.5" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border p-5 space-y-3">
+          <h3 class="font-bold text-sm text-primary-dark inline-flex items-center gap-1.5">${icon('languages', 'w-4 h-4 text-primary')} Multi Bahasa &amp; Pin Header</h3>
+          <div>
+            <label class="font-bold">Bahasa Default Pengunjung Baru</label>
+            <select onchange="ensureI18nCfg().defaultLang=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5 bg-white">
+              ${LANG_LIST.map((l) => `<option value="${l.code}" ${(lg.defaultLang || 'id') === l.code ? 'selected' : ''}>${esc(l.name)} (${l.short})</option>`).join('')}
+            </select>
+          </div>
+          <label class="flex items-center gap-2 font-bold pt-1">
+            <input type="checkbox" ${lg.pinInHeader !== false ? 'checked' : ''} onchange="ensureI18nCfg().pinInHeader=this.checked; markDirty(true);" />
+            Tampilkan Pin Pilihan Bahasa di Pojok Kanan Atas Header
+          </label>
+          <p class="text-[10.5px] text-slate-500 pt-2 border-t leading-relaxed">
+            Pilihan bahasa pengunjung tersimpan di browser (<code>localStorage</code>) dan mendukung arah teks kanan-ke-kiri (<strong>RTL</strong>) khusus Bahasa Arab. Dashboard Admin CMS tetap menggunakan Bahasa Indonesia (LTR).
+          </p>
         </div>
       </div>`;
     }
