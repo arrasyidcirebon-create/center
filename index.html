@@ -61,6 +61,12 @@
       --section-bg-white: #ffffff;
       --section-bg-alt: #f8fafc;
       --section-backdrop: none;
+      --floating-bg: rgba(255, 255, 255, 0.25);
+      --floating-blur: 12px;
+      --floating-margin-top: -90px;
+      --floating-title-color: #0f172a;
+      --app-card-bg: rgba(255, 255, 255, 0.85);
+      --app-card-text: #0f172a;
     }
 
     html {
@@ -125,6 +131,21 @@
 
     .hero-gradient {
       background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
+    }
+
+    .floating-glass-box {
+      background-color: var(--floating-bg, rgba(255, 255, 255, 0.25));
+      backdrop-filter: blur(var(--floating-blur, 12px));
+      -webkit-backdrop-filter: blur(var(--floating-blur, 12px));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .app-grid-tile {
+      background-color: var(--app-card-bg, rgba(255, 255, 255, 0.85));
+    }
+
+    .app-grid-tile:hover {
+      filter: brightness(1.03);
     }
 
     /* Lapisan latar section agar background menyeluruh terlihat rapi */
@@ -203,7 +224,52 @@
       }
       @page { size: A4 portrait; margin: 12mm; }
     }
+    /* Tab 7 & Panel Samping Live Visual Tampilan / Transparansi */
+    #vt-live-drawer {
+      width: min(360px, calc(100vw - 1.5rem));
+      border-width: 1px;
+    }
+    #vt-live-drawer.vt-compact {
+      width: min(285px, calc(100vw - 1.5rem));
+    }
+    #vt-live-drawer.vt-side-right {
+      right: 0;
+      left: auto;
+      border-left: 2px solid #c99722;
+      border-right: 0;
+    }
+    #vt-live-drawer.vt-side-left {
+      left: 0;
+      right: auto;
+      border-right: 2px solid #c99722;
+      border-left: 0;
+    }
+    .vt-check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.42rem 0.65rem;
+      border-radius: 0.65rem;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      transition: background 0.15s, border-color 0.15s;
+      cursor: pointer;
+    }
+    .vt-check-row:hover {
+      background: #ecfdf5;
+      border-color: #86efac;
+    }
+    .vt-check-row.is-off {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      opacity: 0.85;
+    }
+    @media print {
+      #vt-live-drawer { display: none !important; }
+    }
   </style>
+  <style id="vt-dynamic-styles"></style>
 </head>
 <body class="relative min-h-screen flex flex-col antialiased">
   <!-- Skip link aksesibilitas ala kemenag.go.id -->
@@ -231,6 +297,9 @@
 
   <!-- Root khusus cetak Kartu Bukti Pendaftaran -->
   <div id="print-root"></div>
+
+  <!-- Panel Samping Live Tampilan, Transparansi & Ceklist Visibilitas -->
+  <aside id="vt-live-drawer" class="fixed top-0 bottom-0 z-[180] hidden flex-col bg-white/95 backdrop-blur-md shadow-2xl vt-side-right"></aside>
 
   <script>
     // =========================================================================
@@ -1005,6 +1074,7 @@ render();
         logoUrl: '',
         monogram: 'أر',
         faviconUrl: '',
+        showHeader: true,
         showTopBar: true,
         showTopBarDate: true,
         topBarText: '',
@@ -1064,6 +1134,16 @@ render();
       },
       // Hero Layanan Unggulan ala "Yuk, Manfaatkan Layanan Kemenag!"
       heroServices: {
+        showHeroSection: true,
+        floatingBgColor: '#ffffff',
+        floatingBgTransparency: 75,
+        floatingBlurPx: 12,
+        floatingOverlapPx: -90,
+        floatingTitleColor: '#0f172a',
+        appCardBgColor: '#ffffff',
+        appCardBgTransparency: 15,
+        appCardTextColor: '#0f172a',
+        showHeroBanner: true,
         showHeroText: true,
         showEyebrow: true,
         eyebrow: 'Portal Layanan Digital Terpadu',
@@ -1389,6 +1469,7 @@ render();
         message: 'Assalamu’alaikum, saya ingin bertanya mengenai program dan layanan di Yayasan Ar Rasyid Cirebon.',
       },
       footer: {
+        showFooter: true,
         description: 'Bergerak dalam bidang dakwah, pendidikan Qur’ani (TPQ & MDTU), majelis taklim, sosial, dan kemanusiaan di Kabupaten Cirebon.',
         copyrightText: '', showProgramsCol: true, showContactCol: true, showSocialCol: true,
       },
@@ -1396,6 +1477,15 @@ render();
         enabled: false,
         title: 'Website Sedang Dalam Perawatan',
         message: 'Kami sedang memperbarui layanan untuk kenyamanan bersama. Silakan kembali beberapa saat lagi atau hubungi kami via WhatsApp.',
+      },
+      appearanceOverrides: {
+        topbar: { useCustom: false, bgColor: '#063d23', opacity: 1, blur: false, blurPx: 8, textColor: '#d1fae5' },
+        header: { useCustom: false, bgColor: '#ffffff', opacity: 0.97, blur: true, blurPx: 12, textColor: '#0f172a' },
+        hero: { useCustom: false, bgColor: '#05331e', opacity: 1, blur: false, blurPx: 8, textColor: '#ffffff' },
+        servicesBox: { useCustom: false, bgColor: '#ffffff', opacity: 1, blur: false, blurPx: 10, textColor: '#0f172a' },
+        serviceCard: { useCustom: false, bgColor: '#f8fafc', opacity: 0.9, blur: false, blurPx: 8, textColor: '#0f172a' },
+        ticker: { useCustom: false, bgColor: '#063d23', opacity: 1, blur: false, blurPx: 8, textColor: '#fef3c7' },
+        footer: { useCustom: false, bgColor: '#04321c', opacity: 1, blur: false, blurPx: 10, textColor: '#ecfdf5' },
       },
       security: { adminPassword: 'admin123' },
     });
@@ -1438,6 +1528,11 @@ render();
       previewProgramTab: 'profil',
       previewScrollY: 0,
       bannerDragOver: false,
+      vtSelectedSection: 'hero',
+      vtDrawerOpen: false,
+      vtDrawerSide: 'right',
+      vtDrawerCompact: false,
+      vtDrawerTab: 'checklist',
     };
 
     // =========================================================================
@@ -1658,8 +1753,22 @@ render();
       root.style.setProperty('--heading-scale', String(Number(t.headingScale) || 1));
       root.style.setProperty('--banner-h-d', (Number(bs.heightDesktop) || 400) + 'px');
       root.style.setProperty('--banner-h-m', (Number(bs.heightMobile) || 260) + 'px');
+      const hs = { ...DEFAULT_SITE_CONFIG.heroServices, ...(siteConfig.heroServices || {}) };
+      const flTr = Math.min(100, Math.max(0, Number(hs.floatingBgTransparency ?? 75)));
+      const flAlpha = (100 - flTr) / 100;
+      const flBlur = Math.max(0, Math.min(32, Number(hs.floatingBlurPx ?? 12)));
+      const flOverlap = Number.isFinite(Number(hs.floatingOverlapPx)) ? Number(hs.floatingOverlapPx) : -90;
+      const cardTr = Math.min(100, Math.max(0, Number(hs.appCardBgTransparency ?? 15)));
+      const cardAlpha = (100 - cardTr) / 100;
+      root.style.setProperty('--floating-bg', hexToRgba(hs.floatingBgColor || '#ffffff', flAlpha));
+      root.style.setProperty('--floating-blur', `${flBlur}px`);
+      root.style.setProperty('--floating-margin-top', hs.showHeroSection !== false ? `${flOverlap}px` : '24px');
+      root.style.setProperty('--floating-title-color', hs.floatingTitleColor || '#0f172a');
+      root.style.setProperty('--app-card-bg', hexToRgba(hs.appCardBgColor || '#ffffff', cardAlpha));
+      root.style.setProperty('--app-card-text', hs.appCardTextColor || '#0f172a');
       applyPageBackground();
       applySeoSettings();
+      if (typeof applyVtOverrides === 'function') applyVtOverrides();
     }
 
     function markDirty(refreshMini = true) {
@@ -2169,7 +2278,7 @@ render();
       return `
       ${b.showTopBar !== false ? `
       <!-- Top institutional bar (slim) ala kemenag.go.id -->
-      <div class="text-emerald-100/90 text-[11px] border-b border-[#c99722]/40" style="background:var(--primary-dark);">
+      <div data-vt="topbar" class="text-emerald-100/90 text-[11px] border-b border-[#c99722]/40" style="background:var(--primary-dark);">
         <div class="site-container px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between gap-2">
           <div class="flex items-center gap-3 min-w-0 truncate">
             <span class="inline-flex items-center gap-1.5 font-semibold text-amber-300 shrink-0">${icon('landmark', 'w-3.5 h-3.5')} ${esc(b.subname || 'Cirebon')}</span>
@@ -2182,8 +2291,9 @@ render();
         </div>
       </div>` : ''}
 
+      ${b.showHeader !== false ? `
       <!-- Main sticky navbar -->
-      <header class="sticky top-0 z-50 w-full border-b border-slate-200/90 shadow-sm ${t.headerBlur !== false ? 'backdrop-blur-md' : ''}" style="background:${esc(t.headerBg || 'rgba(255,255,255,0.97)')}; color:${esc(t.headerText || '#0f172a')};">
+      <header data-vt="header" class="sticky top-0 z-50 w-full border-b border-slate-200/90 shadow-sm ${t.headerBlur !== false ? 'backdrop-blur-md' : ''}" style="background:${esc(t.headerBg || 'rgba(255,255,255,0.97)')}; color:${esc(t.headerText || '#0f172a')};">
         <div class="site-container px-4 sm:px-6 lg:px-8 h-[64px] flex items-center justify-between gap-3">
           <button type="button" onclick="goHome()" class="flex items-center gap-2.5 text-left min-w-0 shrink-0 focus:outline-none">
             ${renderLogoSvg(38)}
@@ -2225,22 +2335,32 @@ render();
               ${icon('clipboard-list', 'w-4 h-4 text-amber-300')} Daftar Santri Online
             </button>
           </div>` : ''}
-      </header>`;
+      </header>` : ''}`;
     }
 
     /** 1. Hero & Grid "Yuk, Manfaatkan Layanan!" persis pola utama kemenag.go.id */
     function renderHeroLayananSection(isPreview = false) {
       const hs = { ...DEFAULT_SITE_CONFIG.heroServices, ...(siteConfig.heroServices || {}) };
-      const banners = isPreview ? [] : getActiveBanners();
+      const showHeroSection = hs.showHeroSection !== false;
+      const showHeroBanner = showHeroSection && hs.showHeroBanner !== false;
+      const banners = (isPreview || !showHeroBanner) ? [] : getActiveBanners();
       const activeIdx = Math.min(ui.activeBannerIdx, Math.max(0, banners.length - 1));
       const alignCls = hs.textAlign === 'left' ? 'text-left items-start' : hs.textAlign === 'right' ? 'text-right items-end' : 'text-center items-center mx-auto';
       const shadowCls = hs.textShadow === 'strong' ? 'hero-text-shadow-strong' : hs.textShadow === 'none' ? '' : 'hero-text-shadow-soft';
       const heroPattern = getPatternCss(hs.pattern || 'islamic', '#f5c451', 0.11);
       const showGrid = !isPreview && hs.showServicesGrid !== false;
-      const showAnyText = hs.showHeroText !== false && (hs.showEyebrow !== false || hs.showArabic || hs.showHeadline !== false || hs.showSubheadline !== false || hs.showWelcomeNote || hs.showHeroCta);
-      const isFullBleed = !isPreview && Boolean(siteConfig.bannerSettings?.fullBleed);
+      const showAnyText = showHeroSection && hs.showHeroText !== false && (hs.showEyebrow !== false || hs.showArabic || hs.showHeadline !== false || hs.showSubheadline !== false || hs.showWelcomeNote || hs.showHeroCta);
+      if (isPreview && !showHeroSection) {
+        return `<div id="hero-preview-box" class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-100 px-4 py-5 text-center text-slate-600">
+          <div class="font-extrabold text-xs text-slate-800">Area Hero Awal &amp; Banner Sedang Disembunyikan</div>
+          <div class="text-[11px] mt-1">Aktifkan kembali sakelar <strong>Tampilkan Hero Section</strong> di atas untuk memunculkan Hero &amp; Banner. Kotak <strong>Layanan Unggulan</strong> tetap tampil rapi di bawah Header.</div>
+        </div>`;
+      }
+      if (!isPreview && !showHeroSection && !showGrid) return '';
+      if (!isPreview && !showAnyText && !banners.length && !showGrid) return '';
+      const isFullBleed = !isPreview && showHeroSection && Boolean(siteConfig.bannerSettings?.fullBleed);
 
-      const bannerBlock = banners.length ? `
+      const bannerBlock = (showHeroBanner && banners.length) ? `
         <div class="relative overflow-hidden ${!isFullBleed && siteConfig.bannerSettings?.rounded !== false ? 'rounded-2xl shadow-xl border border-white/15' : 'border-b border-white/15'} banner-stage ${!isFullBleed && showAnyText && hs.bannerPosition !== 'below' ? 'mb-6' : ''} ${!isFullBleed && showAnyText && hs.bannerPosition === 'below' ? 'mt-6' : ''} bg-slate-900">
           ${banners.map((bn, i) => `
             <div data-banner-slide="${i}" class="absolute inset-0 transition-opacity duration-700 ${i === activeIdx ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none'}">
@@ -2257,8 +2377,10 @@ render();
 
       const heroPadCls = isPreview
         ? 'py-6 px-4'
-        : (showGrid && !(isFullBleed && hs.bannerPosition === 'below' && banners.length) ? 'pt-7 pb-20 sm:pt-10 sm:pb-24' : 'py-9 sm:py-12');
-      const fullBleedBottomPad = isFullBleed && hs.bannerPosition === 'below' && showGrid && banners.length ? 'pb-16 bg-slate-900' : '';
+        : (showGrid && !(isFullBleed && hs.bannerPosition === 'below' && banners.length)
+            ? ((!showAnyText && !banners.length) ? 'pt-14 pb-24 sm:pt-16 sm:pb-28' : 'pt-7 pb-24 sm:pt-10 sm:pb-28')
+            : 'py-9 sm:py-12');
+      const fullBleedBottomPad = isFullBleed && hs.bannerPosition === 'below' && showGrid && banners.length ? 'pb-24 bg-slate-900' : '';
 
       const heroTextBlock = showAnyText ? `
         <div class="max-w-3xl flex flex-col ${alignCls} gap-2.5 ${shadowCls}" style="color:${esc(hs.textColor || '#ffffff')};">
@@ -2285,40 +2407,42 @@ render();
         : '';
 
       return `
-      <section id="${isPreview ? 'hero-preview-box' : 'sec-hero'}" class="relative overflow-hidden border-b border-slate-200/80 ${isPreview ? 'rounded-xl' : 'kmg-section-bg'}">
-        ${isFullBleed && hs.bannerPosition !== 'below' ? bannerBlock : ''}
-        <div class="hero-gradient relative ${heroPadCls}" style="${heroInnerBg}">
-          ${hs.bgImageUrl ? `<div class="absolute inset-0 pointer-events-none" style="background:${hexToRgba(hs.bgOverlayColor || '#04321c', hs.bgOverlayOpacity ?? 0.52)};"></div>` : ''}
-          ${heroPattern !== 'none' ? `<div class="absolute inset-0 pointer-events-none" style="background-image:${heroPattern}; background-repeat:repeat;"></div>` : ''}
-          <div class="${isPreview ? 'w-full' : 'site-container px-4 sm:px-6 lg:px-8'} relative z-10">
-            ${isFullBleed ? heroTextBlock : (hs.bannerPosition === 'below' ? `${heroTextBlock}${bannerBlock}` : `${bannerBlock}${heroTextBlock}`)}
+      <section id="${isPreview ? 'hero-preview-box' : 'sec-hero'}" class="relative overflow-x-clip border-b border-slate-200/80 ${isPreview ? 'rounded-xl overflow-hidden' : 'kmg-section-bg'}">
+        ${showHeroSection ? `
+          ${isFullBleed && hs.bannerPosition !== 'below' ? bannerBlock : ''}
+          <div data-vt="hero" class="hero-gradient relative ${heroPadCls}" style="${heroInnerBg}">
+            ${hs.bgImageUrl ? `<div class="absolute inset-0 pointer-events-none" style="background:${hexToRgba(hs.bgOverlayColor || '#04321c', hs.bgOverlayOpacity ?? 0.52)};"></div>` : ''}
+            ${heroPattern !== 'none' ? `<div class="absolute inset-0 pointer-events-none" style="background-image:${heroPattern}; background-repeat:repeat;"></div>` : ''}
+            <div class="${isPreview ? 'w-full' : 'site-container px-4 sm:px-6 lg:px-8'} relative z-10">
+              ${isFullBleed ? heroTextBlock : (hs.bannerPosition === 'below' ? `${heroTextBlock}${bannerBlock}` : `${bannerBlock}${heroTextBlock}`)}
+            </div>
           </div>
-        </div>
-        ${isFullBleed && hs.bannerPosition === 'below' && banners.length ? `<div class="${fullBleedBottomPad}">${bannerBlock}</div>` : ''}
+          ${isFullBleed && hs.bannerPosition === 'below' && banners.length ? `<div class="${fullBleedBottomPad}">${bannerBlock}</div>` : ''}
+        ` : ''}
 
         ${showGrid ? `
-        <!-- Floating 8-Tile "Layanan Unggulan" Grid overlapping hero bottom (persis kemenag.go.id) -->
-        <div class="site-container px-4 sm:px-6 lg:px-8 -mt-14 sm:-mt-16 pb-7 relative z-20">
-          <div class="bg-white rounded-2xl shadow-lg border border-slate-200/90 p-4 sm:p-6">
+        <!-- Floating 8-Tile "Layanan Unggulan" Grid overlapping hero bottom (glassmorphism kustom) -->
+        <div class="site-container px-4 sm:px-6 lg:px-8 pb-7 relative z-20" style="margin-top:${showHeroSection ? 'var(--floating-margin-top, -90px)' : '24px'};">
+          <div data-vt="servicesBox" class="floating-glass-box rounded-2xl shadow-lg p-4 sm:p-6 transition-all duration-200">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">${esc(hs.servicesTitle || 'Layanan Unggulan')}</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider" style="color:var(--floating-title-color, #0f172a);">${esc(hs.servicesTitle || 'Layanan Unggulan')}</span>
               </div>
-              <button type="button" onclick="goHome('programs')" class="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+              <button type="button" onclick="goHome('programs')" class="text-xs font-bold hover:underline inline-flex items-center gap-1" style="color:var(--floating-title-color, #0f172a);">
                 Semua Layanan ${icon('arrow-right', 'w-3.5 h-3.5')}
               </button>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3">
               ${(hs.items || []).map((item) => `
-                <button type="button" onclick="handleSmartTarget('${esc(item.target)}', ${Boolean(item.external)})" class="group rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-white hover:border-primary/50 hover:shadow-md p-3 flex flex-col items-center text-center gap-2 transition min-h-[112px]">
+                <button data-vt="serviceCard" type="button" onclick="handleSmartTarget('${esc(item.target)}', ${Boolean(item.external)})" class="app-grid-tile group rounded-xl border border-slate-300/40 hover:border-primary/50 hover:shadow-md p-3 flex flex-col items-center text-center gap-2 transition min-h-[112px]">
                   <div class="w-11 h-11 rounded-xl text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition shrink-0" style="background:${esc(item.color || '#0a5c36')}">
                     ${icon(item.icon || 'grid-2x2', 'w-5 h-5')}
                   </div>
                   <div class="leading-tight min-w-0 w-full">
-                    <div class="text-[11px] font-extrabold text-primary tracking-tight truncate">${esc(item.code)}</div>
-                    <div class="text-[10.5px] font-medium text-slate-600 line-clamp-2 mt-0.5">${esc(item.title)}</div>
+                    <div class="text-[11px] font-extrabold tracking-tight truncate" style="color:var(--app-card-text, #0f172a);">${esc(item.code)}</div>
+                    <div class="text-[10.5px] font-medium opacity-85 line-clamp-2 mt-0.5" style="color:var(--app-card-text, #0f172a);">${esc(item.title)}</div>
                   </div>
                 </button>`).join('')}
             </div>
@@ -2382,7 +2506,7 @@ render();
       if (!strip) return '';
       const speed = Math.max(12, Number(tk.speedSec) || 34);
       return `
-      <div id="sec-indeks" class="border-b border-[#c99722]/40 overflow-hidden" style="background:${esc(tk.bgColor || '#063d23')}; color:${esc(tk.textColor || '#fef3c7')}; --ticker-speed:${speed}s;">
+      <div data-vt="ticker" id="sec-indeks" class="border-b border-[#c99722]/40 overflow-hidden" style="background:${esc(tk.bgColor || '#063d23')}; color:${esc(tk.textColor || '#fef3c7')}; --ticker-speed:${speed}s;">
         <div class="site-container px-0 sm:px-6 lg:px-8 flex items-center h-11">
           <div class="shrink-0 bg-[#c99722] text-[#042414] font-extrabold text-[10.5px] sm:text-[11px] uppercase tracking-wider px-3 sm:px-4 h-full flex items-center gap-1.5 z-10 shadow">
             ${icon('bar-chart-3', 'w-3.5 h-3.5')}
@@ -2819,9 +2943,10 @@ render();
       const c = siteConfig.contact || {};
       const soc = c.social || {};
       const ft = siteConfig.footer || DEFAULT_SITE_CONFIG.footer;
+      if (ft.showFooter === false) return '';
       const wa = cleanPhoneWa(c.whatsapp);
       return `
-      <footer class="mt-auto border-t-4 border-[#c99722]" style="background:var(--footer-bg); color:var(--footer-text);">
+      <footer data-vt="footer" class="mt-auto border-t-4 border-[#c99722]" style="background:var(--footer-bg); color:var(--footer-text);">
         <div class="site-container px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
           <div class="space-y-3">
             <div class="flex items-center gap-2.5">
@@ -3156,7 +3281,7 @@ render();
       ui.adminLoggedIn = true; ui.view = 'admin'; closeModal(); showToast('Berhasil masuk ke Admin CMS.'); render();
     }
 
-    function logoutAdmin() { ui.adminLoggedIn = false; ui.view = 'home'; showToast('Keluar dari Admin CMS.', 'info'); render(); }
+    function logoutAdmin() { ui.adminLoggedIn = false; ui.vtDrawerOpen = false; ui.view = 'home'; if (typeof renderVtLiveDrawer === 'function') renderVtLiveDrawer(); showToast('Keluar dari Admin CMS.', 'info'); render(); }
 
     let _pvDebounceTimer = null;
 
@@ -3231,6 +3356,13 @@ render();
       const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
       const bs = siteConfig.bannerSettings || DEFAULT_SITE_CONFIG.bannerSettings;
       const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
+      const hs = { ...DEFAULT_SITE_CONFIG.heroServices, ...(siteConfig.heroServices || {}) };
+      const flTr = Math.min(100, Math.max(0, Number(hs.floatingBgTransparency ?? 75)));
+      const flAlpha = (100 - flTr) / 100;
+      const flBlur = Math.max(0, Math.min(32, Number(hs.floatingBlurPx ?? 12)));
+      const flOverlap = Number.isFinite(Number(hs.floatingOverlapPx)) ? Number(hs.floatingOverlapPx) : -90;
+      const cardTr = Math.min(100, Math.max(0, Number(hs.appCardBgTransparency ?? 15)));
+      const cardAlpha = (100 - cardTr) / 100;
       const shadowMap = {
         none: 'none', soft: '0 2px 12px rgba(15, 23, 42, 0.05)',
         medium: '0 10px 26px rgba(15, 23, 42, 0.10)', strong: '0 18px 38px rgba(15, 23, 42, 0.16)',
@@ -3275,6 +3407,12 @@ render();
         --section-bg-white:${sWhite};
         --section-bg-alt:${sAlt};
         --section-backdrop:${sBackdrop};
+        --floating-bg:${hexToRgba(hs.floatingBgColor || '#ffffff', flAlpha)};
+        --floating-blur:${flBlur}px;
+        --floating-margin-top:${hs.showHeroSection !== false ? `${flOverlap}px` : '24px'};
+        --floating-title-color:${hs.floatingTitleColor || '#0f172a'};
+        --app-card-bg:${hexToRgba(hs.appCardBgColor || '#ffffff', cardAlpha)};
+        --app-card-text:${hs.appCardTextColor || '#0f172a'};
       }`;
     }
 
@@ -3340,6 +3478,9 @@ render();
     .kmg-section-title::before { content:''; display:inline-block; width:4px; height:1.2em; border-radius:99px; background:linear-gradient(180deg,var(--primary),var(--accent)); flex-shrink:0; }
     .surface-card { background-color:var(--card-rgba); border-radius:var(--card-radius); box-shadow:var(--card-shadow); }
     .hero-gradient { background:linear-gradient(135deg,var(--hero-start),var(--hero-end)); }
+    .floating-glass-box { background-color:var(--floating-bg, rgba(255,255,255,0.25)); backdrop-filter:blur(var(--floating-blur, 12px)); -webkit-backdrop-filter:blur(var(--floating-blur, 12px)); border:1px solid rgba(255,255,255,0.35); }
+    .app-grid-tile { background-color:var(--app-card-bg, rgba(255,255,255,0.85)); }
+    .app-grid-tile:hover { filter:brightness(1.03); }
     .kmg-section-bg { background-color:var(--section-bg-white); backdrop-filter:var(--section-backdrop); -webkit-backdrop-filter:var(--section-backdrop); }
     .kmg-section-alt { background-color:var(--section-bg-alt); backdrop-filter:var(--section-backdrop); -webkit-backdrop-filter:var(--section-backdrop); }
     .hero-text-shadow-soft { text-shadow:0 2px 10px rgba(0,0,0,0.35); }
@@ -3353,6 +3494,7 @@ render();
     .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
   </style>
   <style id="pv-vars-css"></style>
+  <style id="pv-vt-styles"></style>
 </head>
 <body class="relative min-h-screen flex flex-col antialiased">
   <div id="pv-bg-layer" class="fixed inset-0 pointer-events-none" style="z-index:-30;"></div>
@@ -3401,6 +3543,8 @@ render();
 
         const varsEl = doc.getElementById('pv-vars-css');
         if (varsEl) varsEl.textContent = buildPreviewVarsCss();
+        const vtEl = doc.getElementById('pv-vt-styles');
+        if (vtEl && typeof buildVtOverridesCss === 'function') vtEl.textContent = buildVtOverridesCss(true);
 
         const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
         const bg = siteConfig.background || DEFAULT_SITE_CONFIG.background;
@@ -3575,6 +3719,7 @@ render();
         { id: 4, label: 'Berita, Video & Kontak', icon: 'newspaper' },
         { id: 5, label: 'Aplikasi HTML/URL', icon: 'code-2' },
         { id: 6, label: `Pendaftar (${registrations.length})`, icon: 'users' },
+        { id: 7, label: 'Tampilan & Ceklist', icon: 'sliders-horizontal' },
       ];
       let body = '';
       if (ui.adminTab === 1) body = renderAdminTab1();
@@ -3582,7 +3727,8 @@ render();
       else if (ui.adminTab === 3) body = renderAdminTab3();
       else if (ui.adminTab === 4) body = renderAdminTab4();
       else if (ui.adminTab === 5) body = renderAdminTab5();
-      else body = renderAdminTab6();
+      else if (ui.adminTab === 6) body = renderAdminTab6();
+      else body = renderAdminTab7();
 
       const layout = ui.adminPreviewLayout || 'split';
       const layoutBtnCls = (m) => `px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold inline-flex items-center gap-1 transition ${layout === m ? 'bg-white text-primary-dark shadow' : 'bg-white/10 text-emerald-100 hover:bg-white/20'}`;
@@ -3617,6 +3763,7 @@ render();
                 <button type="button" onclick="setAdminPreviewLayout('full')" title="Tampilkan Preview Penuh" class="${layoutBtnCls('full')}">${icon('eye', 'w-3.5 h-3.5')}<span class="hidden md:inline">Preview Penuh</span></button>
                 <button type="button" onclick="setAdminPreviewLayout('hidden')" title="Sembunyikan Preview" class="${layoutBtnCls('hidden')}">${icon('panel-right-close', 'w-3.5 h-3.5')}<span class="hidden md:inline">Form Saja</span></button>
               </div>
+              <button type="button" onclick="toggleVtLiveDrawer()" title="Panel Samping Live Ceklist & Transparansi" class="px-2.5 py-1.5 rounded-lg ${ui.vtDrawerOpen ? 'bg-amber-400 text-[#042414]' : 'bg-white/15 hover:bg-white/25 text-white'} text-[11px] font-bold inline-flex items-center gap-1 transition">${icon('sliders-horizontal', 'w-3.5 h-3.5')}<span class="hidden sm:inline">Panel Tampil</span></button>
               <button type="button" onclick="saveAllChangesNow()" class="px-3 py-1.5 rounded-lg bg-[#c99722] text-white text-[11px] font-bold inline-flex items-center gap-1">${icon('save', 'w-3.5 h-3.5')} Simpan</button>
               <button type="button" onclick="exportBackupJson()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold inline-flex items-center gap-1">${icon('download', 'w-3.5 h-3.5')} Backup</button>
               <label class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">${icon('upload', 'w-3.5 h-3.5')} Import<input type="file" accept=".json" class="hidden" onchange="importBackupJson(this)" /></label>
@@ -3784,6 +3931,7 @@ render();
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t">
               <div class="sm:col-span-2"><label class="font-bold">Teks Bar Atas (kosongkan = ikuti slogan)</label><input value="${esc(b.topBarText || '')}" oninput="siteConfig.brand.topBarText=this.value; markDirty(false);" placeholder="Contoh: Portal Resmi Yayasan Ar Rasyid Cirebon" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
+              <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showHeader !== false ? 'checked' : ''} onchange="siteConfig.brand.showHeader=this.checked; markDirty(false);" /> Tampilkan Header / Navbar</label>
               <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showTopBar !== false ? 'checked' : ''} onchange="siteConfig.brand.showTopBar=this.checked; markDirty(false);" /> Tampilkan Bar Atas</label>
               <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showTopBarDate !== false ? 'checked' : ''} onchange="siteConfig.brand.showTopBarDate=this.checked; markDirty(false);" /> Tampilkan Tanggal Hari Ini</label>
               <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showAdminInHeader !== false ? 'checked' : ''} onchange="siteConfig.brand.showAdminInHeader=this.checked; markDirty(false);" /> Ikon Admin di Header</label>
@@ -3953,6 +4101,58 @@ render();
 
     function moveItem(arr, idx, dir) { const t = idx + dir; if (t < 0 || t >= arr.length) return; const tmp = arr[idx]; arr[idx] = arr[t]; arr[t] = tmp; markDirty(false); render(); }
 
+    function updateHeroFloatingStyle(prop, val, vtKeyToClear = '') {
+      if (!siteConfig.heroServices) siteConfig.heroServices = deepClone(DEFAULT_SITE_CONFIG.heroServices);
+      siteConfig.heroServices[prop] = val;
+      if (vtKeyToClear && siteConfig.appearanceOverrides && siteConfig.appearanceOverrides[vtKeyToClear]) {
+        siteConfig.appearanceOverrides[vtKeyToClear].useCustom = false;
+      }
+      const hsCur = siteConfig.heroServices;
+      const flTr = Math.min(100, Math.max(0, Number(hsCur.floatingBgTransparency ?? 75)));
+      const flAlpha = Math.round(100 - flTr);
+      const flBlur = Math.max(0, Math.min(32, Number(hsCur.floatingBlurPx ?? 12)));
+      const flOv = Number.isFinite(Number(hsCur.floatingOverlapPx)) ? Number(hsCur.floatingOverlapPx) : -90;
+      const cdTr = Math.min(100, Math.max(0, Number(hsCur.appCardBgTransparency ?? 15)));
+      const cdAlpha = Math.round(100 - cdTr);
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt('hs-fl-tr-lbl', `${flTr}% transparan (opasitas ${flAlpha}%)`);
+      setTxt('hs-fl-blur-lbl', `${flBlur}px`);
+      setTxt('hs-fl-ov-lbl', `${flOv}px`);
+      setTxt('hs-cd-tr-lbl', `${cdTr}% transparan (opasitas ${cdAlpha}%)`);
+      const syncPair = (hexId, colId, targetProp) => {
+        if (prop !== targetProp) return;
+        const hexEl = document.getElementById(hexId);
+        const colEl = document.getElementById(colId);
+        if (hexEl && hexEl.value !== val) hexEl.value = val;
+        if (colEl && /^#[0-9a-f]{6}$/i.test(String(val)) && colEl.value !== val) colEl.value = val;
+      };
+      syncPair('hs-fl-hex-inp', 'hs-fl-col-inp', 'floatingBgColor');
+      syncPair('hs-fltit-hex-inp', 'hs-fltit-col-inp', 'floatingTitleColor');
+      syncPair('hs-cd-hex-inp', 'hs-cd-col-inp', 'appCardBgColor');
+      syncPair('hs-cdtxt-hex-inp', 'hs-cdtxt-col-inp', 'appCardTextColor');
+      markDirty(false);
+    }
+
+    function resetHeroFloatingDefaults() {
+      if (!siteConfig.heroServices) siteConfig.heroServices = deepClone(DEFAULT_SITE_CONFIG.heroServices);
+      const d = DEFAULT_SITE_CONFIG.heroServices;
+      siteConfig.heroServices.floatingBgColor = d.floatingBgColor;
+      siteConfig.heroServices.floatingBgTransparency = d.floatingBgTransparency;
+      siteConfig.heroServices.floatingBlurPx = d.floatingBlurPx;
+      siteConfig.heroServices.floatingOverlapPx = d.floatingOverlapPx;
+      siteConfig.heroServices.floatingTitleColor = d.floatingTitleColor;
+      siteConfig.heroServices.appCardBgColor = d.appCardBgColor;
+      siteConfig.heroServices.appCardBgTransparency = d.appCardBgTransparency;
+      siteConfig.heroServices.appCardTextColor = d.appCardTextColor;
+      if (siteConfig.appearanceOverrides) {
+        if (siteConfig.appearanceOverrides.servicesBox) siteConfig.appearanceOverrides.servicesBox.useCustom = false;
+        if (siteConfig.appearanceOverrides.serviceCard) siteConfig.appearanceOverrides.serviceCard.useCustom = false;
+      }
+      markDirty(true);
+      render();
+      showToast('Gaya Floating Card & 8 Kotak Aplikasi dikembalikan ke default Glassmorphism.', 'info');
+    }
+
     function renderAdminTab2() {
       const hs = { ...DEFAULT_SITE_CONFIG.heroServices, ...(siteConfig.heroServices || {}) };
       siteConfig.heroServices = hs;
@@ -3966,21 +4166,44 @@ render();
       const tk = siteConfig.ticker || DEFAULT_SITE_CONFIG.ticker;
       const menus = siteConfig.menus || [];
       const eco = siteConfig.ecosystemApps || [];
+      const flTr = Math.min(100, Math.max(0, Number(hs.floatingBgTransparency ?? 75)));
+      const flAlphaPct = Math.round(100 - flTr);
+      const flBlur = Math.max(0, Math.min(32, Number(hs.floatingBlurPx ?? 12)));
+      const flOv = Number.isFinite(Number(hs.floatingOverlapPx)) ? Number(hs.floatingOverlapPx) : -90;
+      const cdTr = Math.min(100, Math.max(0, Number(hs.appCardBgTransparency ?? 15)));
+      const cdAlphaPct = Math.round(100 - cdTr);
+      const hasVtConflict = Boolean(siteConfig.appearanceOverrides?.servicesBox?.useCustom || siteConfig.appearanceOverrides?.serviceCard?.useCustom);
 
       return `<div class="space-y-5 text-xs">
-        <!-- 1. Pengaturan Tampilkan Teks di Awal (Hero) -->
-        <div class="bg-white rounded-2xl border p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+        <!-- 1. Panel Terpadu: Hero Beranda (Teks Awal + Banner Foto & Slider) -->
+        <div class="bg-white rounded-2xl border p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 border-b pb-3">
             <div>
-              <h3 class="font-bold text-sm text-primary-dark">Pengaturan Tampilkan Teks di Awal (Hero Beranda)</h3>
-              <p class="text-[11px] text-slate-500">Atur teks apa saja yang tampil atau disembunyikan di halaman awal beserta gaya &amp; posisinya.</p>
+              <h3 class="font-extrabold text-sm text-primary-dark inline-flex items-center gap-1.5">${icon('layout-panel-top', 'w-4 h-4 text-primary')} Pengaturan Hero Beranda &amp; Banner Foto (Terpadu)</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Satukan kendali Teks Hero Awal, posisi Banner, dan upload slider dalam satu panel. Kotak Layanan Unggulan tetap tampil rapi bila Hero disembunyikan.</p>
             </div>
-            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border bg-emerald-50 border-emerald-200 font-bold text-primary cursor-pointer">
-              <input type="checkbox" ${hs.showHeroText !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroText=this.checked; markDirty(true); render();" /> Tampilkan Blok Teks Awal
+            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border-2 font-extrabold cursor-pointer transition ${hs.showHeroSection !== false ? 'bg-emerald-50 border-emerald-400 text-primary' : 'bg-rose-50 border-rose-300 text-rose-800'}">
+              <input type="checkbox" class="w-4 h-4 accent-emerald-700" ${hs.showHeroSection !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroSection=this.checked; markDirty(true); render();" />
+              ${hs.showHeroSection !== false ? 'Hero Section: Tampil' : 'Hero Section: Disembunyikan'}
             </label>
           </div>
 
           <div id="hero-live-preview">${renderHeroLayananSection(true)}</div>
+
+          ${hs.showHeroSection === false ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-semibold flex items-center gap-2">
+              ${icon('info', 'w-4 h-4 shrink-0 text-amber-700')}
+              <span>Hero Awal &amp; Banner sedang disembunyikan di halaman publik. Kotak <strong>Layanan Unggulan</strong> otomatis turun dengan jarak aman 24px di bawah Header. Anda tetap dapat mengedit teks &amp; banner di bawah untuk persiapan sebelum diaktifkan lagi.</span>
+            </div>` : ''}
+
+          <!-- Sub-bagian A: Teks & Elemen Hero Awal -->
+          <div class="space-y-3 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">${icon('type', 'w-3.5 h-3.5 text-primary')} A. Teks &amp; Elemen Hero Awal</h4>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border bg-emerald-50 border-emerald-200 font-bold text-primary cursor-pointer text-[11px]">
+                <input type="checkbox" ${hs.showHeroText !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroText=this.checked; markDirty(true); render();" /> Tampilkan Blok Teks Awal
+              </label>
+            </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border font-bold">
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showEyebrow !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showEyebrow=this.checked; markDirty(true);" /> Tampil Label Atas</label>
@@ -3989,7 +4212,7 @@ render();
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showSubheadline !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showSubheadline=this.checked; markDirty(true);" /> Tampil Subjudul</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showWelcomeNote ? 'checked' : ''} onchange="siteConfig.heroServices.showWelcomeNote=this.checked; markDirty(true);" /> Tampil Kotak Sambutan</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showHeroCta ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroCta=this.checked; markDirty(true);" /> Tampil Tombol CTA</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showServicesGrid !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showServicesGrid=this.checked; markDirty(true);" /> Tampil 8 Tile Layanan</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showHeroBanner !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroBanner=this.checked; markDirty(true);" /> Tampil Banner Hero</label>
             <div><select onchange="siteConfig.heroServices.bannerPosition=this.value; markDirty(true);" class="w-full border rounded px-1.5 py-1 bg-white text-[10.5px]"><option value="above" ${hs.bannerPosition !== 'below' ? 'selected' : ''}>Banner di Atas Teks</option><option value="below" ${hs.bannerPosition === 'below' ? 'selected' : ''}>Banner di Bawah Teks</option></select></div>
           </div>
 
@@ -4011,14 +4234,14 @@ render();
             <div><label class="font-bold">Warna Label</label><input type="color" value="${esc(hs.eyebrowColor || '#fcd34d')}" oninput="siteConfig.heroServices.eyebrowColor=this.value; markDirty(true);" class="w-full h-8 mt-1 border rounded cursor-pointer" /></div>
             <div><label class="font-bold">Judul Grid</label><input value="${esc(hs.servicesTitle || 'Layanan Unggulan')}" oninput="siteConfig.heroServices.servicesTitle=this.value; markDirty(false);" class="w-full mt-1 border rounded px-2 py-1.5" /></div>
           </div>
-        </div>
+          </div>
 
-        <!-- 2. Editor Lengkap Ganti / Upload Banner Foto & Slider -->
-        <div class="bg-white rounded-2xl border p-5 space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2.5">
+          <!-- Sub-bagian B: Editor Lengkap Ganti / Upload Banner Foto & Slider -->
+          <div class="pt-4 border-t-2 border-dashed border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h3 class="font-bold text-sm text-primary-dark">Ganti / Upload Banner Foto &amp; Slider (${banners.length})</h3>
-              <p class="text-[11px] text-slate-500">Unggah file gambar baru, tarik &amp; lepas foto ke kotak upload, atau ganti foto pada setiap slide secara langsung.</p>
+              <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">${icon('images', 'w-3.5 h-3.5 text-primary')} B. Ganti / Upload Banner Foto &amp; Slider (${banners.length})</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">Unggah file gambar baru, tarik &amp; lepas foto ke kotak upload, atau ganti foto pada setiap slide secara langsung.</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer inline-flex items-center gap-1 shadow-sm">${icon('image-plus', 'w-3.5 h-3.5')} + Upload Banner<input type="file" accept="image/*" class="hidden" onchange="createBannerFromPhoto(this)" /></label>
@@ -4129,11 +4352,110 @@ render();
                   </div>` : ''}
               </div>` : ''}
           ` : `<p class="text-slate-500 text-center py-2">Belum ada banner foto/slider. Tarik &amp; lepas foto ke kotak di atas, klik <strong>+ Upload Banner</strong>, atau pilih template untuk langsung menampilkan banner di preview.</p>`}
+          </div>
         </div>
 
-        <!-- 3. Kartu Layanan Unggulan -->
-        <div class="bg-white rounded-2xl border p-5 space-y-3">
-          <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Kartu Layanan Unggulan (${(hs.items || []).length})</h3><button type="button" onclick="siteConfig.heroServices.items.push({code:'BARU',title:'Layanan Baru',icon:'star',color:'#0a5c36',target:'section:programs',external:false}); markDirty(false); render();" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+        <!-- 2. Floating Card Container & 8 Kotak Aplikasi Layanan Unggulan -->
+        <div class="bg-white rounded-2xl border p-5 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+            <div>
+              <h3 class="font-extrabold text-sm text-primary-dark inline-flex items-center gap-1.5">${icon('layers', 'w-4 h-4 text-primary')} Kotak Layanan Unggulan (Glassmorphism) &amp; 8 Kotak Aplikasi</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Atur transparansi, efek kaca buram (blur), posisi tumpang tindih ke Hero, warna teks judul, dan tampilan 8 kotak aplikasi.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border bg-emerald-50 border-emerald-200 font-bold text-primary cursor-pointer text-[11px]">
+                <input type="checkbox" ${hs.showServicesGrid !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showServicesGrid=this.checked; markDirty(true); render();" /> Tampil Grid Layanan
+              </label>
+              <button type="button" onclick="resetHeroFloatingDefaults()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border font-bold text-[11px]">Reset Glass Default</button>
+            </div>
+          </div>
+
+          ${hasVtConflict ? `
+            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-[10.5px] flex items-center gap-2">
+              ${icon('sparkles', 'w-3.5 h-3.5 shrink-0 text-sky-700')}
+              <span>Override kustom dari <strong>Tab 7</strong> sedang aktif pada Kotak/Kartu Layanan. Begitu Anda menggeser atau memilih warna di bawah, override Tab 7 otomatis dinonaktifkan agar perubahan langsung terlihat.</span>
+            </div>` : ''}
+
+          <!-- A. Pengaturan Floating Card Container -->
+          <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4 space-y-3">
+            <div class="font-extrabold text-xs text-primary-dark uppercase tracking-wider">A. Floating Card Container (Kotak Besar Layanan Unggulan)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700">Warna Latar Floating Card</label>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <input id="hs-fl-col-inp" type="color" value="${esc(hs.floatingBgColor || '#ffffff')}" oninput="updateHeroFloatingStyle('floatingBgColor', this.value, 'servicesBox')" class="w-10 h-8 border rounded cursor-pointer bg-white shrink-0" />
+                  <input id="hs-fl-hex-inp" type="text" value="${esc(hs.floatingBgColor || '#ffffff')}" onchange="updateHeroFloatingStyle('floatingBgColor', this.value, 'servicesBox')" class="flex-1 border rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+                </div>
+              </div>
+              <div>
+                <label class="font-bold text-slate-700">Warna Teks Judul &amp; Tombol &ldquo;Semua Layanan&rdquo;</label>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <input id="hs-fltit-col-inp" type="color" value="${esc(hs.floatingTitleColor || '#0f172a')}" oninput="updateHeroFloatingStyle('floatingTitleColor', this.value, 'servicesBox')" class="w-10 h-8 border rounded cursor-pointer bg-white shrink-0" />
+                  <input id="hs-fltit-hex-inp" type="text" value="${esc(hs.floatingTitleColor || '#0f172a')}" onchange="updateHeroFloatingStyle('floatingTitleColor', this.value, 'servicesBox')" class="flex-1 border rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div>
+                <div class="flex justify-between items-center text-[11px] font-bold text-slate-700 mb-1">
+                  <span>Transparansi Latar</span>
+                  <span id="hs-fl-tr-lbl" class="font-mono text-primary text-[10px]">${flTr}% transparan (opasitas ${flAlphaPct}%)</span>
+                </div>
+                <input type="range" min="0" max="100" step="1" value="${flTr}" oninput="updateHeroFloatingStyle('floatingBgTransparency', Number(this.value), 'servicesBox')" class="w-full accent-emerald-700 cursor-pointer" />
+                <div class="flex justify-between text-[9.5px] text-slate-500"><span>0% (Pekat)</span><span>75%</span><span>100% (Bening)</span></div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center text-[11px] font-bold text-slate-700 mb-1">
+                  <span>Efek Blur Kaca</span>
+                  <span id="hs-fl-blur-lbl" class="font-mono text-primary text-[10px]">${flBlur}px</span>
+                </div>
+                <input type="range" min="0" max="24" step="1" value="${flBlur}" oninput="updateHeroFloatingStyle('floatingBlurPx', Number(this.value), 'servicesBox')" class="w-full accent-emerald-700 cursor-pointer" />
+                <div class="flex justify-between text-[9.5px] text-slate-500"><span>0px</span><span>12px</span><span>24px</span></div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center text-[11px] font-bold text-slate-700 mb-1">
+                  <span>Overlap Vertikal (Naik ke Hero)</span>
+                  <span id="hs-fl-ov-lbl" class="font-mono text-primary text-[10px]">${flOv}px</span>
+                </div>
+                <input type="range" min="-150" max="0" step="2" value="${flOv}" oninput="updateHeroFloatingStyle('floatingOverlapPx', Number(this.value), '')" class="w-full accent-emerald-700 cursor-pointer" />
+                <div class="flex justify-between text-[9.5px] text-slate-500"><span>-150px (Naik)</span><span>-90px</span><span>0px (Rapat)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Pengaturan Icon Grid Container (8 Kotak Aplikasi) -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="font-extrabold text-xs text-slate-800 uppercase tracking-wider">B. Icon Grid Container (8 Kotak Aplikasi)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="font-bold text-slate-700">Warna Latar Kotak Aplikasi</label>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <input id="hs-cd-col-inp" type="color" value="${esc(hs.appCardBgColor || '#ffffff')}" oninput="updateHeroFloatingStyle('appCardBgColor', this.value, 'serviceCard')" class="w-10 h-8 border rounded cursor-pointer bg-white shrink-0" />
+                  <input id="hs-cd-hex-inp" type="text" value="${esc(hs.appCardBgColor || '#ffffff')}" onchange="updateHeroFloatingStyle('appCardBgColor', this.value, 'serviceCard')" class="flex-1 border rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center text-[11px] font-bold text-slate-700 mb-1">
+                  <span>Transparansi Kotak</span>
+                  <span id="hs-cd-tr-lbl" class="font-mono text-primary text-[10px]">${cdTr}% transparan (opasitas ${cdAlphaPct}%)</span>
+                </div>
+                <input type="range" min="0" max="100" step="1" value="${cdTr}" oninput="updateHeroFloatingStyle('appCardBgTransparency', Number(this.value), 'serviceCard')" class="w-full accent-emerald-700 cursor-pointer mt-1" />
+                <div class="flex justify-between text-[9.5px] text-slate-500"><span>0% (Pekat)</span><span>15%</span><span>100% (Bening)</span></div>
+              </div>
+              <div>
+                <label class="font-bold text-slate-700">Warna Teks Label Aplikasi</label>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <input id="hs-cdtxt-col-inp" type="color" value="${esc(hs.appCardTextColor || '#0f172a')}" oninput="updateHeroFloatingStyle('appCardTextColor', this.value, 'serviceCard')" class="w-10 h-8 border rounded cursor-pointer bg-white shrink-0" />
+                  <input id="hs-cdtxt-hex-inp" type="text" value="${esc(hs.appCardTextColor || '#0f172a')}" onchange="updateHeroFloatingStyle('appCardTextColor', this.value, 'serviceCard')" class="flex-1 border rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- C. Daftar Item Kartu Layanan Unggulan -->
+          <div class="pt-2 border-t space-y-3">
+            <div class="flex justify-between items-center"><h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-700">C. Daftar Item Layanan Unggulan (${(hs.items || []).length})</h4><button type="button" onclick="siteConfig.heroServices.items.push({code:'BARU',title:'Layanan Baru',icon:'star',color:'#0a5c36',target:'section:programs',external:false}); markDirty(false); render();" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${(hs.items || []).map((it, i) => `
             <div class="p-2.5 rounded-xl bg-slate-50 border flex flex-wrap gap-1.5 items-center">
               <button type="button" onclick="openIconPickerModal((ic)=>{siteConfig.heroServices.items[${i}].icon=ic; markDirty(false); render();})" class="w-8 h-8 rounded bg-white border flex items-center justify-center shrink-0" title="Pilih Ikon">${icon(it.icon || 'star', 'w-4 h-4 text-primary')}</button>
@@ -4144,6 +4466,7 @@ render();
               <button type="button" onclick="moveItem(siteConfig.heroServices.items,${i},-1)" class="w-7 h-7 rounded bg-white border">↑</button>
               <button type="button" onclick="siteConfig.heroServices.items.splice(${i},1); markDirty(false); render();" class="w-7 h-7 rounded bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center">${icon('trash-2', 'w-3.5 h-3.5')}</button>
             </div>`).join('')}</div>
+          </div>
         </div>
 
         <!-- 4. Menu Navigasi Atas & Ticker Indeks -->
@@ -4462,7 +4785,7 @@ render();
               <div class="pt-2 border-t space-y-2">
                 <label class="block font-bold">Deskripsi Footer<textarea rows="2" oninput="siteConfig.footer.description=this.value; markDirty(false);" class="w-full mt-1 border rounded px-2.5 py-1.5 font-normal">${esc(ft.description || '')}</textarea></label>
                 <input value="${esc(ft.copyrightText || '')}" oninput="siteConfig.footer.copyrightText=this.value; markDirty(false);" placeholder="Teks Copyright (kosong = otomatis)" class="w-full border rounded px-2.5 py-1.5" />
-                <div class="flex flex-wrap gap-3 font-bold"><label><input type="checkbox" ${ft.showProgramsCol !== false ? 'checked' : ''} onchange="siteConfig.footer.showProgramsCol=this.checked; markDirty(false);" /> Kolom Program</label><label><input type="checkbox" ${ft.showContactCol !== false ? 'checked' : ''} onchange="siteConfig.footer.showContactCol=this.checked; markDirty(false);" /> Kolom Layanan</label><label><input type="checkbox" ${ft.showSocialCol !== false ? 'checked' : ''} onchange="siteConfig.footer.showSocialCol=this.checked; markDirty(false);" /> Kolom Sosmed</label></div>
+                <div class="flex flex-wrap gap-3 font-bold"><label class="text-primary"><input type="checkbox" ${ft.showFooter !== false ? 'checked' : ''} onchange="siteConfig.footer.showFooter=this.checked; markDirty(false);" /> Tampilkan Footer</label><label><input type="checkbox" ${ft.showProgramsCol !== false ? 'checked' : ''} onchange="siteConfig.footer.showProgramsCol=this.checked; markDirty(false);" /> Kolom Program</label><label><input type="checkbox" ${ft.showContactCol !== false ? 'checked' : ''} onchange="siteConfig.footer.showContactCol=this.checked; markDirty(false);" /> Kolom Layanan</label><label><input type="checkbox" ${ft.showSocialCol !== false ? 'checked' : ''} onchange="siteConfig.footer.showSocialCol=this.checked; markDirty(false);" /> Kolom Sosmed</label></div>
               </div>
             </div>
 
@@ -4694,6 +5017,7 @@ render();
         appEl.innerHTML = `${renderHeader()}<main id="main-content" class="flex-1">${renderHomePage()}</main>${renderFooter()}`;
       }
       renderFloatingWa();
+      if (typeof renderVtLiveDrawer === 'function') renderVtLiveDrawer();
       refreshIcons();
       updateCloudSignalBadges();
       if (ui.view === 'admin' && ui.adminLoggedIn && ui.adminPreviewLayout !== 'hidden') {
@@ -4725,6 +5049,583 @@ render();
       const h = String(window.location.hash || '').toLowerCase();
       if (h === '#admin' || h === '#/admin') openAdminLoginModal();
     };
+
+    // =========================================================================
+    // BAGIAN 10: TAB 7 — TAMPILAN, TRANSPARANSI & CEKLIST VISIBILITAS TERPADU
+    // =========================================================================
+    const VT_SECTIONS = [
+      { key: 'topbar', label: 'Bar Atas (Top Bar)', icon: 'panel-top', previewTarget: 'top', selector: '[data-vt="topbar"]', desc: 'Strip informasi paling atas di atas navbar.' },
+      { key: 'header', label: 'Header / Navbar Utama', icon: 'layout-template', previewTarget: 'top', selector: '[data-vt="header"]', desc: 'Bilah navigasi utama logo, menu, dan pencarian.' },
+      { key: 'hero', label: 'Latar Hero Beranda', icon: 'image', previewTarget: 'hero', selector: '[data-vt="hero"]', desc: 'Area utama sambutan dan banner di halaman awal.' },
+      { key: 'servicesBox', label: 'Kotak Layanan Unggulan', icon: 'layout-grid', previewTarget: 'hero', selector: '[data-vt="servicesBox"]', desc: 'Bingkai pembungkus 8 tile layanan di bawah hero.' },
+      { key: 'serviceCard', label: 'Kartu Tile Layanan (8x)', icon: 'square', previewTarget: 'hero', selector: '[data-vt="serviceCard"]', desc: 'Setiap kartu ikon pintasan layanan unggulan.' },
+      { key: 'ticker', label: 'Pita Ticker Indeks', icon: 'activity', previewTarget: 'indeks', selector: '[data-vt="ticker"]', desc: 'Teks berjalan capaian dan pengumuman yayasan.' },
+      { key: 'footer', label: 'Footer Utama', icon: 'panel-bottom', previewTarget: 'footer', selector: '[data-vt="footer"]', desc: 'Bagian kaki halaman alamat, program, dan sosmed.' },
+    ];
+
+    const VT_DEFAULT_OVERRIDES = deepClone(DEFAULT_SITE_CONFIG.appearanceOverrides);
+
+    function ensureVtOverrides() {
+      if (!siteConfig.appearanceOverrides || typeof siteConfig.appearanceOverrides !== 'object') {
+        siteConfig.appearanceOverrides = deepClone(VT_DEFAULT_OVERRIDES);
+      }
+      VT_SECTIONS.forEach((sec) => {
+        if (!siteConfig.appearanceOverrides[sec.key] || typeof siteConfig.appearanceOverrides[sec.key] !== 'object') {
+          siteConfig.appearanceOverrides[sec.key] = deepClone(VT_DEFAULT_OVERRIDES[sec.key]);
+        }
+      });
+      return siteConfig.appearanceOverrides;
+    }
+
+    function ensureSectionEntry(sectionId, fallbackLabel) {
+      if (!Array.isArray(siteConfig.sections)) siteConfig.sections = deepClone(DEFAULT_SITE_CONFIG.sections);
+      let entry = siteConfig.sections.find((s) => s.id === sectionId);
+      if (!entry) {
+        entry = { id: sectionId, label: fallbackLabel || sectionId, visible: true };
+        siteConfig.sections.push(entry);
+      }
+      return entry;
+    }
+
+    function buildVtOverridesCss(highlightSelected = false) {
+      const ov = ensureVtOverrides();
+      const rules = [];
+      VT_SECTIONS.forEach((sec) => {
+        const cfg = ov[sec.key] || {};
+        if (cfg.useCustom) {
+          const rgba = hexToRgba(cfg.bgColor || '#ffffff', cfg.opacity ?? 1);
+          const blurPx = Math.max(0, Math.min(24, Number(cfg.blurPx ?? 10)));
+          const blurRule = cfg.blur
+            ? `backdrop-filter: blur(${blurPx}px) !important; -webkit-backdrop-filter: blur(${blurPx}px) !important;`
+            : `backdrop-filter: none !important; -webkit-backdrop-filter: none !important;`;
+          const txtRule = cfg.textColor ? `color: ${cfg.textColor} !important;` : '';
+          rules.push(`${sec.selector} { background-color: ${rgba} !important; background-image: none !important; ${blurRule} ${txtRule} }`);
+          if (sec.key === 'hero') {
+            rules.pop();
+            const hasHeroPhoto = Boolean(siteConfig.heroServices?.bgImageUrl);
+            const heroBg = (!hasHeroPhoto || Number(cfg.opacity ?? 1) >= 0.99)
+              ? `background-color: ${rgba} !important; ${hasHeroPhoto ? '' : 'background-image: none !important;'}`
+              : `background-color: ${rgba} !important; background-blend-mode: overlay !important;`;
+            rules.push(`${sec.selector} { ${heroBg} ${blurRule} ${txtRule} }`);
+          }
+          if (sec.key === 'header' || sec.key === 'topbar' || sec.key === 'footer' || sec.key === 'ticker') {
+            rules.push(`${sec.selector} button, ${sec.selector} a, ${sec.selector} nav { color: inherit; }`);
+          }
+        }
+        if (highlightSelected && ui.adminLoggedIn && ui.adminTab === 7 && ui.vtSelectedSection === sec.key) {
+          rules.push(`${sec.selector} { outline: 2.5px dashed #c99722 !important; outline-offset: -2px !important; }`);
+        }
+      });
+      return rules.join('\n');
+    }
+
+    function applyVtOverrides() {
+      const styleEl = document.getElementById('vt-dynamic-styles');
+      if (styleEl) styleEl.textContent = buildVtOverridesCss(false);
+      const pvIframe = document.getElementById('admin-full-preview-iframe');
+      if (pvIframe) {
+        try {
+          const pvStyle = pvIframe.contentDocument?.getElementById('pv-vt-styles');
+          if (pvStyle) pvStyle.textContent = buildVtOverridesCss(true);
+        } catch (err) {}
+      }
+    }
+
+    function getVtVisibilityGroups() {
+      if (!siteConfig.brand) siteConfig.brand = deepClone(DEFAULT_SITE_CONFIG.brand);
+      if (!siteConfig.heroServices) siteConfig.heroServices = deepClone(DEFAULT_SITE_CONFIG.heroServices);
+      if (!siteConfig.ticker) siteConfig.ticker = deepClone(DEFAULT_SITE_CONFIG.ticker);
+      if (!siteConfig.footer) siteConfig.footer = deepClone(DEFAULT_SITE_CONFIG.footer);
+      if (!siteConfig.floatingWa) siteConfig.floatingWa = deepClone(DEFAULT_SITE_CONFIG.floatingWa);
+
+      const b = siteConfig.brand;
+      const hs = siteConfig.heroServices;
+      const tk = siteConfig.ticker;
+      const ft = siteConfig.footer;
+      const fw = siteConfig.floatingWa;
+      const sections = Array.isArray(siteConfig.sections) ? siteConfig.sections : DEFAULT_SITE_CONFIG.sections;
+
+      const secMap = {};
+      sections.forEach((s) => { secMap[s.id] = s; });
+
+      const otherSections = sections
+        .filter((s) => s.id !== 'hero')
+        .map((s) => ({
+          id: `sec:${s.id}`,
+          label: s.label,
+          checked: s.visible !== false,
+          onChange: `toggleVtVisibility('section', '${esc(s.id)}', this.checked)`,
+        }));
+
+      // Tambah sub-toggle ticker tepat setelah indeks
+      const indeksIdx = otherSections.findIndex((item) => item.id === 'sec:indeks');
+      if (indeksIdx >= 0) {
+        otherSections.splice(indeksIdx + 1, 0,
+          { id: 'tk:enabled', label: '↳ Ticker Berjalan Aktif', checked: tk.enabled !== false, sub: true, onChange: `toggleVtVisibility('ticker', 'enabled', this.checked)` },
+          { id: 'tk:ann', label: '↳ Teks Pengumuman Awal Ticker', checked: Boolean(tk.showAnnouncement), sub: true, onChange: `toggleVtVisibility('ticker', 'showAnnouncement', this.checked)` }
+        );
+      }
+
+      return [
+        {
+          id: 'grp-header',
+          title: 'Header & Navigasi Atas',
+          icon: 'panel-top',
+          items: [
+            { id: 'br:topbar', label: 'Bar Informasi Atas (Top Bar)', checked: b.showTopBar !== false, onChange: `toggleVtVisibility('brand', 'showTopBar', this.checked)` },
+            { id: 'br:date', label: '↳ Tanggal Hari Ini di Top Bar', checked: b.showTopBarDate !== false, sub: true, onChange: `toggleVtVisibility('brand', 'showTopBarDate', this.checked)` },
+            { id: 'br:header', label: 'Header / Navbar Utama', checked: b.showHeader !== false, onChange: `toggleVtVisibility('brand', 'showHeader', this.checked)` },
+            { id: 'br:admhdr', label: '↳ Ikon Login Admin di Header', checked: b.showAdminInHeader !== false, sub: true, onChange: `toggleVtVisibility('brand', 'showAdminInHeader', this.checked)` },
+          ],
+        },
+        {
+          id: 'grp-hero',
+          title: 'Hero Beranda (Induk & Sub-Elemen)',
+          icon: 'sparkles',
+          items: [
+            { id: 'sec:hero', label: 'Seluruh Section Hero Beranda', checked: secMap.hero ? secMap.hero.visible !== false : true, onChange: `toggleVtVisibility('section', 'hero', this.checked)` },
+            { id: 'hs:section', label: '↳ Hero Awal & Banner (Layanan tetap tampil)', checked: hs.showHeroSection !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeroSection', this.checked)` },
+            { id: 'hs:banner', label: '↳ Slider Banner di Dalam Hero', checked: hs.showHeroBanner !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeroBanner', this.checked)` },
+            { id: 'hs:text', label: '↳ Blok Teks Awal Hero', checked: hs.showHeroText !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeroText', this.checked)` },
+            { id: 'hs:eyebrow', label: '↳ Label Atas (Eyebrow)', checked: hs.showEyebrow !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showEyebrow', this.checked)` },
+            { id: 'hs:arabic', label: '↳ Teks Arab / Bismillah', checked: Boolean(hs.showArabic), sub: true, onChange: `toggleVtVisibility('hero', 'showArabic', this.checked)` },
+            { id: 'hs:headline', label: '↳ Judul Utama (Headline)', checked: hs.showHeadline !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeadline', this.checked)` },
+            { id: 'hs:subheadline', label: '↳ Subjudul Hero', checked: hs.showSubheadline !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showSubheadline', this.checked)` },
+            { id: 'hs:welcome', label: '↳ Kotak Sambutan', checked: Boolean(hs.showWelcomeNote), sub: true, onChange: `toggleVtVisibility('hero', 'showWelcomeNote', this.checked)` },
+            { id: 'hs:cta', label: '↳ Tombol CTA (Daftar / Cek Status)', checked: Boolean(hs.showHeroCta), sub: true, onChange: `toggleVtVisibility('hero', 'showHeroCta', this.checked)` },
+            { id: 'hs:grid', label: '↳ Grid 8 Tile Layanan Unggulan', checked: hs.showServicesGrid !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showServicesGrid', this.checked)` },
+          ],
+        },
+        {
+          id: 'grp-sections',
+          title: 'Section Beranda Lainnya',
+          icon: 'layers',
+          items: otherSections,
+        },
+        {
+          id: 'grp-footer',
+          title: 'Footer & Tombol Mengambang',
+          icon: 'panel-bottom',
+          items: [
+            { id: 'ft:main', label: 'Footer Utama', checked: ft.showFooter !== false, onChange: `toggleVtVisibility('footer', 'showFooter', this.checked)` },
+            { id: 'ft:prog', label: '↳ Kolom Unit & Program', checked: ft.showProgramsCol !== false, sub: true, onChange: `toggleVtVisibility('footer', 'showProgramsCol', this.checked)` },
+            { id: 'ft:cnt', label: '↳ Kolom Informasi & Layanan', checked: ft.showContactCol !== false, sub: true, onChange: `toggleVtVisibility('footer', 'showContactCol', this.checked)` },
+            { id: 'ft:soc', label: '↳ Kolom Ikuti Kami / Sosmed', checked: ft.showSocialCol !== false, sub: true, onChange: `toggleVtVisibility('footer', 'showSocialCol', this.checked)` },
+            { id: 'br:admftr', label: '↳ Tombol Admin CMS di Footer', checked: b.showAdminInFooter !== false, sub: true, onChange: `toggleVtVisibility('brand', 'showAdminInFooter', this.checked)` },
+            { id: 'fw:enabled', label: 'Tombol WhatsApp Mengambang', checked: fw.enabled !== false, onChange: `toggleVtVisibility('floatingWa', 'enabled', this.checked)` },
+          ],
+        },
+      ];
+    }
+
+    function toggleVtVisibility(scope, key, val) {
+      const checked = Boolean(val);
+      if (scope === 'brand') {
+        siteConfig.brand[key] = checked;
+      } else if (scope === 'hero') {
+        siteConfig.heroServices[key] = checked;
+      } else if (scope === 'ticker') {
+        siteConfig.ticker[key] = checked;
+      } else if (scope === 'footer') {
+        siteConfig.footer[key] = checked;
+      } else if (scope === 'floatingWa') {
+        siteConfig.floatingWa[key] = checked;
+      } else if (scope === 'section') {
+        const entry = ensureSectionEntry(key, key);
+        entry.visible = checked;
+        if (key === 'indeks' && checked && siteConfig.ticker) {
+          siteConfig.ticker.enabled = true;
+        }
+      }
+      markDirty(true);
+      if (ui.adminTab === 7 || ui.vtDrawerOpen) render();
+    }
+
+    function applyVtVisibilityPreset(mode) {
+      if (!Array.isArray(siteConfig.sections)) siteConfig.sections = deepClone(DEFAULT_SITE_CONFIG.sections);
+      if (mode === 'all') {
+        siteConfig.brand.showTopBar = true;
+        siteConfig.brand.showTopBarDate = true;
+        siteConfig.brand.showHeader = true;
+        siteConfig.brand.showAdminInHeader = true;
+        siteConfig.brand.showAdminInFooter = true;
+        siteConfig.heroServices.showHeroSection = true;
+        siteConfig.heroServices.showHeroBanner = true;
+        siteConfig.heroServices.showHeroText = true;
+        siteConfig.heroServices.showEyebrow = true;
+        siteConfig.heroServices.showHeadline = true;
+        siteConfig.heroServices.showSubheadline = true;
+        siteConfig.heroServices.showServicesGrid = true;
+        siteConfig.ticker.enabled = true;
+        siteConfig.footer.showFooter = true;
+        siteConfig.footer.showProgramsCol = true;
+        siteConfig.footer.showContactCol = true;
+        siteConfig.footer.showSocialCol = true;
+        siteConfig.floatingWa.enabled = true;
+        siteConfig.sections.forEach((s) => { s.visible = true; });
+        showToast('Semua section dan elemen utama ditampilkan.', 'success');
+      } else if (mode === 'minimal') {
+        const keep = new Set(['hero', 'programs', 'about', 'contact']);
+        siteConfig.brand.showTopBar = false;
+        siteConfig.brand.showHeader = true;
+        siteConfig.heroServices.showHeroSection = true;
+        siteConfig.heroServices.showHeroBanner = true;
+        siteConfig.heroServices.showHeroText = true;
+        siteConfig.heroServices.showEyebrow = true;
+        siteConfig.heroServices.showHeadline = true;
+        siteConfig.heroServices.showSubheadline = true;
+        siteConfig.heroServices.showServicesGrid = true;
+        siteConfig.ticker.enabled = false;
+        siteConfig.footer.showFooter = true;
+        siteConfig.floatingWa.enabled = true;
+        siteConfig.sections.forEach((s) => { s.visible = keep.has(s.id); });
+        showToast('Mode Minimalis diterapkan (Header, Hero, Program, Profil, Kontak, Footer).', 'info');
+      } else if (mode === 'hero-only') {
+        siteConfig.brand.showTopBar = false;
+        siteConfig.brand.showHeader = true;
+        siteConfig.heroServices.showHeroSection = true;
+        siteConfig.heroServices.showHeroBanner = true;
+        siteConfig.heroServices.showHeroText = true;
+        siteConfig.heroServices.showServicesGrid = true;
+        siteConfig.ticker.enabled = false;
+        siteConfig.footer.showFooter = false;
+        siteConfig.sections.forEach((s) => { s.visible = s.id === 'hero'; });
+        showToast('Hanya Hero & Layanan ditampilkan.', 'info');
+      }
+      markDirty(true);
+      render();
+    }
+
+    function updateVtOverride(secKey, prop, val, rerender = false) {
+      const ov = ensureVtOverrides();
+      if (!ov[secKey]) ov[secKey] = deepClone(VT_DEFAULT_OVERRIDES[secKey]);
+      ov[secKey][prop] = val;
+      if (prop !== 'useCustom') ov[secKey].useCustom = true;
+      markDirty(false);
+      applyVtOverrides();
+      const valLabel = document.getElementById(`vt-op-val-${secKey}`);
+      if (valLabel && prop === 'opacity') valLabel.textContent = Math.round(Number(val) * 100) + '%';
+      const blurLabel = document.getElementById(`vt-blur-val-${secKey}`);
+      if (blurLabel && prop === 'blurPx') blurLabel.textContent = Number(val) + 'px';
+      const drawerValLabel = document.getElementById(`vtd-op-val-${secKey}`);
+      if (drawerValLabel && prop === 'opacity') drawerValLabel.textContent = Math.round(Number(val) * 100) + '%';
+      const drawerBlurLabel = document.getElementById(`vtd-blur-val-${secKey}`);
+      if (drawerBlurLabel && prop === 'blurPx') drawerBlurLabel.textContent = Number(val) + 'px';
+      const cur = ov[secKey];
+      const cssTxt = `${hexToRgba(cur.bgColor || '#ffffff', cur.opacity ?? 1)}${cur.blur ? ` • blur(${Number(cur.blurPx ?? 10)}px)` : ''}`;
+      ['vt', 'vtd'].forEach((pfx) => {
+        const cssEl = document.getElementById(`${pfx}-css-val-${secKey}`);
+        if (cssEl) cssEl.textContent = cssTxt;
+      });
+      if (rerender) render();
+    }
+
+    function selectVtSection(secKey) {
+      ui.vtSelectedSection = secKey;
+      const meta = VT_SECTIONS.find((s) => s.key === secKey);
+      applyVtOverrides();
+      if (meta && meta.previewTarget) scrollPreviewToSection(meta.previewTarget);
+      if (ui.adminTab === 7 || ui.vtDrawerOpen) render();
+    }
+
+    function resetVtSection(secKey) {
+      const ov = ensureVtOverrides();
+      ov[secKey] = deepClone(VT_DEFAULT_OVERRIDES[secKey]);
+      markDirty(false);
+      applyVtOverrides();
+      showToast('Tampilan bagian direset ke default.', 'info');
+      render();
+    }
+
+    function confirmResetAllVtOverrides() {
+      openConfirmModal(
+        'Reset Semua Kustomisasi Tampilan?',
+        'Seluruh pengaturan warna, transparansi, dan efek blur pada Tab 7 akan dikembalikan ke tema standar (tidak mengubah ceklist tampil/sembunyikan).',
+        () => {
+          siteConfig.appearanceOverrides = deepClone(VT_DEFAULT_OVERRIDES);
+          markDirty(false);
+          applyVtOverrides();
+          showToast('Semua kustomisasi transparansi direset ke default.', 'success');
+          render();
+        }
+      );
+    }
+
+    function applyVtStylePreset(preset) {
+      const ov = ensureVtOverrides();
+      if (preset === 'default') {
+        siteConfig.appearanceOverrides = deepClone(VT_DEFAULT_OVERRIDES);
+        showToast('Gaya visual dikembalikan ke Default Resmi.', 'info');
+      } else if (preset === 'glass') {
+        ov.topbar = { useCustom: true, bgColor: '#04321c', opacity: 0.78, blur: true, blurPx: 12, textColor: '#ecfdf5' };
+        ov.header = { useCustom: true, bgColor: '#ffffff', opacity: 0.72, blur: true, blurPx: 16, textColor: '#0f172a' };
+        ov.hero = { useCustom: false, bgColor: '#05331e', opacity: 1, blur: false, blurPx: 8, textColor: '#ffffff' };
+        ov.servicesBox = { useCustom: true, bgColor: '#ffffff', opacity: 0.72, blur: true, blurPx: 16, textColor: '#0f172a' };
+        ov.serviceCard = { useCustom: true, bgColor: '#ffffff', opacity: 0.65, blur: true, blurPx: 10, textColor: '#0f172a' };
+        ov.ticker = { useCustom: true, bgColor: '#063d23', opacity: 0.82, blur: true, blurPx: 10, textColor: '#fef3c7' };
+        ov.footer = { useCustom: true, bgColor: '#04321c', opacity: 0.90, blur: true, blurPx: 10, textColor: '#ecfdf5' };
+        showToast('Preset Glassmorphism diterapkan.', 'success');
+      } else if (preset === 'translucent') {
+        ov.topbar = { useCustom: true, bgColor: '#063d23', opacity: 0.60, blur: true, blurPx: 8, textColor: '#ffffff' };
+        ov.header = { useCustom: true, bgColor: '#ffffff', opacity: 0.58, blur: true, blurPx: 12, textColor: '#0f172a' };
+        ov.servicesBox = { useCustom: true, bgColor: '#ffffff', opacity: 0.52, blur: true, blurPx: 12, textColor: '#0f172a' };
+        ov.serviceCard = { useCustom: true, bgColor: '#f8fafc', opacity: 0.50, blur: true, blurPx: 6, textColor: '#0f172a' };
+        ov.ticker = { useCustom: true, bgColor: '#063d23', opacity: 0.68, blur: true, blurPx: 8, textColor: '#fef3c7' };
+        ov.footer = { useCustom: true, bgColor: '#04321c', opacity: 0.78, blur: true, blurPx: 8, textColor: '#ecfdf5' };
+        showToast('Preset Semi Transparan diterapkan.', 'success');
+      } else if (preset === 'solid') {
+        ov.topbar = { useCustom: true, bgColor: '#042414', opacity: 1, blur: false, blurPx: 0, textColor: '#fef3c7' };
+        ov.header = { useCustom: true, bgColor: '#ffffff', opacity: 1, blur: false, blurPx: 0, textColor: '#0f172a' };
+        ov.hero = { useCustom: true, bgColor: '#05331e', opacity: 1, blur: false, blurPx: 0, textColor: '#ffffff' };
+        ov.servicesBox = { useCustom: true, bgColor: '#ffffff', opacity: 1, blur: false, blurPx: 0, textColor: '#0f172a' };
+        ov.serviceCard = { useCustom: true, bgColor: '#f1f5f9', opacity: 1, blur: false, blurPx: 0, textColor: '#0f172a' };
+        ov.ticker = { useCustom: true, bgColor: '#063d23', opacity: 1, blur: false, blurPx: 0, textColor: '#fef3c7' };
+        ov.footer = { useCustom: true, bgColor: '#042414', opacity: 1, blur: false, blurPx: 0, textColor: '#ecfdf5' };
+        showToast('Preset Solid Kontras diterapkan.', 'success');
+      }
+      markDirty(false);
+      applyVtOverrides();
+      render();
+    }
+
+    function toggleVtLiveDrawer() {
+      ui.vtDrawerOpen = !ui.vtDrawerOpen;
+      renderVtLiveDrawer();
+      // Sinkronkan tombol header Admin
+      if (ui.view === 'admin' && ui.adminLoggedIn) render();
+    }
+
+    function renderVtChecklistHtml(compact = false) {
+      const groups = getVtVisibilityGroups();
+      return groups.map((grp) => {
+        const activeCnt = grp.items.filter((x) => x.checked).length;
+        return `
+        <div class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+            <span class="font-extrabold text-[11.5px] text-primary-dark inline-flex items-center gap-1.5">${icon(grp.icon, 'w-3.5 h-3.5 text-primary')} ${esc(grp.title)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${activeCnt === grp.items.length ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${activeCnt}/${grp.items.length}</span>
+          </div>
+          <div class="p-2 ${compact ? 'space-y-1.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-1.5'}">
+            ${grp.items.map((it) => `
+              <label class="vt-check-row ${it.checked ? '' : 'is-off'} ${it.sub ? 'pl-4' : ''}">
+                <span class="inline-flex items-center gap-2 min-w-0">
+                  <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="${it.onChange}" class="w-4 h-4 accent-emerald-700 rounded shrink-0" />
+                  <span class="text-[11px] font-semibold ${it.checked ? 'text-slate-800' : 'text-rose-700 line-through'} leading-tight">${esc(it.label)}</span>
+                </span>
+                <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${it.checked ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${it.checked ? 'Tampil' : 'Sembunyi'}</span>
+              </label>`).join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderVtStyleEditorCard(secKey, compact = false) {
+      const ov = ensureVtOverrides();
+      const meta = VT_SECTIONS.find((s) => s.key === secKey) || VT_SECTIONS[0];
+      const cfg = ov[meta.key] || VT_DEFAULT_OVERRIDES[meta.key];
+      const pct = Math.round((Number(cfg.opacity ?? 1)) * 100);
+      const blurPx = Number(cfg.blurPx ?? 10);
+      const rgbaPreview = hexToRgba(cfg.bgColor || '#ffffff', cfg.opacity ?? 1);
+
+      return `
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-xs text-primary-dark inline-flex items-center gap-1.5">${icon(meta.icon, 'w-4 h-4 text-primary')} ${esc(meta.label)}</div>
+            <div class="text-[10.5px] text-slate-500 mt-0.5">${esc(meta.desc)}</div>
+          </div>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${cfg.useCustom ? 'bg-emerald-50 border-emerald-300 text-primary' : 'bg-white border-slate-300 text-slate-600'}">
+            <input type="checkbox" ${cfg.useCustom ? 'checked' : ''} onchange="updateVtOverride('${meta.key}', 'useCustom', this.checked, true)" class="accent-emerald-700" />
+            Aktifkan Kustom
+          </label>
+        </div>
+
+        <div class="grid ${compact ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'} gap-3">
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-1">Warna Latar</label>
+            <div class="flex items-center gap-1.5">
+              <input type="color" value="${esc(cfg.bgColor || '#ffffff')}" oninput="updateVtOverride('${meta.key}', 'bgColor', this.value, false)" class="w-10 h-8 border rounded cursor-pointer bg-white" />
+              <input type="text" value="${esc(cfg.bgColor || '#ffffff')}" onchange="updateVtOverride('${meta.key}', 'bgColor', this.value, true)" class="flex-1 border rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-1">Warna Teks</label>
+            <div class="flex items-center gap-1.5">
+              <input type="color" value="${esc(cfg.textColor || '#0f172a')}" oninput="updateVtOverride('${meta.key}', 'textColor', this.value, false)" class="w-10 h-8 border rounded cursor-pointer bg-white" />
+              <input type="text" value="${esc(cfg.textColor || '#0f172a')}" onchange="updateVtOverride('${meta.key}', 'textColor', this.value, true)" class="flex-1 border rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-[10.5px] font-bold text-slate-700 mb-1">
+            <span>Opasitas (Transparansi Latar)</span>
+            <span id="${compact ? 'vtd' : 'vt'}-op-val-${meta.key}" class="font-mono text-primary">${pct}%</span>
+          </div>
+          <input type="range" min="0" max="1" step="0.02" value="${Number(cfg.opacity ?? 1)}" oninput="updateVtOverride('${meta.key}', 'opacity', Number(this.value), false)" class="w-full accent-emerald-700 cursor-pointer" />
+          <div class="flex justify-between text-[9.5px] text-slate-400"><span>0% (Bening)</span><span>50%</span><span>100% (Pekat)</span></div>
+        </div>
+
+        <div class="grid ${compact ? 'grid-cols-1' : 'grid-cols-2'} gap-3 items-center pt-1">
+          <label class="inline-flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" ${cfg.blur ? 'checked' : ''} onchange="updateVtOverride('${meta.key}', 'blur', this.checked, true)" class="w-4 h-4 accent-emerald-700" />
+            Efek Blur / Kaca Buram
+          </label>
+          <div>
+            <div class="flex justify-between text-[10px] font-bold text-slate-600"><span>Kekuatan Blur</span><span id="${compact ? 'vtd' : 'vt'}-blur-val-${meta.key}" class="font-mono">${blurPx}px</span></div>
+            <input type="range" min="0" max="24" step="1" value="${blurPx}" ${cfg.blur ? '' : 'disabled'} oninput="updateVtOverride('${meta.key}', 'blurPx', Number(this.value), false)" class="w-full accent-emerald-700 ${cfg.blur ? '' : 'opacity-40'}" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <div class="text-[10px] font-mono text-slate-500 truncate">CSS: <span id="${compact ? 'vtd' : 'vt'}-css-val-${meta.key}" class="text-slate-700">${esc(rgbaPreview)}${cfg.blur ? ` • blur(${blurPx}px)` : ''}</span></div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="scrollPreviewToSection('${meta.previewTarget}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[10.5px] font-bold hover:bg-emerald-50">Lihat Bagian</button>
+            <button type="button" onclick="resetVtSection('${meta.key}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10.5px] font-bold hover:bg-rose-100">Reset</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderVtLiveDrawer() {
+      const el = document.getElementById('vt-live-drawer');
+      if (!el) return;
+      if (!ui.adminLoggedIn || !ui.vtDrawerOpen) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        return;
+      }
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      el.classList.toggle('vt-side-left', ui.vtDrawerSide === 'left');
+      el.classList.toggle('vt-side-right', ui.vtDrawerSide !== 'left');
+      el.classList.toggle('vt-compact', Boolean(ui.vtDrawerCompact));
+
+      const prevScrollBox = document.getElementById('vt-drawer-scroll');
+      const prevScrollTop = prevScrollBox ? prevScrollBox.scrollTop : 0;
+      const drawerTab = ui.vtDrawerTab || 'checklist';
+      el.innerHTML = `
+        <div class="bg-[#04321c] text-white px-3.5 py-3 border-b-2 border-[#c99722] space-y-2 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-extrabold text-xs inline-flex items-center gap-1.5">${icon('sliders-horizontal', 'w-4 h-4 text-amber-300')} Panel Live Tampil &amp; Gaya</div>
+            <button type="button" onclick="toggleVtLiveDrawer()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-600 flex items-center justify-center">${icon('x', 'w-4 h-4')}</button>
+          </div>
+          <div class="flex items-center gap-1 text-[10.5px] font-bold">
+            <button type="button" onclick="ui.vtDrawerTab='checklist'; renderVtLiveDrawer();" class="flex-1 py-1.5 rounded-lg ${drawerTab === 'checklist' ? 'bg-amber-400 text-[#042414]' : 'bg-white/10 hover:bg-white/20 text-emerald-100'}">Ceklist Tampil</button>
+            <button type="button" onclick="ui.vtDrawerTab='style'; renderVtLiveDrawer();" class="flex-1 py-1.5 rounded-lg ${drawerTab === 'style' ? 'bg-amber-400 text-[#042414]' : 'bg-white/10 hover:bg-white/20 text-emerald-100'}">Transparansi</button>
+            <button type="button" onclick="ui.vtDrawerSide=(ui.vtDrawerSide==='left'?'right':'left'); renderVtLiveDrawer();" title="Pindah Sisi Kiri/Kanan" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20">${icon('arrow-left-right', 'w-3.5 h-3.5')}</button>
+            <button type="button" onclick="ui.vtDrawerCompact=!ui.vtDrawerCompact; renderVtLiveDrawer();" title="Ringkas/Lebar" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20">${icon(ui.vtDrawerCompact ? 'maximize-2' : 'minimize-2', 'w-3.5 h-3.5')}</button>
+          </div>
+        </div>
+        <div id="vt-drawer-scroll" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+          ${drawerTab === 'checklist' ? `
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="applyVtVisibilityPreset('all')" class="py-1.5 px-1 rounded-lg bg-emerald-50 border border-emerald-200 text-primary font-bold text-[10px]">Semua On</button>
+              <button type="button" onclick="applyVtVisibilityPreset('minimal')" class="py-1.5 px-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[10px]">Minimalis</button>
+              <button type="button" onclick="applyVtVisibilityPreset('hero-only')" class="py-1.5 px-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px]">Hanya Hero</button>
+            </div>
+            ${renderVtChecklistHtml(true)}
+          ` : `
+            <div class="flex flex-wrap gap-1">
+              ${VT_SECTIONS.map((sec) => `<button type="button" onclick="selectVtSection('${sec.key}')" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${ui.vtSelectedSection === sec.key ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700 border-slate-200'}">${esc(sec.label.split(' ')[0])}</button>`).join('')}
+            </div>
+            ${renderVtStyleEditorCard(ui.vtSelectedSection || 'hero', true)}
+          `}
+        </div>
+        <div class="p-2.5 border-t bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+          <button type="button" onclick="saveAllChangesNow()" class="flex-1 py-2 rounded-xl bg-[#c99722] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5">${icon('save', 'w-3.5 h-3.5')} Simpan Perubahan</button>
+          <button type="button" onclick="ui.adminTab=7; ui.vtDrawerOpen=false; render();" class="px-3 py-2 rounded-xl border bg-white text-[11px] font-bold text-primary-dark">Buka Tab 7</button>
+        </div>`;
+      const newScrollBox = document.getElementById('vt-drawer-scroll');
+      if (newScrollBox && prevScrollTop > 0) newScrollBox.scrollTop = prevScrollTop;
+      refreshIcons();
+    }
+
+    function renderAdminTab7() {
+      const ov = ensureVtOverrides();
+      const groups = getVtVisibilityGroups();
+      const totalItems = groups.reduce((n, g) => n + g.items.length, 0);
+      const activeItems = groups.reduce((n, g) => n + g.items.filter((i) => i.checked).length, 0);
+      const selectedKey = VT_SECTIONS.some((s) => s.key === ui.vtSelectedSection) ? ui.vtSelectedSection : 'hero';
+      const customCount = VT_SECTIONS.filter((s) => ov[s.key]?.useCustom).length;
+      const adminHiddenEverywhere = siteConfig.brand?.showAdminInHeader === false && siteConfig.brand?.showAdminInFooter === false;
+
+      return `<div class="space-y-5 text-xs">
+        <!-- Ringkasan & Tombol Cepat -->
+        <div class="bg-white rounded-2xl border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+            <div>
+              <h3 class="font-extrabold text-sm text-primary-dark inline-flex items-center gap-2">${icon('sliders-horizontal', 'w-4 h-4 text-primary')} Tab 7 — Tampilkan/Sembunyikan Elemen &amp; Transparansi Visual</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Kelola ceklist tampil/sembunyikan Hero &amp; seluruh bagian portal dalam satu tempat, serta atur warna, opasitas, dan efek blur real-time.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-primary font-bold text-[10.5px]">${activeItems}/${totalItems} Elemen Tampil</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[10.5px]">${customCount}/7 Gaya Kustom</span>
+              <button type="button" onclick="toggleVtLiveDrawer()" class="px-3 py-1.5 rounded-xl bg-primary text-white font-bold text-[11px] inline-flex items-center gap-1.5 shadow-sm">${icon('panel-right-open', 'w-3.5 h-3.5 text-amber-300')} ${ui.vtDrawerOpen ? 'Tutup Panel Live' : 'Buka Panel Live'}</button>
+            </div>
+          </div>
+
+          ${adminHiddenEverywhere ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-semibold flex items-center gap-2">
+              ${icon('alert-triangle', 'w-4 h-4 shrink-0 text-amber-700')}
+              <span>Baik ikon Admin di Header maupun tombol Admin di Footer sedang disembunyikan. Setelah keluar, gunakan shortcut <kbd class="px-1.5 py-0.5 bg-white border rounded font-mono">Ctrl+Shift+A</kbd> atau tambahkan <code class="font-mono">#admin</code> pada URL untuk login kembali.</span>
+            </div>` : ''}
+
+          <!-- A. Ceklist Visibilitas Lengkap -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-700">1. Ceklist Tampilkan / Sembunyikan (Hero &amp; Lainnya)</h4>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyVtVisibilityPreset('all')" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-primary font-bold hover:bg-emerald-100">Tampilkan Semua</button>
+                <button type="button" onclick="applyVtVisibilityPreset('minimal')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-bold hover:bg-amber-100">Mode Minimalis</button>
+                <button type="button" onclick="applyVtVisibilityPreset('hero-only')" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 font-bold hover:bg-slate-200">Hanya Hero</button>
+              </div>
+            </div>
+            <div class="space-y-3">
+              ${renderVtChecklistHtml(false)}
+            </div>
+            <p class="text-[10.5px] text-slate-500">Catatan: Seluruh ceklist di atas tersinkronisasi langsung dengan pengaturan pada Tab 1 (Header/Top Bar), Tab 2 (Hero/Banner/Ticker/Section), dan Tab 4 (Footer/WhatsApp).</p>
+          </div>
+        </div>
+
+        <!-- B. Preset Cepat Transparansi & Gaya Visual -->
+        <div class="bg-white rounded-2xl border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+            <div>
+              <h4 class="font-extrabold text-sm text-primary-dark">2. Transparansi, Warna &amp; Efek Blur (7 Area Utama)</h4>
+              <p class="text-[11px] text-slate-500">Klik area untuk menyorot di preview, lalu geser opasitas atau aktifkan efek kaca buram (blur).</p>
+            </div>
+            <button type="button" onclick="confirmResetAllVtOverrides()" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Reset Semua Gaya</button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="applyVtStylePreset('default')" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-primary text-left transition"><div class="font-bold text-primary-dark">Default Resmi</div><div class="text-[10px] text-slate-500">Ikuti tema asli</div></button>
+            <button type="button" onclick="applyVtStylePreset('glass')" class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:border-primary text-left transition"><div class="font-bold text-primary">Glassmorphism</div><div class="text-[10px] text-slate-600">Transparan + blur halus</div></button>
+            <button type="button" onclick="applyVtStylePreset('translucent')" class="p-2.5 rounded-xl border border-sky-200 bg-sky-50/70 hover:border-sky-500 text-left transition"><div class="font-bold text-sky-900">Semi Transparan</div><div class="text-[10px] text-slate-600">Tonjolkan latar foto</div></button>
+            <button type="button" onclick="applyVtStylePreset('solid')" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:border-slate-700 text-left transition"><div class="font-bold text-slate-900">Solid Kontras</div><div class="text-[10px] text-slate-600">Pekat 100%, tanpa blur</div></button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+            ${VT_SECTIONS.map((sec) => {
+              const c = ov[sec.key] || {};
+              const active = sec.key === selectedKey;
+              return `
+              <button type="button" onclick="selectVtSection('${sec.key}')" class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-primary text-white border-primary shadow' : 'bg-white text-slate-700 border-slate-200 hover:border-primary/50'}">
+                <div class="flex items-center justify-between gap-1">
+                  ${icon(sec.icon, `w-3.5 h-3.5 ${active ? 'text-amber-300' : 'text-primary'}`)}
+                  <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded ${c.useCustom ? (active ? 'bg-amber-400 text-[#042414]' : 'bg-emerald-100 text-emerald-800') : (active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500')}">${c.useCustom ? Math.round((c.opacity ?? 1) * 100) + '%' : 'Default'}</span>
+                </div>
+                <div class="font-bold text-[11px] mt-1.5 truncate">${esc(sec.label)}</div>
+              </button>`;
+            }).join('')}
+          </div>
+
+          ${renderVtStyleEditorCard(selectedKey, false)}
+        </div>
+      </div>`;
+    }
+
   </script>
 </body>
 </html>
