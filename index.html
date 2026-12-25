@@ -1762,7 +1762,8 @@ render();
       const cardAlpha = (100 - cardTr) / 100;
       root.style.setProperty('--floating-bg', hexToRgba(hs.floatingBgColor || '#ffffff', flAlpha));
       root.style.setProperty('--floating-blur', `${flBlur}px`);
-      root.style.setProperty('--floating-margin-top', hs.showHeroSection !== false ? `${flOverlap}px` : '24px');
+      const showHeroBanner = hs.showHeroBanner !== false;
+      root.style.setProperty('--floating-margin-top', showHeroBanner ? `${flOverlap}px` : '24px');
       root.style.setProperty('--floating-title-color', hs.floatingTitleColor || '#0f172a');
       root.style.setProperty('--app-card-bg', hexToRgba(hs.appCardBgColor || '#ffffff', cardAlpha));
       root.style.setProperty('--app-card-text', hs.appCardTextColor || '#0f172a');
@@ -2341,24 +2342,34 @@ render();
     /** 1. Hero & Grid "Yuk, Manfaatkan Layanan!" persis pola utama kemenag.go.id */
     function renderHeroLayananSection(isPreview = false) {
       const hs = { ...DEFAULT_SITE_CONFIG.heroServices, ...(siteConfig.heroServices || {}) };
-      const showHeroSection = hs.showHeroSection !== false;
-      const showHeroBanner = showHeroSection && hs.showHeroBanner !== false;
+      const showHeroBanner = hs.showHeroBanner !== false;
+      const showHeroText = hs.showHeroText !== false;
       const banners = (isPreview || !showHeroBanner) ? [] : getActiveBanners();
       const activeIdx = Math.min(ui.activeBannerIdx, Math.max(0, banners.length - 1));
       const alignCls = hs.textAlign === 'left' ? 'text-left items-start' : hs.textAlign === 'right' ? 'text-right items-end' : 'text-center items-center mx-auto';
-      const shadowCls = hs.textShadow === 'strong' ? 'hero-text-shadow-strong' : hs.textShadow === 'none' ? '' : 'hero-text-shadow-soft';
+      const shadowCls = showHeroBanner
+        ? (hs.textShadow === 'strong' ? 'hero-text-shadow-strong' : hs.textShadow === 'none' ? '' : 'hero-text-shadow-soft')
+        : '';
       const heroPattern = getPatternCss(hs.pattern || 'islamic', '#f5c451', 0.11);
       const showGrid = !isPreview && hs.showServicesGrid !== false;
-      const showAnyText = showHeroSection && hs.showHeroText !== false && (hs.showEyebrow !== false || hs.showArabic || hs.showHeadline !== false || hs.showSubheadline !== false || hs.showWelcomeNote || hs.showHeroCta);
-      if (isPreview && !showHeroSection) {
+      const showAnyText = showHeroText && (
+        hs.showEyebrow !== false ||
+        hs.showArabic ||
+        hs.showHeadline !== false ||
+        hs.showSubheadline !== false ||
+        hs.showWelcomeNote ||
+        hs.showHeroCta
+      );
+
+      if (isPreview && !showHeroBanner && !showAnyText) {
         return `<div id="hero-preview-box" class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-100 px-4 py-5 text-center text-slate-600">
-          <div class="font-extrabold text-xs text-slate-800">Area Hero Awal &amp; Banner Sedang Disembunyikan</div>
-          <div class="text-[11px] mt-1">Aktifkan kembali sakelar <strong>Tampilkan Hero Section</strong> di atas untuk memunculkan Hero &amp; Banner. Kotak <strong>Layanan Unggulan</strong> tetap tampil rapi di bawah Header.</div>
+          <div class="font-extrabold text-xs text-slate-800">Hero Awal &amp; Hero Banner Sedang Disembunyikan</div>
+          <div class="text-[11px] mt-1">Kotak <strong>Layanan Unggulan</strong> otomatis turun ke jarak aman <strong>margin-top: 24px</strong> di bawah Header. Aktifkan Sakelar 1 dan/atau Sakelar 2 di atas untuk memunculkan kembali.</div>
         </div>`;
       }
-      if (!isPreview && !showHeroSection && !showGrid) return '';
-      if (!isPreview && !showAnyText && !banners.length && !showGrid) return '';
-      const isFullBleed = !isPreview && showHeroSection && Boolean(siteConfig.bannerSettings?.fullBleed);
+      if (!isPreview && !showHeroBanner && !showAnyText && !showGrid) return '';
+
+      const isFullBleed = !isPreview && showHeroBanner && Boolean(siteConfig.bannerSettings?.fullBleed);
 
       const bannerBlock = (showHeroBanner && banners.length) ? `
         <div class="relative overflow-hidden ${!isFullBleed && siteConfig.bannerSettings?.rounded !== false ? 'rounded-2xl shadow-xl border border-white/15' : 'border-b border-white/15'} banner-stage ${!isFullBleed && showAnyText && hs.bannerPosition !== 'below' ? 'mb-6' : ''} ${!isFullBleed && showAnyText && hs.bannerPosition === 'below' ? 'mt-6' : ''} bg-slate-900">
@@ -2375,30 +2386,46 @@ render();
             </div>` : ''}
         </div>` : '';
 
+      const cleanPosterBanner = showHeroBanner && !showAnyText && !banners.length;
       const heroPadCls = isPreview
-        ? 'py-6 px-4'
+        ? (cleanPosterBanner ? 'min-h-[160px] py-6 px-4' : 'py-6 px-4')
         : (showGrid && !(isFullBleed && hs.bannerPosition === 'below' && banners.length)
-            ? ((!showAnyText && !banners.length) ? 'pt-14 pb-24 sm:pt-16 sm:pb-28' : 'pt-7 pb-24 sm:pt-10 sm:pb-28')
-            : 'py-9 sm:py-12');
+            ? (cleanPosterBanner
+                ? 'min-h-[260px] md:min-h-[var(--banner-h-d,400px)] pt-10 pb-24 sm:pb-28'
+                : (!showAnyText && banners.length ? 'py-6 pb-24 sm:pb-28' : 'pt-7 pb-24 sm:pt-10 sm:pb-28'))
+            : (cleanPosterBanner ? 'min-h-[260px] md:min-h-[var(--banner-h-d,400px)]' : 'py-9 sm:py-12'));
       const fullBleedBottomPad = isFullBleed && hs.bannerPosition === 'below' && showGrid && banners.length ? 'pb-24 bg-slate-900' : '';
 
+      const textCol = showHeroBanner ? esc(hs.textColor || '#ffffff') : 'var(--text-main, #0f172a)';
+      const badgeCls = showHeroBanner
+        ? 'bg-white/12 border-white/25 backdrop-blur-sm'
+        : 'bg-emerald-50 border-emerald-200';
+      const badgeCol = showHeroBanner ? esc(hs.eyebrowColor || '#fcd34d') : 'var(--primary, #0a5c36)';
+      const arabicCol = showHeroBanner ? esc(hs.arabicColor || '#fcd34d') : 'var(--primary-dark, #063d23)';
+      const welcomeCls = showHeroBanner
+        ? 'bg-black/25 border-white/20 backdrop-blur-sm'
+        : 'bg-white border-slate-200 shadow-sm';
+      const cta2Cls = showHeroBanner
+        ? 'bg-white/15 hover:bg-white/25 border-white/30 text-white backdrop-blur-sm'
+        : 'bg-white hover:bg-emerald-50 border-slate-300 text-slate-800';
+
       const heroTextBlock = showAnyText ? `
-        <div class="max-w-3xl flex flex-col ${alignCls} gap-2.5 ${shadowCls}" style="color:${esc(hs.textColor || '#ffffff')};">
-          ${hs.showArabic && hs.arabicText ? `<div class="font-arabic text-2xl sm:text-3xl leading-relaxed" style="color:${esc(hs.arabicColor || '#fcd34d')}">${esc(hs.arabicText)}</div>` : ''}
+        <div class="max-w-3xl flex flex-col ${alignCls} gap-2.5 ${shadowCls}" style="color:${textCol};">
+          ${hs.showArabic && hs.arabicText ? `<div class="font-arabic text-2xl sm:text-3xl leading-relaxed" style="color:${arabicCol}">${esc(hs.arabicText)}</div>` : ''}
           ${hs.showEyebrow !== false && hs.eyebrow ? `
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/25 text-[11px] font-bold tracking-wide backdrop-blur-sm" style="color:${esc(hs.eyebrowColor || '#fcd34d')}">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold tracking-wide ${badgeCls}" style="color:${badgeCol}">
               ${icon('sparkles', 'w-3.5 h-3.5')} ${esc(hs.eyebrow)}
             </div>` : ''}
           ${hs.showHeadline !== false && hs.headline ? `
             <h1 class="font-extrabold tracking-tight leading-tight" style="font-size:${isPreview ? '20px' : `clamp(1.5rem, 3.3vw, ${Number(hs.headlineSizePx) || 36}px)`};">${esc(hs.headline)}</h1>` : ''}
           ${hs.showSubheadline !== false && hs.subheadline ? `
-            <p class="opacity-90 text-xs sm:text-[15px] leading-relaxed max-w-2xl">${esc(hs.subheadline)}</p>` : ''}
+            <p class="${showHeroBanner ? 'opacity-90' : 'text-slate-600'} text-xs sm:text-[15px] leading-relaxed max-w-2xl">${esc(hs.subheadline)}</p>` : ''}
           ${hs.showWelcomeNote && hs.welcomeNote ? `
-            <div class="mt-1 px-4 py-2.5 rounded-xl bg-black/25 border border-white/20 backdrop-blur-sm text-xs sm:text-[13px] leading-relaxed max-w-2xl">${esc(hs.welcomeNote)}</div>` : ''}
+            <div class="mt-1 px-4 py-2.5 rounded-xl border text-xs sm:text-[13px] leading-relaxed max-w-2xl ${welcomeCls}">${esc(hs.welcomeNote)}</div>` : ''}
           ${hs.showHeroCta && (hs.cta1Text || hs.cta2Text) ? `
             <div class="flex flex-wrap gap-2.5 pt-2">
               ${hs.cta1Text ? `<button type="button" onclick="handleSmartTarget('${esc(hs.cta1Target)}')" class="px-5 py-2.5 rounded-xl bg-[#c99722] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-lg transition">${esc(hs.cta1Text)}</button>` : ''}
-              ${hs.cta2Text ? `<button type="button" onclick="handleSmartTarget('${esc(hs.cta2Target)}')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs sm:text-sm font-bold backdrop-blur-sm transition">${esc(hs.cta2Text)}</button>` : ''}
+              ${hs.cta2Text ? `<button type="button" onclick="handleSmartTarget('${esc(hs.cta2Target)}')" class="px-5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition ${cta2Cls}">${esc(hs.cta2Text)}</button>` : ''}
             </div>` : ''}
         </div>` : '';
 
@@ -2408,21 +2435,25 @@ render();
 
       return `
       <section id="${isPreview ? 'hero-preview-box' : 'sec-hero'}" class="relative overflow-x-clip border-b border-slate-200/80 ${isPreview ? 'rounded-xl overflow-hidden' : 'kmg-section-bg'}">
-        ${showHeroSection ? `
+        ${showHeroBanner ? `
           ${isFullBleed && hs.bannerPosition !== 'below' ? bannerBlock : ''}
           <div data-vt="hero" class="hero-gradient relative ${heroPadCls}" style="${heroInnerBg}">
-            ${hs.bgImageUrl ? `<div class="absolute inset-0 pointer-events-none" style="background:${hexToRgba(hs.bgOverlayColor || '#04321c', hs.bgOverlayOpacity ?? 0.52)};"></div>` : ''}
-            ${heroPattern !== 'none' ? `<div class="absolute inset-0 pointer-events-none" style="background-image:${heroPattern}; background-repeat:repeat;"></div>` : ''}
+            ${hs.bgImageUrl ? `<div class="absolute inset-0 pointer-events-none" style="background:${hexToRgba(hs.bgOverlayColor || '#04321c', showAnyText ? (hs.bgOverlayOpacity ?? 0.52) : 0)};"></div>` : ''}
+            ${heroPattern !== 'none' && (showAnyText || !hs.bgImageUrl) ? `<div class="absolute inset-0 pointer-events-none" style="background-image:${heroPattern}; background-repeat:repeat;"></div>` : ''}
             <div class="${isPreview ? 'w-full' : 'site-container px-4 sm:px-6 lg:px-8'} relative z-10">
               ${isFullBleed ? heroTextBlock : (hs.bannerPosition === 'below' ? `${heroTextBlock}${bannerBlock}` : `${bannerBlock}${heroTextBlock}`)}
             </div>
           </div>
           ${isFullBleed && hs.bannerPosition === 'below' && banners.length ? `<div class="${fullBleedBottomPad}">${bannerBlock}</div>` : ''}
-        ` : ''}
+        ` : (showAnyText ? `
+          <div class="${isPreview ? 'py-5 px-4 bg-slate-50' : 'site-container px-4 sm:px-6 lg:px-8 pt-7 pb-2'}">
+            ${heroTextBlock}
+          </div>
+        ` : '')}
 
         ${showGrid ? `
-        <!-- Floating 8-Tile "Layanan Unggulan" Grid overlapping hero bottom (glassmorphism kustom) -->
-        <div class="site-container px-4 sm:px-6 lg:px-8 pb-7 relative z-20" style="margin-top:${showHeroSection ? 'var(--floating-margin-top, -90px)' : '24px'};">
+        <!-- Floating 8-Tile "Layanan Unggulan" Grid: overlap saat Banner aktif, normal 24px saat Banner disembunyikan -->
+        <div class="site-container px-4 sm:px-6 lg:px-8 pb-7 relative z-20 transition-all duration-200" style="margin-top:${showHeroBanner ? 'var(--floating-margin-top, -90px)' : '24px'};">
           <div data-vt="servicesBox" class="floating-glass-box rounded-2xl shadow-lg p-4 sm:p-6 transition-all duration-200">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div class="flex items-center gap-2">
@@ -3409,7 +3440,7 @@ render();
         --section-backdrop:${sBackdrop};
         --floating-bg:${hexToRgba(hs.floatingBgColor || '#ffffff', flAlpha)};
         --floating-blur:${flBlur}px;
-        --floating-margin-top:${hs.showHeroSection !== false ? `${flOverlap}px` : '24px'};
+        --floating-margin-top:${hs.showHeroBanner !== false ? `${flOverlap}px` : '24px'};
         --floating-title-color:${hs.floatingTitleColor || '#0f172a'};
         --app-card-bg:${hexToRgba(hs.appCardBgColor || '#ffffff', cardAlpha)};
         --app-card-text:${hs.appCardTextColor || '#0f172a'};
@@ -4153,6 +4184,16 @@ render();
       showToast('Gaya Floating Card & 8 Kotak Aplikasi dikembalikan ke default Glassmorphism.', 'info');
     }
 
+    function toggleHeroVisibility(key, isChecked) {
+      if (!siteConfig.heroServices) siteConfig.heroServices = deepClone(DEFAULT_SITE_CONFIG.heroServices);
+      siteConfig.heroServices[key] = Boolean(isChecked);
+      // Sinkronkan properti legacy showHeroSection agar tetap kompatibel dengan ceklist Tab 7 & konfigurasi lama
+      siteConfig.heroServices.showHeroSection =
+        siteConfig.heroServices.showHeroBanner !== false || siteConfig.heroServices.showHeroText !== false;
+      markDirty(true);
+      render();
+    }
+
     function renderAdminTab2() {
       const hs = { ...DEFAULT_SITE_CONFIG.heroServices, ...(siteConfig.heroServices || {}) };
       siteConfig.heroServices = hs;
@@ -4177,32 +4218,63 @@ render();
       return `<div class="space-y-5 text-xs">
         <!-- 1. Panel Terpadu: Hero Beranda (Teks Awal + Banner Foto & Slider) -->
         <div class="bg-white rounded-2xl border p-5 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2.5 border-b pb-3">
+          <div class="space-y-3 border-b pb-4">
             <div>
               <h3 class="font-extrabold text-sm text-primary-dark inline-flex items-center gap-1.5">${icon('layout-panel-top', 'w-4 h-4 text-primary')} Pengaturan Hero Beranda &amp; Banner Foto (Terpadu)</h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">Satukan kendali Teks Hero Awal, posisi Banner, dan upload slider dalam satu panel. Kotak Layanan Unggulan tetap tampil rapi bila Hero disembunyikan.</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Kontrol <strong>Hero Awal (Konten Teks &amp; Tombol)</strong> dan <strong>Hero Banner (Latar / Wadah Banner)</strong> kini terpisah sebagai dua sakelar mandiri.</p>
             </div>
-            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border-2 font-extrabold cursor-pointer transition ${hs.showHeroSection !== false ? 'bg-emerald-50 border-emerald-400 text-primary' : 'bg-rose-50 border-rose-300 text-rose-800'}">
-              <input type="checkbox" class="w-4 h-4 accent-emerald-700" ${hs.showHeroSection !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroSection=this.checked; markDirty(true); render();" />
-              ${hs.showHeroSection !== false ? 'Hero Section: Tampil' : 'Hero Section: Disembunyikan'}
-            </label>
+
+            <!-- Dua Sakelar Mandiri -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Sakelar 1: Hero Awal (Konten Teks & Tombol CTA) -->
+              <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border-2 cursor-pointer transition ${hs.showHeroText !== false ? 'bg-emerald-50 border-emerald-400 text-primary-dark' : 'bg-slate-50 border-slate-300 text-slate-600'}">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-xs">Sakelar 1: Hero Awal (Konten Teks &amp; Tombol)</div>
+                  <div class="text-[10.5px] opacity-80 mt-0.5">Badge, Headline, Sub-headline &amp; Tombol CTA (${hs.showHeroText !== false ? 'Tampil' : 'Disembunyikan'})</div>
+                </div>
+                <span class="relative inline-flex items-center shrink-0">
+                  <input type="checkbox" class="sr-only peer" ${hs.showHeroText !== false ? 'checked' : ''} onchange="toggleHeroVisibility('showHeroText', this.checked);" />
+                  <span class="w-11 h-6 bg-slate-300 rounded-full peer-checked:bg-emerald-700 transition"></span>
+                  <span class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></span>
+                </span>
+              </label>
+
+              <!-- Sakelar 2: Hero Banner (Latar Belakang / Wadah Banner) -->
+              <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border-2 cursor-pointer transition ${hs.showHeroBanner !== false ? 'bg-emerald-50 border-emerald-400 text-primary-dark' : 'bg-rose-50 border-rose-300 text-rose-900'}">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-xs">Sakelar 2: Hero Banner (Latar / Wadah Banner)</div>
+                  <div class="text-[10.5px] opacity-80 mt-0.5">Area gambar/gradasi atas (${hs.showHeroBanner !== false ? 'Tampil • Overlap aktif' : 'Disembunyikan • Jarak 24px'})</div>
+                </div>
+                <span class="relative inline-flex items-center shrink-0">
+                  <input type="checkbox" class="sr-only peer" ${hs.showHeroBanner !== false ? 'checked' : ''} onchange="toggleHeroVisibility('showHeroBanner', this.checked);" />
+                  <span class="w-11 h-6 bg-slate-300 rounded-full peer-checked:bg-emerald-700 transition"></span>
+                  <span class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></span>
+                </span>
+              </label>
+            </div>
           </div>
 
           <div id="hero-live-preview">${renderHeroLayananSection(true)}</div>
 
-          ${hs.showHeroSection === false ? `
+          ${hs.showHeroBanner === false && hs.showHeroText === false ? `
             <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-semibold flex items-center gap-2">
               ${icon('info', 'w-4 h-4 shrink-0 text-amber-700')}
-              <span>Hero Awal &amp; Banner sedang disembunyikan di halaman publik. Kotak <strong>Layanan Unggulan</strong> otomatis turun dengan jarak aman 24px di bawah Header. Anda tetap dapat mengedit teks &amp; banner di bawah untuk persiapan sebelum diaktifkan lagi.</span>
-            </div>` : ''}
+              <span>Hero Awal &amp; Hero Banner sedang disembunyikan. Kotak <strong>Layanan Unggulan</strong> otomatis turun ke jarak normal (<strong>margin-top: 24px</strong>) agar tidak bertabrakan dengan Header.</span>
+            </div>` : (hs.showHeroBanner === false ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-semibold flex items-center gap-2">
+              ${icon('info', 'w-4 h-4 shrink-0 text-amber-700')}
+              <span>Hero Banner disembunyikan — posisi <strong>Floating Card Layanan Unggulan</strong> otomatis berubah menjadi <strong>margin-top: 24px</strong> (jarak normal). Teks Hero Awal tetap tampil bersih tanpa latar banner.</span>
+            </div>` : (hs.showHeroText === false ? `
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-[11px] font-semibold flex items-center gap-2">
+              ${icon('image', 'w-4 h-4 shrink-0 text-sky-700')}
+              <span>Hero Awal disembunyikan sementara Hero Banner aktif — gambar/latar banner tampil bersih tanpa tulisan di depannya (cocok untuk poster desain lengkap) dan Floating Card tetap menumpang di garis bawah banner.</span>
+            </div>` : ''))}
 
           <!-- Sub-bagian A: Teks & Elemen Hero Awal -->
           <div class="space-y-3 pt-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">${icon('type', 'w-3.5 h-3.5 text-primary')} A. Teks &amp; Elemen Hero Awal</h4>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border bg-emerald-50 border-emerald-200 font-bold text-primary cursor-pointer text-[11px]">
-                <input type="checkbox" ${hs.showHeroText !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroText=this.checked; markDirty(true); render();" /> Tampilkan Blok Teks Awal
-              </label>
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${hs.showHeroText !== false ? 'bg-emerald-50 border-emerald-200 text-primary' : 'bg-slate-100 border-slate-300 text-slate-500'}">${hs.showHeroText !== false ? 'Status Sakelar 1: Aktif' : 'Status Sakelar 1: Nonaktif'}</span>
             </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border font-bold">
@@ -4212,8 +4284,7 @@ render();
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showSubheadline !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showSubheadline=this.checked; markDirty(true);" /> Tampil Subjudul</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showWelcomeNote ? 'checked' : ''} onchange="siteConfig.heroServices.showWelcomeNote=this.checked; markDirty(true);" /> Tampil Kotak Sambutan</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showHeroCta ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroCta=this.checked; markDirty(true);" /> Tampil Tombol CTA</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${hs.showHeroBanner !== false ? 'checked' : ''} onchange="siteConfig.heroServices.showHeroBanner=this.checked; markDirty(true);" /> Tampil Banner Hero</label>
-            <div><select onchange="siteConfig.heroServices.bannerPosition=this.value; markDirty(true);" class="w-full border rounded px-1.5 py-1 bg-white text-[10.5px]"><option value="above" ${hs.bannerPosition !== 'below' ? 'selected' : ''}>Banner di Atas Teks</option><option value="below" ${hs.bannerPosition === 'below' ? 'selected' : ''}>Banner di Bawah Teks</option></select></div>
+            <div class="col-span-2"><select onchange="siteConfig.heroServices.bannerPosition=this.value; markDirty(true);" class="w-full border rounded px-1.5 py-1 bg-white text-[10.5px]"><option value="above" ${hs.bannerPosition !== 'below' ? 'selected' : ''}>Banner di Atas Teks</option><option value="below" ${hs.bannerPosition === 'below' ? 'selected' : ''}>Banner di Bawah Teks</option></select></div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -5184,9 +5255,9 @@ render();
           icon: 'sparkles',
           items: [
             { id: 'sec:hero', label: 'Seluruh Section Hero Beranda', checked: secMap.hero ? secMap.hero.visible !== false : true, onChange: `toggleVtVisibility('section', 'hero', this.checked)` },
-            { id: 'hs:section', label: '↳ Hero Awal & Banner (Layanan tetap tampil)', checked: hs.showHeroSection !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeroSection', this.checked)` },
-            { id: 'hs:banner', label: '↳ Slider Banner di Dalam Hero', checked: hs.showHeroBanner !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeroBanner', this.checked)` },
-            { id: 'hs:text', label: '↳ Blok Teks Awal Hero', checked: hs.showHeroText !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeroText', this.checked)` },
+            { id: 'hs:section', label: '↳ Tampilkan Hero (Banner & Teks Sekaligus)', checked: hs.showHeroSection !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeroSection', this.checked)` },
+            { id: 'hs:banner', label: '↳ Hero Banner (Latar / Wadah Banner)', checked: hs.showHeroBanner !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeroBanner', this.checked)` },
+            { id: 'hs:text', label: '↳ Hero Awal (Konten Teks & Tombol)', checked: hs.showHeroText !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeroText', this.checked)` },
             { id: 'hs:eyebrow', label: '↳ Label Atas (Eyebrow)', checked: hs.showEyebrow !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showEyebrow', this.checked)` },
             { id: 'hs:arabic', label: '↳ Teks Arab / Bismillah', checked: Boolean(hs.showArabic), sub: true, onChange: `toggleVtVisibility('hero', 'showArabic', this.checked)` },
             { id: 'hs:headline', label: '↳ Judul Utama (Headline)', checked: hs.showHeadline !== false, sub: true, onChange: `toggleVtVisibility('hero', 'showHeadline', this.checked)` },
@@ -5224,6 +5295,13 @@ render();
         siteConfig.brand[key] = checked;
       } else if (scope === 'hero') {
         siteConfig.heroServices[key] = checked;
+        if (key === 'showHeroSection') {
+          siteConfig.heroServices.showHeroBanner = checked;
+          siteConfig.heroServices.showHeroText = checked;
+        } else if (key === 'showHeroBanner' || key === 'showHeroText') {
+          siteConfig.heroServices.showHeroSection =
+            siteConfig.heroServices.showHeroBanner !== false || siteConfig.heroServices.showHeroText !== false;
+        }
       } else if (scope === 'ticker') {
         siteConfig.ticker[key] = checked;
       } else if (scope === 'footer') {
