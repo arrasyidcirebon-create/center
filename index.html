@@ -478,7 +478,7 @@
         return null;
       }
       try {
-        supabaseClient = window.supabase.createClient(cleanUrl, cleanKey);
+        supabaseClient = window.supabase.createClient(cleanUrl, cleanKey, { auth: { persistSession: false } });
         return supabaseClient;
       } catch (err) {
         console.warn('Inisialisasi Supabase gagal, beralih ke localStorage:', err);
@@ -819,6 +819,32 @@
       }
     }
 
+    /* ===== Login admin Supabase untuk menyimpan ke cloud ===== */
+    async function promptCloudLogin() {
+      if (ui.view !== 'admin' || !supabaseClient || document.getElementById('cloud-email')) return;
+      const { data } = await supabaseClient.auth.getSession();
+      if (data?.session) return;
+      openModal(`<form onsubmit="cloudLogin(event)" class="bg-white rounded-2xl p-5 space-y-3 text-sm">
+        <h3 class="font-bold text-base">Login Cloud untuk menyimpan</h3>
+        <p>Masukkan akun admin Supabase (menu Authentication), bukan password panel.</p>
+        <input id="cloud-email" type="email" required placeholder="Email" class="w-full border rounded-lg px-3 py-2" />
+        <input id="cloud-pass" type="password" required placeholder="Password" class="w-full border rounded-lg px-3 py-2" />
+        <div class="flex gap-2 justify-end"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border font-bold">Batal</button>
+        <button class="px-4 py-2 rounded-lg bg-primary text-white font-bold">Login & Simpan</button></div>
+      </form>`, 'max-w-md');
+    }
+
+    async function cloudLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('cloud-email').value.trim();
+      const password = document.getElementById('cloud-pass').value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) { showToast('Login gagal: ' + error.message); return; }
+      closeModal();
+      const result = await saveConfigToSupabase();
+      showToast(result.message);
+    }
+
     async function saveConfigToSupabase() {
       const ts = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       let localCacheFailed = false;
@@ -857,6 +883,7 @@
         } catch (err) {
           cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           setCloudErrorState(err, 'Gagal simpan ke Supabase');
+          promptCloudLogin();
           if (localCacheFailed) {
             return { ok: false, mode: 'local', message: `Gagal simpan (${ts}) • Memori lokal penuh & ${cloudState.detail}` };
           }
