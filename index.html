@@ -821,10 +821,14 @@
 
     async function saveConfigToSupabase() {
       const ts = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      let localCacheFailed = false;
       try {
         localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(siteConfig));
       } catch (err) {
-        return { ok: false, mode: 'local', message: 'Memori browser penuh! Kompres gambar atau aktifkan Supabase Cloud.' };
+        localCacheFailed = true;
+        if (!(SUPABASE_CONFIG.USE_SUPABASE && supabaseClient)) {
+          return { ok: false, mode: 'local', message: 'Memori browser penuh! Kompres gambar/audio atau aktifkan Supabase Cloud.' };
+        }
       }
 
       if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient) {
@@ -848,10 +852,14 @@
           cloudState.status = 'connected';
           cloudState.detail = 'Tersinkron ke Supabase Cloud';
           cloudState.errorHint = '';
-          return { ok: true, mode: 'supabase', message: `Tersimpan (${ts}) • Supabase Cloud` };
+          const suffix = localCacheFailed ? ' (cache lokal penuh)' : '';
+          return { ok: true, mode: 'supabase', message: `Tersimpan (${ts}) • Supabase Cloud${suffix}` };
         } catch (err) {
           cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           setCloudErrorState(err, 'Gagal simpan ke Supabase');
+          if (localCacheFailed) {
+            return { ok: false, mode: 'local', message: `Gagal simpan (${ts}) • Memori lokal penuh & ${cloudState.detail}` };
+          }
           return { ok: true, mode: 'local', message: `Tersimpan lokal (${ts}) • ${cloudState.detail}` };
         } finally {
           cloudState.isSaving = false;
@@ -1546,6 +1554,13 @@ render();
         volume: 0.32,
         preset: 'hijaz', // 'hijaz' | 'nahawand' | 'rast'
         audioUrl: '',
+        audioSource: '',       // '' | 'supabase' | 'url' | 'base64' | 'idb'
+        audioName: '',
+        audioSize: 0,
+        audioMime: '',
+        audioStoragePath: '',
+        audioBucket: '',
+        audioUpdatedAt: 0,
         title: 'Musik Latar Islami — Ar Rasyid',
         showPlayer: true,
       },
@@ -6380,10 +6395,21 @@ render();
       if (!siteConfig.music || typeof siteConfig.music !== 'object') {
         siteConfig.music = {
           enabled: true, autoplay: true, loop: true, volume: 0.32,
-          preset: 'hijaz', audioUrl: '', title: 'Musik Latar Islami — Ar Rasyid', showPlayer: true,
+          preset: 'hijaz', audioUrl: '', audioSource: '',
+          audioName: '', audioSize: 0, audioMime: '',
+          audioStoragePath: '', audioBucket: '', audioUpdatedAt: 0,
+          title: 'Musik Latar Islami — Ar Rasyid', showPlayer: true,
         };
       }
-      return siteConfig.music;
+      const m = siteConfig.music;
+      if (m.audioSource === undefined) m.audioSource = m.audioUrl ? 'url' : '';
+      if (m.audioName === undefined) m.audioName = '';
+      if (m.audioSize === undefined) m.audioSize = 0;
+      if (m.audioMime === undefined) m.audioMime = '';
+      if (m.audioStoragePath === undefined) m.audioStoragePath = '';
+      if (m.audioBucket === undefined) m.audioBucket = '';
+      if (m.audioUpdatedAt === undefined) m.audioUpdatedAt = 0;
+      return m;
     }
 
     function getLangMeta(code = ui.lang) {
@@ -6516,7 +6542,7 @@ render();
       }
     });
 
-    // --- Mesin Musik Latar Islami (Web Audio Synth + URL MP3/OGG) ---
+    // --- Mesin Musik Latar Islami (Web Audio Synth + Upload Supabase/Base64/IndexedDB + URL) ---
     const musicState = {
       playing: false,
       muted: false,
@@ -6590,58 +6616,376 @@ render();
       if (musicState.stepTimer) { clearInterval(musicState.stepTimer); musicState.stepTimer = null; }
     }
 
-    function startBgMusic(fromUserGesture = false, allowWhenDisabled = false) {
-      const cfg = getMusicCfg();
-      if (!cfg.enabled && !allowWhenDisabled) return;
-      musicState.volume = Math.max(0, Math.min(1, Number(cfg.volume ?? 0.32)));
-      const customUrl = String(cfg.audioUrl || '').trim();
+    const AUDIO_DB_NAME = 'arRasyid_music_db';
+    const AUDIO_DB_STORE = 'tracks';
+    const AUDIO_DB_KEY = 'bg_music';
+    const AUDIO_BASE64_MAX_BYTES = 1.5 * 1024 * 1024; // 1,5 MB
+    const AUDIO_MAX_UPLOAD_BYTES = 20 * 1024 * 1024;  // 20 MB
 
-      if (customUrl) {
-        stopSynthLoop();
-        if (!musicState.audioEl || musicState.audioEl.dataset.src !== customUrl) {
-          if (musicState.audioEl) musicState.audioEl.pause();
-          musicState.audioEl = new Audio(customUrl);
-          musicState.audioEl.dataset.src = customUrl;
-          musicState.audioEl.loop = cfg.loop !== false;
-        }
-        musicState.audioEl.loop = cfg.loop !== false;
-        musicState.audioEl.volume = musicState.muted ? 0 : musicState.volume;
-        musicState.audioEl.play().then(() => {
-          musicState.playing = true;
-          musicState.waitingGesture = false;
-          renderFloatingMusic();
-        }).catch(() => {
-          musicState.playing = false;
-          musicState.waitingGesture = true;
-          if (!fromUserGesture) bindFirstGestureUnlock();
-          renderFloatingMusic();
-        });
-        return;
-      }
+    let _bgAudioObjectUrl = null;
+    let _bgAudioUploading = false;
+    let _bgAudioMode = 'auto'; // 'auto' | 'base64' | 'idb'
+    let _bgMusicPlayToken = 0;
 
-      if (musicState.audioEl) { musicState.audioEl.pause(); musicState.audioEl = null; }
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-      const go = () => {
-        musicState.playing = true;
-        musicState.waitingGesture = false;
-        if (musicState.masterGain) musicState.masterGain.gain.value = musicState.muted ? 0 : musicState.volume;
-        stopSynthLoop();
-        playSynthStep();
-        musicState.stepTimer = setInterval(playSynthStep, 1150);
-        renderFloatingMusic();
-      };
-      if (ctx.state === 'suspended') {
-        ctx.resume().then(() => {
-          if (ctx.state === 'running') go();
-          else { musicState.waitingGesture = true; bindFirstGestureUnlock(); renderFloatingMusic(); }
-        }).catch(() => { musicState.waitingGesture = true; bindFirstGestureUnlock(); renderFloatingMusic(); });
-      } else {
-        go();
+    function formatAudioSize(bytes) {
+      const n = Number(bytes || 0);
+      if (!n) return '0 KB';
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
+      return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function isAllowedAudioFile(file) {
+      if (!file) return false;
+      if (file.type && file.type.startsWith('audio/')) return true;
+      return /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name || '');
+    }
+
+    function guessAudioMime(file) {
+      if (file && file.type && file.type.startsWith('audio/')) return file.type;
+      const ext = String(file?.name || '').split('.').pop().toLowerCase();
+      const map = { mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', webm: 'audio/webm' };
+      return map[ext] || 'audio/mpeg';
+    }
+
+    function idbOpenMusicDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error('Browser tidak mendukung IndexedDB')); return; }
+        const req = indexedDB.open(AUDIO_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(AUDIO_DB_STORE)) req.result.createObjectStore(AUDIO_DB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('Gagal membuka IndexedDB'));
+      });
+    }
+
+    async function idbSaveMusicBlob(file) {
+      const db = await idbOpenMusicDB();
+      return new Promise((resolve, reject) => {
+        const txDb = db.transaction(AUDIO_DB_STORE, 'readwrite');
+        txDb.objectStore(AUDIO_DB_STORE).put(file, AUDIO_DB_KEY);
+        txDb.oncomplete = () => { db.close(); resolve(); };
+        txDb.onerror = () => { db.close(); reject(txDb.error); };
+      });
+    }
+
+    async function idbLoadMusicBlob() {
+      const db = await idbOpenMusicDB();
+      return new Promise((resolve, reject) => {
+        const txDb = db.transaction(AUDIO_DB_STORE, 'readonly');
+        const req = txDb.objectStore(AUDIO_DB_STORE).get(AUDIO_DB_KEY);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); reject(req.error); };
+      });
+    }
+
+    async function idbDeleteMusicBlob() {
+      const db = await idbOpenMusicDB();
+      return new Promise((resolve, reject) => {
+        const txDb = db.transaction(AUDIO_DB_STORE, 'readwrite');
+        txDb.objectStore(AUDIO_DB_STORE).delete(AUDIO_DB_KEY);
+        txDb.oncomplete = () => { db.close(); resolve(); };
+        txDb.onerror = () => { db.close(); reject(txDb.error); };
+      });
+    }
+
+    function revokeBgAudioObjectUrl() {
+      if (_bgAudioObjectUrl) {
+        try { URL.revokeObjectURL(_bgAudioObjectUrl); } catch (e) {}
+        _bgAudioObjectUrl = null;
       }
     }
 
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(reader.error || new Error('Gagal membaca file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadMusicToSupabaseStorage(file) {
+      if (!SUPABASE_CONFIG.USE_SUPABASE || !supabaseClient || !file) {
+        return { ok: false, reason: 'Supabase nonaktif' };
+      }
+      try {
+        const ext = (String(file.name || '').split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+        const bucket = SUPABASE_CONFIG.STORAGE_BUCKET || 'berkas-pendaftaran';
+        const storagePath = `site-assets/musik_${Date.now()}.${ext}`;
+        const { error } = await supabaseClient.storage.from(bucket).upload(storagePath, file, {
+          upsert: true,
+          cacheControl: '3600',
+          contentType: guessAudioMime(file),
+        });
+        if (error) throw error;
+        const { data } = supabaseClient.storage.from(bucket).getPublicUrl(storagePath);
+        if (!data?.publicUrl) throw new Error('URL publik tidak tersedia');
+        return { ok: true, publicUrl: data.publicUrl, storagePath, bucket };
+      } catch (err) {
+        console.warn('uploadMusicToSupabaseStorage gagal:', err);
+        return { ok: false, reason: err?.message || 'Gagal unggah ke Supabase Storage' };
+      }
+    }
+
+    async function removeMusicFromSupabaseStorage(bucket, storagePath) {
+      if (!SUPABASE_CONFIG.USE_SUPABASE || !supabaseClient || !bucket || !storagePath) return;
+      try {
+        await supabaseClient.storage.from(bucket).remove([storagePath]);
+      } catch (err) {
+        console.warn('Hapus audio lama Supabase diabaikan:', err);
+      }
+    }
+
+    async function resolveBgAudioSource(cfg) {
+      const rawUrl = String(cfg.audioUrl || '').trim();
+      if (cfg.audioSource === 'idb' || rawUrl === 'idb://bg_music') {
+        try {
+          const blob = await idbLoadMusicBlob();
+          if (!blob) return { src: '', srcKey: '', missingLocal: true };
+          const key = `idb:${cfg.audioUpdatedAt || blob.size}`;
+          if (!_bgAudioObjectUrl || musicState.audioEl?._srcKey !== key) {
+            revokeBgAudioObjectUrl();
+            _bgAudioObjectUrl = URL.createObjectURL(blob);
+          }
+          return { src: _bgAudioObjectUrl, srcKey: key, missingLocal: false };
+        } catch (e) {
+          return { src: '', srcKey: '', missingLocal: true };
+        }
+      }
+      if (rawUrl) {
+        const key = rawUrl.startsWith('data:')
+          ? `b64:${rawUrl.length}:${cfg.audioUpdatedAt || 0}`
+          : `url:${rawUrl}`;
+        return { src: rawUrl, srcKey: key, missingLocal: false };
+      }
+      return { src: '', srcKey: '', missingLocal: false };
+    }
+
+    function syncAdminMusicTestBtn() {
+      const btn = document.getElementById('admin-music-test-btn');
+      if (!btn) return;
+      btn.className = `px-3 py-1.5 rounded-lg ${musicState.playing ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-primary text-white'} font-bold inline-flex items-center gap-1`;
+      btn.innerHTML = `${icon(musicState.playing ? 'pause' : 'play', 'w-3.5 h-3.5')} ${musicState.playing ? 'Hentikan Tes' : 'Tes Putar'}`;
+    }
+
+    async function handleMusicFileUpload(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      if (!isAllowedAudioFile(file)) {
+        showToast('Format tidak didukung. Pilih MP3, WAV, OGG, M4A, AAC, FLAC, atau WebM.', 'error');
+        inputEl.value = '';
+        return;
+      }
+      if (file.size > AUDIO_MAX_UPLOAD_BYTES) {
+        showToast('Ukuran file terlalu besar (maks. 20 MB). Kompres file atau gunakan URL publik.', 'error');
+        inputEl.value = '';
+        return;
+      }
+
+      _bgAudioUploading = true;
+      pauseBgMusic();
+      render();
+
+      try {
+        const m = ensureMusicCfg();
+        const prevBucket = m.audioBucket;
+        const prevPath = m.audioStoragePath;
+        let stored = false;
+        let sbError = '';
+
+        // 1. Prioritas: Supabase Storage (publik, lintas perangkat, hemat localStorage)
+        if (_bgAudioMode === 'auto' && SUPABASE_CONFIG.USE_SUPABASE && supabaseClient) {
+          const up = await uploadMusicToSupabaseStorage(file);
+          if (up.ok) {
+            try { await idbDeleteMusicBlob(); } catch (e) {}
+            revokeBgAudioObjectUrl();
+            m.audioUrl = up.publicUrl;
+            m.audioSource = 'supabase';
+            m.audioStoragePath = up.storagePath;
+            m.audioBucket = up.bucket;
+            if (prevPath && (prevPath !== up.storagePath || prevBucket !== up.bucket)) {
+              await removeMusicFromSupabaseStorage(prevBucket, prevPath);
+            }
+            stored = true;
+            showToast(`Musik "${file.name}" berhasil diunggah ke Supabase Storage (${formatAudioSize(file.size)}) — klik Simpan Perubahan untuk menerapkan ke semua pengunjung.`, 'success');
+          } else {
+            sbError = up.reason || '';
+          }
+        }
+
+        // 2. Fallback: Base64 (<= 1,5 MB) agar tetap aktif lintas perangkat
+        if (!stored && (_bgAudioMode === 'base64' || _bgAudioMode === 'auto') && file.size <= AUDIO_BASE64_MAX_BYTES) {
+          const dataUrl = await readFileAsDataUrl(file);
+          try { await idbDeleteMusicBlob(); } catch (e) {}
+          revokeBgAudioObjectUrl();
+          m.audioUrl = dataUrl;
+          m.audioSource = 'base64';
+          m.audioStoragePath = '';
+          m.audioBucket = '';
+          stored = true;
+          showToast(
+            sbError
+              ? `Supabase gagal (${sbError}), musik "${file.name}" disematkan sebagai Base64 (${formatAudioSize(file.size)}).`
+              : `Musik "${file.name}" disematkan sebagai Base64 (${formatAudioSize(file.size)}) — klik Simpan Perubahan.`,
+            sbError ? 'warning' : 'success'
+          );
+        }
+
+        // 3. Fallback terakhir: IndexedDB lokal browser (hingga 20 MB)
+        if (!stored) {
+          await idbSaveMusicBlob(file);
+          revokeBgAudioObjectUrl();
+          m.audioUrl = 'idb://bg_music';
+          m.audioSource = 'idb';
+          m.audioStoragePath = '';
+          m.audioBucket = '';
+          showToast(
+            sbError
+              ? `Upload Supabase gagal (${sbError}). Disimpan lokal di browser ini (IndexedDB, ${formatAudioSize(file.size)}).`
+              : `Musik "${file.name}" disimpan lokal di browser ini (IndexedDB, ${formatAudioSize(file.size)}).`,
+            'info'
+          );
+        }
+
+        m.audioName = file.name;
+        m.audioSize = file.size;
+        m.audioMime = guessAudioMime(file);
+        m.audioUpdatedAt = Date.now();
+        if (!m.title || m.title === 'Musik Latar Islami — Ar Rasyid') {
+          m.title = file.name.replace(/\.[^/.]+$/, '');
+        }
+        if (musicState.audioEl) {
+          musicState.audioEl.pause();
+          musicState.audioEl = null;
+        }
+        markDirty(false);
+      } catch (err) {
+        showToast(`Gagal mengunggah musik: ${err?.message || 'kesalahan file'}`, 'error');
+      } finally {
+        _bgAudioUploading = false;
+        inputEl.value = '';
+        render();
+      }
+    }
+
+    async function clearUploadedMusic() {
+      pauseBgMusic();
+      const m = ensureMusicCfg();
+      if (m.audioSource === 'supabase' && m.audioStoragePath) {
+        await removeMusicFromSupabaseStorage(m.audioBucket || SUPABASE_CONFIG.STORAGE_BUCKET, m.audioStoragePath);
+      }
+      try { await idbDeleteMusicBlob(); } catch (e) {}
+      revokeBgAudioObjectUrl();
+      if (musicState.audioEl) {
+        musicState.audioEl.pause();
+        musicState.audioEl = null;
+      }
+      m.audioUrl = '';
+      m.audioSource = '';
+      m.audioName = '';
+      m.audioSize = 0;
+      m.audioMime = '';
+      m.audioStoragePath = '';
+      m.audioBucket = '';
+      m.audioUpdatedAt = 0;
+      markDirty(false);
+      render();
+      showToast('File musik dihapus — kembali ke instrumen bawaan.', 'info');
+    }
+
+    function setCustomMusicUrl(val) {
+      const clean = String(val || '').trim();
+      const m = ensureMusicCfg();
+      if (!clean && (m.audioSource === 'base64' || m.audioSource === 'idb' || m.audioSource === 'supabase')) return;
+      idbDeleteMusicBlob().catch(() => {});
+      revokeBgAudioObjectUrl();
+      if (musicState.audioEl) {
+        musicState.audioEl.pause();
+        musicState.audioEl = null;
+      }
+      m.audioUrl = clean;
+      m.audioSource = clean ? 'url' : '';
+      m.audioName = '';
+      m.audioSize = 0;
+      m.audioMime = '';
+      m.audioStoragePath = '';
+      m.audioBucket = '';
+      m.audioUpdatedAt = Date.now();
+      markDirty(false);
+      render();
+    }
+
+    function startBgMusic(fromUserGesture = false, allowWhenDisabled = false) {
+      const cfg = getMusicCfg();
+      if (!cfg.enabled && !allowWhenDisabled) return;
+      const myToken = ++_bgMusicPlayToken;
+      musicState.volume = Math.max(0, Math.min(1, Number(cfg.volume ?? 0.32)));
+
+      const startSynthFallback = () => {
+        if (myToken !== _bgMusicPlayToken) return;
+        if (musicState.audioEl) { musicState.audioEl.pause(); musicState.audioEl = null; }
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const go = () => {
+          if (myToken !== _bgMusicPlayToken) return;
+          musicState.playing = true;
+          musicState.waitingGesture = false;
+          if (musicState.masterGain) musicState.masterGain.gain.value = musicState.muted ? 0 : musicState.volume;
+          stopSynthLoop();
+          playSynthStep();
+          musicState.stepTimer = setInterval(playSynthStep, 1150);
+          renderFloatingMusic();
+        };
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(() => {
+            if (ctx.state === 'running') go();
+            else { musicState.waitingGesture = true; bindFirstGestureUnlock(); renderFloatingMusic(); }
+          }).catch(() => { musicState.waitingGesture = true; bindFirstGestureUnlock(); renderFloatingMusic(); });
+        } else {
+          go();
+        }
+      };
+
+      resolveBgAudioSource(cfg).then(({ src, srcKey }) => {
+        if (myToken !== _bgMusicPlayToken) return;
+        if (src) {
+          stopSynthLoop();
+          if (!musicState.audioEl || musicState.audioEl._srcKey !== srcKey) {
+            if (musicState.audioEl) musicState.audioEl.pause();
+            musicState.audioEl = new Audio(src);
+            musicState.audioEl._srcKey = srcKey;
+          }
+          musicState.audioEl.loop = cfg.loop !== false;
+          musicState.audioEl.volume = musicState.muted ? 0 : musicState.volume;
+          musicState.audioEl.play().then(() => {
+            if (myToken !== _bgMusicPlayToken) { if (musicState.audioEl) musicState.audioEl.pause(); return; }
+            musicState.playing = true;
+            musicState.waitingGesture = false;
+            renderFloatingMusic();
+          }).catch((err) => {
+            if (myToken !== _bgMusicPlayToken) return;
+            const isAutoplayBlocked = err && err.name === 'NotAllowedError';
+            if (isAutoplayBlocked) {
+              musicState.playing = false;
+              musicState.waitingGesture = true;
+              if (!fromUserGesture) bindFirstGestureUnlock();
+              renderFloatingMusic();
+            } else {
+              if (fromUserGesture || allowWhenDisabled) {
+                showToast('Audio kustom gagal diputar (cek URL publik / izin bucket). Beralih ke instrumen bawaan.', 'warning');
+              }
+              startSynthFallback();
+            }
+          });
+          return;
+        }
+        startSynthFallback();
+      });
+    }
+
     function pauseBgMusic() {
+      _bgMusicPlayToken++;
       musicState.playing = false;
       musicState.waitingGesture = false;
       stopSynthLoop();
@@ -6693,7 +7037,11 @@ render();
       const root = document.getElementById('floating-music-root');
       if (!root) return;
       const cfg = getMusicCfg();
-      if (!cfg.enabled || cfg.showPlayer === false || ui.view === 'admin') { root.innerHTML = ''; return; }
+      if (!cfg.enabled || cfg.showPlayer === false || ui.view === 'admin') {
+        root.innerHTML = '';
+        if (ui.view === 'admin') { syncAdminMusicTestBtn(); refreshIcons(); }
+        return;
+      }
       root.innerHTML = `
       <div data-no-i18n class="flex items-center gap-2 ${musicState.playing ? 'music-playing' : ''}">
         <button type="button" onclick="toggleBgMusic()" title="${esc(tx(musicState.playing ? 'Jeda Musik' : 'Putar Musik'))}" aria-label="${esc(tx(musicState.playing ? 'Jeda Musik' : 'Putar Musik'))}"
@@ -6720,12 +7068,18 @@ render();
     function renderAdminMusicAndLangCard() {
       const m = ensureMusicCfg();
       const lg = ensureI18nCfg();
+      const isSupabase = m.audioSource === 'supabase';
+      const isBase64 = m.audioSource === 'base64' || String(m.audioUrl || '').startsWith('data:audio');
+      const isIdb = m.audioSource === 'idb' || String(m.audioUrl || '') === 'idb://bg_music';
+      const hasUploaded = isSupabase || isBase64 || isIdb;
+      const safeSupaUrl = (isSupabase && /^https?:\/\//i.test(String(m.audioUrl || ''))) ? String(m.audioUrl) : '';
+      const urlInputValue = hasUploaded ? '' : (m.audioUrl || '');
       return `
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-white rounded-2xl border p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-bold text-sm text-primary-dark inline-flex items-center gap-1.5">${icon('music', 'w-4 h-4 text-primary')} Musik Latar Otomatis</h3>
-            <button type="button" onclick="toggleBgMusic(true); render();" class="px-3 py-1.5 rounded-lg ${musicState.playing ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-primary text-white'} font-bold inline-flex items-center gap-1">
+            <button type="button" id="admin-music-test-btn" onclick="toggleBgMusic(true);" class="px-3 py-1.5 rounded-lg ${musicState.playing ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-primary text-white'} font-bold inline-flex items-center gap-1">
               ${icon(musicState.playing ? 'pause' : 'play', 'w-3.5 h-3.5')} ${musicState.playing ? 'Hentikan Tes' : 'Tes Putar'}
             </button>
           </div>
@@ -6733,7 +7087,7 @@ render();
             <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${m.enabled !== false ? 'checked' : ''} onchange="ensureMusicCfg().enabled=this.checked; if(!this.checked) pauseBgMusic(); markDirty(false);" /> Aktifkan Musik</label>
             <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${m.autoplay !== false ? 'checked' : ''} onchange="ensureMusicCfg().autoplay=this.checked; markDirty(false);" /> Putar Otomatis</label>
             <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${m.showPlayer !== false ? 'checked' : ''} onchange="ensureMusicCfg().showPlayer=this.checked; markDirty(false);" /> Tampilkan Mini-Player</label>
-            <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${m.loop !== false ? 'checked' : ''} onchange="ensureMusicCfg().loop=this.checked; markDirty(false);" /> Ulangi Terus (Loop)</label>
+            <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${m.loop !== false ? 'checked' : ''} onchange="ensureMusicCfg().loop=this.checked; if(musicState.audioEl) musicState.audioEl.loop=this.checked; markDirty(false);" /> Ulangi Terus (Loop)</label>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t">
             <div>
@@ -6753,9 +7107,54 @@ render();
             <label class="font-bold">Judul Lagu / Audio</label>
             <input value="${esc(m.title || '')}" oninput="ensureMusicCfg().title=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-2.5 py-1.5" />
           </div>
-          <div>
-            <label class="font-bold">URL MP3 / OGG Kustom (opsional)</label>
-            <input value="${esc(m.audioUrl || '')}" onchange="ensureMusicCfg().audioUrl=this.value.trim(); markDirty(false);" placeholder="Kosongkan untuk memakai instrumen Islami bawaan" class="w-full mt-1 border rounded-lg px-2.5 py-1.5" />
+          <div class="pt-2 border-t space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="font-bold">Upload File Musik (MP3 / WAV / OGG / M4A)</label>
+              <select onchange="_bgAudioMode=this.value;" class="text-[11px] border rounded-lg px-2 py-1 bg-white">
+                <option value="auto" ${_bgAudioMode === 'auto' ? 'selected' : ''}>Otomatis (Supabase → Base64 → Lokal)</option>
+                <option value="base64" ${_bgAudioMode === 'base64' ? 'selected' : ''}>Base64 di Config (≤1,5 MB)</option>
+                <option value="idb" ${_bgAudioMode === 'idb' ? 'selected' : ''}>Lokal Browser (IndexedDB)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-primary-dark font-bold text-xs transition ${_bgAudioUploading ? 'opacity-60 pointer-events-none' : ''}">
+                ${icon(_bgAudioUploading ? 'refresh-cw' : 'upload', `w-3.5 h-3.5 ${_bgAudioUploading ? 'animate-spin' : ''}`)}
+                <span>${_bgAudioUploading ? 'Mengunggah...' : 'Pilih File Audio'}</span>
+                <input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm" class="hidden" onchange="handleMusicFileUpload(this)" ${_bgAudioUploading ? 'disabled' : ''} />
+              </label>
+              ${(m.audioUrl || m.audioName) ? `
+                <button type="button" onclick="clearUploadedMusic()" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition">
+                  ${icon('trash-2', 'w-3.5 h-3.5')} Hapus Audio
+                </button>` : ''}
+            </div>
+
+            ${hasUploaded ? `
+              <div class="rounded-xl px-3 py-2 text-[11px] border ${isSupabase ? 'bg-sky-50/80 border-sky-200 text-sky-900' : (isBase64 ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-amber-50/80 border-amber-200 text-amber-900')}">
+                <div class="font-bold truncate inline-flex items-center gap-1.5 max-w-full">
+                  ${icon(isSupabase ? 'upload-cloud' : (isBase64 ? 'database' : 'hard-drive'), 'w-3.5 h-3.5 shrink-0')}
+                  <span class="truncate">${esc(m.audioName || 'File audio terunggah')} (${formatAudioSize(m.audioSize)})</span>
+                </div>
+                <div class="opacity-85 mt-0.5 leading-relaxed">
+                  ${isSupabase
+                    ? 'Tersimpan di Supabase Storage publik — aktif untuk semua pengunjung lintas perangkat (jangan lupa klik <strong>Simpan Perubahan</strong>).'
+                    : (isBase64
+                      ? 'Tersimpan sebagai Base64 di konfigurasi — aktif untuk semua pengunjung (jangan lupa klik <strong>Simpan Perubahan</strong>).'
+                      : 'Tersimpan di browser lokal (IndexedDB). Untuk lintas perangkat, aktifkan upload audio di bucket Supabase atau isi URL publik.')}
+                </div>
+                ${safeSupaUrl ? `
+                  <div class="mt-1 flex items-center gap-1.5 text-[10px]">
+                    <span class="font-mono truncate opacity-80">${esc(safeSupaUrl)}</span>
+                    <a href="${esc(safeSupaUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-0.5 font-bold underline">${icon('external-link', 'w-3 h-3')} Cek</a>
+                  </div>` : ''}
+              </div>` : ''}
+
+            <div>
+              <label class="font-bold">Atau URL MP3 / OGG Kustom (opsional)</label>
+              <input value="${esc(urlInputValue)}" onchange="setCustomMusicUrl(this.value);"
+                placeholder="${hasUploaded ? 'Isi URL baru untuk mengganti file yang diunggah' : 'Kosongkan untuk memakai instrumen Islami bawaan'}"
+                class="w-full mt-1 border rounded-lg px-2.5 py-1.5" />
+            </div>
           </div>
         </div>
 
