@@ -2142,27 +2142,66 @@ render();
     }
 
     function pageManager() {
-      const rows = (siteConfig.pages || []).map((p, i) => `<details class="border rounded-lg p-2 bg-slate-50"><summary class="font-bold cursor-pointer">${esc(p.title)}</summary>
-        <div class="space-y-2 pt-2">
-          <input value="${esc(p.title)}" oninput="siteConfig.pages[${i}].title=this.value; markDirty(false);" placeholder="Judul halaman" class="w-full border rounded px-2 py-1 bg-white" />
-          <textarea rows="6" oninput="siteConfig.pages[${i}].content=this.value; markDirty(false);" placeholder="Isi halaman" class="w-full border rounded px-2 py-1 bg-white">${esc(p.content)}</textarea>
-          <input value="${esc(p.imageUrl)}" oninput="siteConfig.pages[${i}].imageUrl=this.value; markDirty(false);" placeholder="URL gambar (opsional)" class="w-full border rounded px-2 py-1 bg-white" />
-          <label class="mr-3">Warna latar <input type="color" value="${p.bg || '#ffffff'}" onchange="siteConfig.pages[${i}].bg=this.value; markDirty(false); render();" /></label>
-          <label>Warna teks <input type="color" value="${p.color || '#1e293b'}" onchange="siteConfig.pages[${i}].color=this.value; markDirty(false); render();" /></label>
-          <input type="file" accept="image/*" onchange="uploadPageImage(${i}, this.files[0])" />
-          <button type="button" onclick="if(confirm('Hapus halaman ini?')){siteConfig.pages.splice(${i},1); markDirty(false); render();}" class="px-2 py-1 rounded border bg-rose-50 text-rose-700">Hapus halaman</button>
-        </div></details>`).join('');
-      return `<div class="border-t pt-3 space-y-2"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">Halaman Buatan</h3><button type="button" onclick="createPage()" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Buat Halaman</button></div>${rows}</div>`;
+      const pages = siteConfig.pages || [];
+      const cards = pages.map((p, i) => `<div class="border rounded-2xl p-3 flex flex-col gap-2 bg-slate-50">
+          ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="h-24 w-full object-cover rounded-xl">` : ''}
+          <div class="font-bold">${esc(p.title)}</div><div class="text-slate-500">${(p.items || []).length} kartu isi</div>
+          <div class="flex justify-between mt-auto pt-2 border-t">
+            <button type="button" onclick="ui.editPageId='${p.id}'; render();" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">Edit</button>
+            <button type="button" onclick="if(confirm('Hapus halaman ini?')){siteConfig.pages.splice(${i},1); markDirty(false); render();}" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+          </div></div>`).join('');
+      const i = pages.findIndex((p) => p.id === ui.editPageId);
+      return `<div class="space-y-3"><div class="flex justify-between items-center gap-2"><h3 class="font-bold text-sm">Halaman Buatan (${pages.length})</h3><button type="button" onclick="createPage(); ui.editPageId=siteConfig.pages[siteConfig.pages.length-1].id; render();" class="px-3 py-2 rounded-xl bg-primary text-white font-bold">+ Tambah Halaman</button></div>
+        ${i < 0 ? '' : pageForm(pages[i], i)}<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">${cards}</div></div>`;
     }
 
-    function uploadPageImage(i, file) {
+    function pageField(path, value, label, rows) {
+      const attrs = `oninput="${path}=this.value; markDirty(false);" placeholder="${label}" class="w-full border rounded px-2 py-1 bg-white"`;
+      return rows ? `<textarea rows="${rows}" ${attrs}>${esc(value || '')}</textarea>` : `<input value="${esc(value || '')}" ${attrs} />`;
+    }
+
+    function pageForm(p, i) {
+      const ref = `siteConfig.pages[${i}]`;
+      const items = (p.items || []).map((it, j) => {
+        const r = `${ref}.items[${j}]`;
+        return `<div class="border rounded-xl p-2 space-y-1.5 bg-white">
+          ${pageField(r + '.title', it.title, 'Judul kartu')}
+          <div class="flex gap-2">${pageField(r + '.category', it.category, 'Kategori')}<input type="date" value="${esc(it.date || '')}" onchange="${r}.date=this.value; markDirty(false);" class="border rounded px-2 py-1" /></div>
+          ${pageField(r + '.text', it.text, 'Isi', 3)}
+          ${pageField(r + '.imageUrl', it.imageUrl, 'URL gambar (opsional)')}
+          <input type="file" accept="image/*" onchange="uploadPageImage(${i}, this.files[0], ${j})" />
+          <div class="flex gap-2"><button type="button" onclick="moveItem(${ref}.items,${j},-1); render();" class="px-2 py-1 rounded border">↑</button>
+          <button type="button" onclick="if(confirm('Hapus kartu ini?')){${ref}.items.splice(${j},1); markDirty(false); render();}" class="px-2 py-1 rounded bg-rose-50 text-rose-700 border">Hapus</button></div></div>`;
+      }).join('');
+      return `<div class="border-2 border-emerald-700 rounded-2xl p-3 space-y-2 bg-slate-50">
+        <div class="flex justify-between"><b>Edit halaman</b><button type="button" onclick="ui.editPageId=null; render();" class="font-bold">Tutup</button></div>
+        ${pageField(ref + '.title', p.title, 'Judul halaman')}
+        ${pageField(ref + '.content', p.content, 'Isi halaman', 5)}
+        ${pageField(ref + '.imageUrl', p.imageUrl, 'URL gambar utama (opsional)')}
+        <input type="file" accept="image/*" onchange="uploadPageImage(${i}, this.files[0])" />
+        <div><label class="mr-3">Warna latar <input type="color" value="${p.bg || '#ffffff'}" onchange="${ref}.bg=this.value; markDirty(false); render();" /></label>
+        <label>Warna teks <input type="color" value="${p.color || '#1e293b'}" onchange="${ref}.color=this.value; markDirty(false); render();" /></label></div>
+        <div class="flex justify-between items-center pt-2 border-t"><b>Kartu isi (${(p.items || []).length})</b><button type="button" onclick="(${ref}.items=${ref}.items||[]).push({title:'Kartu baru',category:'',date:'',text:'',imageUrl:''}); markDirty(false); render();" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">+ Tambah Kartu</button></div>
+        ${items}</div>`;
+    }
+
+    function pageCards(p) {
+      if (!(p.items || []).length) return '';
+      return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" style="white-space:normal">${p.items.map((it) => `<article class="bg-white text-slate-800 border rounded-2xl overflow-hidden">
+        ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="" class="w-full h-44 object-cover">` : ''}
+        <div class="p-4 space-y-1"><div class="text-xs text-slate-500">${esc([it.category, it.date].filter(Boolean).join(' • '))}</div>
+        <h3 class="font-bold">${esc(it.title)}</h3><p class="text-sm" style="white-space:pre-line">${esc(it.text)}</p></div></article>`).join('')}</div>`;
+    }
+
+    function uploadPageImage(i, file, j) {
       if (!file) return;
       const img = new Image();
       img.onload = () => {
         const k = Math.min(1, 1200 / img.width), c = document.createElement('canvas');
         c.width = img.width * k; c.height = img.height * k;
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        siteConfig.pages[i].imageUrl = c.toDataURL('image/jpeg', 0.8);
+        const target = j === undefined ? siteConfig.pages[i] : siteConfig.pages[i].items[j];
+        target.imageUrl = c.toDataURL('image/jpeg', 0.8);
         URL.revokeObjectURL(img.src);
         markDirty(false); render();
       };
@@ -2199,6 +2238,7 @@ render();
           <h2 class="text-2xl font-extrabold">${esc(p.title)}</h2>
           ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="w-full max-h-96 object-cover rounded-2xl">` : ''}
           <div style="white-space:pre-line">${esc(p.content)}</div>
+          ${pageCards(p)}
         </div></section>`;
     }
 
@@ -2217,7 +2257,7 @@ render();
       const p = (siteConfig.pages || []).find((x) => x.id === ui.activePageId);
       return `<article class="site-container px-4 sm:px-6 lg:px-8 py-8 space-y-4">
         <button type="button" onclick="goHome()" class="font-bold text-sm">← Kembali ke Beranda</button>
-        ${p ? `<h1 class="text-3xl font-extrabold">${esc(p.title)}</h1>${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="w-full rounded-2xl">` : ''}<div style="white-space:pre-line">${esc(p.content)}</div>` : '<p>Halaman tidak ditemukan.</p>'}
+        ${p ? `<h1 class="text-3xl font-extrabold">${esc(p.title)}</h1>${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="w-full rounded-2xl">` : ''}<div style="white-space:pre-line">${esc(p.content)}</div>${pageCards(p)}` : '<p>Halaman tidak ditemukan.</p>'}
       </article>`;
     }
 
@@ -4992,8 +5032,10 @@ render();
         { id: 'kamus', label: 'Kamus & Video' },
         { id: 'edukasi', label: 'Mimbar, Fakta & Opini' },
         { id: 'kontak', label: 'Kontak, Donasi, WA & Sistem' },
+        { id: 'halaman', label: 'Halaman' },
       ];
       const navBar = `<div class="flex flex-wrap gap-1.5 bg-white border rounded-2xl p-2">${subTabs.map((s) => `<button type="button" onclick="ui.adminTab4Sub='${s.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === s.id ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-emerald-50'}">${s.label}</button>`).join('')}</div>`;
+      if (sub === 'halaman') return `<div class="space-y-4">${navBar}<div class="bg-white border rounded-2xl p-5 text-xs">${pageManager()}</div></div>`;
       const c = siteConfig.contact || DEFAULT_SITE_CONFIG.contact;
       const ft = siteConfig.footer || DEFAULT_SITE_CONFIG.footer;
       const fw = siteConfig.floatingWa || DEFAULT_SITE_CONFIG.floatingWa;
@@ -7351,4 +7393,4 @@ render();
 
   </script>
 </body>
-</html>v
+</html>
