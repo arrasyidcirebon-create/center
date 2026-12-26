@@ -3668,6 +3668,7 @@ render();
     // BAGIAN 8: ADMIN DASHBOARD / CMS TERPADU (6 TAB LENGKAP)
     // =========================================================================
     function openAdminLoginModal() {
+      setTimeout(addOperatorLoginButton, 0);
       if (ui.adminLoggedIn) { ui.view = 'admin'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       openModal(`<div class="p-6 space-y-5">
         <div class="text-center space-y-2"><div class="flex justify-center">${renderLogoSvg(48)}</div><h3 class="text-xl font-extrabold text-primary-dark">Login Admin CMS</h3><p class="text-xs text-slate-500">${esc(siteConfig.brand.name)} ${esc(siteConfig.brand.subname || '')}</p></div>
@@ -5550,9 +5551,11 @@ render();
     }
 
     function operatorPanel() {
+      if (ui.view === 'operator') return '';
       const list = (ui.operators || []).map((o) => `<div class="flex justify-between items-center gap-2"><span>${esc(o.email)}</span><button type="button" onclick="removeOperator(decodeURIComponent('${encodeURIComponent(o.email).replace(/'/g, '%27')}'))" class="px-2 py-1 rounded border bg-rose-50 text-rose-700 font-bold">Hapus</button></div>`).join('');
       return `<div class="border-t pt-3 space-y-2"><div class="font-bold text-sm">Email Operator (diatur admin)</div>
         <div class="flex flex-wrap gap-2"><input id="operator-email" type="email" placeholder="email operator" class="flex-1 min-w-[180px] border rounded-lg px-2 py-1.5">
+        <input id="operator-pass" type="password" autocomplete="new-password" placeholder="password awal (min. 8)" class="flex-1 min-w-[160px] border rounded-lg px-2 py-1.5">
         <button type="button" onclick="addOperator()" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">Tambah</button>
         <button type="button" onclick="loadOperators()" class="px-3 py-1.5 rounded-lg border font-bold">Tampilkan daftar</button></div>${list}</div>`;
     }
@@ -5575,12 +5578,101 @@ render();
 
     async function addOperator() {
       const email = (document.getElementById('operator-email')?.value || '').trim().toLowerCase();
-      if (!/^\S+@\S+\.\S+$/.test(email)) { showToast('Isi email yang benar.'); return; }
+      const password = document.getElementById('operator-pass')?.value || '';
+      if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 8) { showToast('Isi email yang benar dan password minimal 8 karakter.'); return; }
       await withCloudSession(async () => {
-        const { error } = await supabaseClient.from('operator_pendaftar').insert({ email });
-        if (error) { showToast('Gagal menambah (hanya super admin): ' + error.message); return; }
+        const { data: isAdmin } = await supabaseClient.rpc('is_admin');
+        if (!isAdmin) { showToast('Hanya super admin yang bisa menambah operator (cek juga SQL-nya).'); return; }
+        const temp = window.supabase.createClient(SUPABASE_CONFIG.SUPABASE_URL, SUPABASE_CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'operator-baru' } });
+        const { data, error } = await temp.auth.signUp({ email, password });
+        const exists = error ? /already/i.test(error.message) : data.user?.identities?.length === 0;
+        if (error && !exists) { showToast('Gagal membuat akun: ' + error.message); return; }
+        const added = await supabaseClient.from('operator_pendaftar').upsert({ email }, { onConflict: 'email', ignoreDuplicates: true });
+        if (added.error) { showToast('Gagal menambah: ' + added.error.message); return; }
         await loadOperators();
+        showToast(exists ? 'Akun sudah ada, password lama tetap berlaku.' : data.session ? 'Operator ditambahkan.' : 'Operator ditambahkan. Minta ia klik tautan konfirmasi di emailnya.');
       });
+    }
+
+    /* ===== Login & halaman operator ===== */
+    function openOperatorLogin() {
+      if (!supabaseClient) { showToast('Supabase belum tersambung.'); return; }
+      openModal(`<form onsubmit="operatorLogin(event)" class="bg-white rounded-2xl p-5 space-y-3 text-sm">
+        <h3 class="font-bold text-base">Login Operator</h3>
+        <input id="op-email" type="email" required placeholder="Email" class="w-full border rounded-lg px-3 py-2" />
+        <input id="op-pass" type="password" required placeholder="Password" class="w-full border rounded-lg px-3 py-2" />
+        <div class="flex gap-2 justify-end"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border font-bold">Batal</button>
+        <button class="px-4 py-2 rounded-lg bg-primary text-white font-bold">Masuk</button></div></form>`, 'max-w-md');
+    }
+
+    async function operatorLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('op-email').value.trim();
+      const password = document.getElementById('op-pass').value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) { showToast('Login gagal: ' + error.message); return; }
+      const { data: allowed } = await supabaseClient.rpc('boleh_baca_pendaftar');
+      if (!allowed) { await supabaseClient.auth.signOut(); showToast('Email ini tidak terdaftar sebagai operator.'); return; }
+      closeModal();
+      ui.view = 'operator'; ui.operatorSearch = ''; registrations = [];
+      render();
+      await loadRegistrationsFromCloud();
+    }
+
+    async function operatorLogout() {
+      await supabaseClient.auth.signOut();
+      registrations = [];
+      location.reload();
+    }
+
+    function operatorRows() {
+      const q = (ui.operatorSearch || '').toLowerCase();
+      return registrations.filter((r) => `${r.id} ${r.fullName} ${r.guardianName} ${r.programId}`.toLowerCase().includes(q))
+        .map((r) => `<tr class="border-b"><td class="p-2 font-mono">${esc(r.id)}</td><td class="p-2 font-bold">${esc(r.fullName)}</td><td class="p-2">${esc(getProgramById(r.programId).name)}</td><td class="p-2">${esc(r.status)}</td>
+          <td class="p-2 text-right"><button type="button" data-id="${esc(r.id)}" onclick="openOperatorEdit(this.dataset.id)" class="px-3 py-1 rounded bg-primary text-white font-bold">Edit</button></td></tr>`).join('');
+    }
+
+    function renderOperatorView() {
+      return `<main class="max-w-5xl mx-auto p-4 space-y-4 text-xs w-full">
+        <div class="flex justify-between items-center gap-2"><h1 class="text-xl font-extrabold">Data Pendaftar (Operator)</h1><button type="button" onclick="operatorLogout()" class="px-3 py-2 rounded-lg border font-bold bg-white">Keluar</button></div>
+        ${registrationExportPanel()}
+        <input placeholder="Cari nama, nomor, wali, atau program" value="${esc(ui.operatorSearch || '')}" oninput="ui.operatorSearch=this.value; document.getElementById('op-rows').innerHTML=operatorRows();" class="w-full border rounded-lg px-3 py-2 bg-white">
+        <div class="bg-white border rounded-2xl overflow-x-auto"><table class="w-full min-w-[640px]"><tbody id="op-rows">${operatorRows()}</tbody></table></div>
+      </main>`;
+    }
+
+    const OPERATOR_FIELDS = [['fullName', 'full_name', 'Nama lengkap'], ['birthPlace', 'birth_place', 'Tempat lahir'], ['birthDate', 'birth_date', 'Tanggal lahir (TTTT-BB-HH)'], ['gender', 'gender', 'Jenis kelamin'], ['guardianName', 'guardian_name', 'Nama wali'], ['whatsapp', 'whatsapp', 'WhatsApp'], ['address', 'address', 'Alamat'], ['notes', 'notes', 'Catatan pendaftar'], ['adminNote', 'admin_note', 'Catatan panitia']];
+
+    function openOperatorEdit(id) {
+      const r = registrations.find((x) => x.id === id);
+      if (!r) return;
+      const files = Object.entries(r.files || {}).map(([k, f]) => `<a href="${esc(f.dataUrl)}" onclick="openRegFile(event, this.href)" target="_blank" rel="noopener" class="underline font-bold">${esc(k.toUpperCase())}</a>`).join(' ');
+      openModal(`<form data-id="${esc(r.id)}" onsubmit="saveOperatorEdit(event)" class="bg-white rounded-2xl p-5 grid sm:grid-cols-2 gap-2 text-xs">
+        <h3 class="sm:col-span-2 font-bold text-base">${esc(r.id)}</h3>
+        ${OPERATOR_FIELDS.map(([key, , label]) => `<label class="font-bold">${label}<input name="${key}" value="${esc(r[key] || '')}" class="w-full border rounded-lg px-2 py-1.5 font-normal"></label>`).join('')}
+        <label class="font-bold">Status<select name="status" class="w-full border rounded-lg px-2 py-1.5">${['Menunggu Verifikasi', 'Diterima', 'Perlu Perbaikan Berkas', 'Ditolak'].map((v) => `<option ${v === r.status ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        <div class="sm:col-span-2 flex gap-3">${files}</div>
+        <div class="sm:col-span-2 flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border font-bold">Batal</button><button class="px-4 py-2 rounded-lg bg-primary text-white font-bold">Simpan</button></div></form>`, 'max-w-2xl');
+    }
+
+    async function saveOperatorEdit(event) {
+      event.preventDefault();
+      const id = event.target.dataset.id;
+      const form = new FormData(event.target);
+      const row = { status: form.get('status') };
+      const local = { status: form.get('status') };
+      for (const [key, column] of OPERATOR_FIELDS) { local[key] = String(form.get(key) || '').trim(); row[column] = local[key] || null; }
+      if (!local.fullName) { showToast('Nama tidak boleh kosong.'); return; }
+      const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.TABLES.registrations).update(row).eq('id', id).select();
+      if (error || !data.length) { showToast('Gagal menyimpan: ' + (error?.message || 'tidak ada izin')); return; }
+      Object.assign(registrations.find((x) => x.id === id), local);
+      closeModal(); render(); showToast('Data diperbarui.');
+    }
+
+    function addOperatorLoginButton() {
+      const root = document.getElementById('modal-root');
+      const box = root && (root.querySelector('form') || root.firstElementChild);
+      if (box) box.insertAdjacentHTML('beforeend', '<div style="padding:8px 20px 16px;text-align:center"><button type="button" onclick="openOperatorLogin()" class="underline font-bold text-sm text-primary">Login sebagai Operator</button></div>');
     }
 
     async function removeOperator(email) {
@@ -5698,6 +5790,8 @@ render();
         appEl.innerHTML = renderAdminDashboard();
       } else if (siteConfig.maintenance?.enabled && !ui.adminLoggedIn) {
         appEl.innerHTML = renderMaintenanceScreen();
+      } else if (ui.view === 'operator') {
+        appEl.innerHTML = renderOperatorView();
       } else if (ui.view === 'page') {
         appEl.innerHTML = `${renderHeader()}<main id="main-content" class="flex-1">${renderCustomPage()}</main>${renderFooter()}`;
       } else if (ui.view === 'program') {
