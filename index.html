@@ -7207,6 +7207,7 @@ render();
       musicState.volume = Math.max(0, Math.min(1, Number(cfg.volume ?? 0.32)));
 
       const startSynthFallback = () => {
+        if (ui.view !== 'admin') { musicState.playing = false; musicState.waitingGesture = false; renderFloatingMusic(); return; }
         if (myToken !== _bgMusicPlayToken) return;
         if (musicState.audioEl) { musicState.audioEl.pause(); musicState.audioEl = null; }
         const ctx = ensureAudioContext();
@@ -7257,7 +7258,7 @@ render();
               renderFloatingMusic();
             } else {
               if (fromUserGesture || allowWhenDisabled) {
-                showToast('Audio kustom gagal diputar (cek URL publik / izin bucket). Beralih ke instrumen bawaan.', 'warning');
+                showToast('Audio kustom gagal diputar (cek URL publik / izin bucket). Periksa file musiknya.', 'warning');
               }
               startSynthFallback();
             }
@@ -7321,7 +7322,7 @@ render();
       const root = document.getElementById('floating-music-root');
       if (!root) return;
       const cfg = getMusicCfg();
-      if (!cfg.enabled || cfg.showPlayer === false || ui.view === 'admin') {
+      if (!cfg.enabled || cfg.showPlayer === false || ui.view === 'admin' || !String(cfg.audioUrl || '').trim()) {
         root.innerHTML = '';
         if (ui.view === 'admin') { syncAdminMusicTestBtn(); refreshIcons(); }
         return;
