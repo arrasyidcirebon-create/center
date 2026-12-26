@@ -2147,6 +2147,8 @@ render();
           <input value="${esc(p.title)}" oninput="siteConfig.pages[${i}].title=this.value; markDirty(false);" placeholder="Judul halaman" class="w-full border rounded px-2 py-1 bg-white" />
           <textarea rows="6" oninput="siteConfig.pages[${i}].content=this.value; markDirty(false);" placeholder="Isi halaman" class="w-full border rounded px-2 py-1 bg-white">${esc(p.content)}</textarea>
           <input value="${esc(p.imageUrl)}" oninput="siteConfig.pages[${i}].imageUrl=this.value; markDirty(false);" placeholder="URL gambar (opsional)" class="w-full border rounded px-2 py-1 bg-white" />
+          <label class="mr-3">Warna latar <input type="color" value="${p.bg || '#ffffff'}" onchange="siteConfig.pages[${i}].bg=this.value; markDirty(false); render();" /></label>
+          <label>Warna teks <input type="color" value="${p.color || '#1e293b'}" onchange="siteConfig.pages[${i}].color=this.value; markDirty(false); render();" /></label>
           <input type="file" accept="image/*" onchange="uploadPageImage(${i}, this.files[0])" />
           <button type="button" onclick="if(confirm('Hapus halaman ini?')){siteConfig.pages.splice(${i},1); markDirty(false); render();}" class="px-2 py-1 rounded border bg-rose-50 text-rose-700">Hapus halaman</button>
         </div></details>`).join('');
@@ -2167,6 +2169,34 @@ render();
       img.src = URL.createObjectURL(file);
     }
 
+    function syncPageSections() {
+      if (!Array.isArray(siteConfig.sections)) return;
+      const pages = siteConfig.pages || [];
+      siteConfig.sections = siteConfig.sections.filter((s) => !String(s.id).startsWith('hal-') || pages.some((p) => p.id === s.id));
+      pages.forEach((p) => {
+        const entry = siteConfig.sections.find((s) => s.id === p.id);
+        if (entry) entry.label = `Halaman: ${p.title}`;
+        else siteConfig.sections.push({ id: p.id, label: `Halaman: ${p.title}`, visible: true });
+      });
+    }
+
+    function renderPageSection(id) {
+      const p = (siteConfig.pages || []).find((x) => x.id === id);
+      if (!p) return '';
+      return `<section id="sec-${esc(p.id)}" class="py-12" style="scroll-margin-top:80px;background:${esc(p.bg || 'transparent')};color:${esc(p.color || 'inherit')}">
+        <div class="site-container px-4 sm:px-6 lg:px-8 space-y-4">
+          <h2 class="text-2xl font-extrabold">${esc(p.title)}</h2>
+          ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="w-full max-h-96 object-cover rounded-2xl">` : ''}
+          <div style="white-space:pre-line">${esc(p.content)}</div>
+        </div></section>`;
+    }
+
+    function openPageMenu(id) {
+      syncPageSections();
+      const shown = (siteConfig.sections || []).some((s) => s.id === id && s.visible);
+      if (shown) goHome(id); else openCustomPage(id);
+    }
+
     function openCustomPage(id) {
       ui.activePageId = id; ui.view = 'page'; ui.mobileMenuOpen = false;
       render(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2183,7 +2213,7 @@ render();
     function executeMenuAction(type, target, newTab = false) {
       ui.mobileMenuOpen = false;
       if (type === 'section') goHome(target);
-      else if (type === 'page') openCustomPage(target);
+      else if (type === 'page') openPageMenu(target);
       else if (type === 'program') {
         const parts = String(target).split(':');
         openProgramPortal(parts[0], parts[1] || 'profil');
@@ -3298,8 +3328,8 @@ render();
         contact: renderContactSection,
       };
       return (siteConfig.sections || [])
-        .filter((s) => s.visible && renderers[s.id])
-        .map((s) => renderers[s.id]())
+        .filter((s) => s.visible && (renderers[s.id] || String(s.id).startsWith('hal-')))
+        .map((s) => renderers[s.id] ? renderers[s.id]() : renderPageSection(s.id))
         .join('');
     }
 
@@ -5343,6 +5373,7 @@ render();
       if (existingPv) {
         try { ui.previewScrollY = existingPv.contentWindow?.scrollY || 0; } catch (e) {}
       }
+      syncPageSections();
       applyThemeVariables();
       stopBannerAutoplay();
 
