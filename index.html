@@ -2172,6 +2172,7 @@ render();
     function syncPageSections() {
       if (!Array.isArray(siteConfig.sections)) return;
       const pages = siteConfig.pages || [];
+      syncPageStyleAreas(pages);
       siteConfig.sections = siteConfig.sections.filter((s) => !String(s.id).startsWith('hal-') || pages.some((p) => p.id === s.id));
       pages.forEach((p) => {
         const entry = siteConfig.sections.find((s) => s.id === p.id);
@@ -2180,10 +2181,20 @@ render();
       });
     }
 
+    function syncPageStyleAreas(pages) {
+      for (let i = VT_SECTIONS.length - 1; i >= 0; i--) {
+        if (VT_SECTIONS[i].key.startsWith('hal-')) VT_SECTIONS.splice(i, 1);
+      }
+      pages.forEach((p) => {
+        VT_DEFAULT_OVERRIDES[p.id] = { ...deepClone(VT_DEFAULT_OVERRIDES.contact || {}), useCustom: false };
+        VT_SECTIONS.push({ key: p.id, label: esc(p.title), icon: 'file-text', previewTarget: p.id, page: 'home', selector: `[data-vt="${p.id}"]`, desc: 'Halaman buatan' });
+      });
+    }
+
     function renderPageSection(id) {
       const p = (siteConfig.pages || []).find((x) => x.id === id);
       if (!p) return '';
-      return `<section id="sec-${esc(p.id)}" class="py-12" style="scroll-margin-top:80px;background:${esc(p.bg || 'transparent')};color:${esc(p.color || 'inherit')}">
+      return `<section data-vt="${esc(p.id)}" id="sec-${esc(p.id)}" class="py-12" style="scroll-margin-top:80px;background:${esc(p.bg || 'transparent')};color:${esc(p.color || 'inherit')}">
         <div class="site-container px-4 sm:px-6 lg:px-8 space-y-4">
           <h2 class="text-2xl font-extrabold">${esc(p.title)}</h2>
           ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="w-full max-h-96 object-cover rounded-2xl">` : ''}
@@ -7340,4 +7351,4 @@ render();
 
   </script>
 </body>
-</html>
+</html>v
