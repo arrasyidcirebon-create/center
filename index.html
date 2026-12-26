@@ -3792,6 +3792,7 @@ render();
     // BAGIAN 8: ADMIN DASHBOARD / CMS TERPADU (6 TAB LENGKAP)
     // =========================================================================
     function openAdminLoginModal() {
+      setTimeout(addLoginClose, 0);
             if (ui.adminLoggedIn) { ui.view = 'admin'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       openModal(`<div class="p-6 space-y-5">
         <div class="text-center space-y-2"><div class="flex justify-center">${renderLogoSvg(48)}</div><h3 class="text-xl font-extrabold text-primary-dark">Login Admin CMS</h3><p class="text-xs text-slate-500">${esc(siteConfig.brand.name)} ${esc(siteConfig.brand.subname || '')}</p></div>
@@ -5721,7 +5722,20 @@ render();
     }
 
     /* ===== Login & halaman operator ===== */
+    function addLoginClose() {
+      const root = document.getElementById('modal-root');
+      if (!root || root.classList.contains('hidden') || !root.querySelector('input[type=password]') || root.querySelector('.login-x')) return;
+      const box = root.firstElementChild;
+      box.style.position = 'relative';
+      box.insertAdjacentHTML('beforeend', '<button type="button" class="login-x" onclick="closeModal()" aria-label="Tutup" style="position:absolute;top:8px;right:8px;z-index:5;width:32px;height:32px;border-radius:999px;background:#f1f5f9;color:#0f172a;font-weight:700">✕</button>');
+      // klik di luar kotak juga menutup
+      root.onclick = (e) => {
+        if (e.target === root && root.querySelector('.login-x')) closeModal();
+      };
+    }
+
     function openOperatorLogin() {
+      setTimeout(addLoginClose, 0);
       if (!supabaseClient) { showToast('Supabase belum tersambung.'); return; }
       openModal(`<form onsubmit="operatorLogin(event)" class="bg-white rounded-2xl p-5 space-y-3 text-sm">
         <h3 class="font-bold text-base">Login Operator</h3>
