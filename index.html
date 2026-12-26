@@ -692,7 +692,7 @@
         try { const raw = localStorage.getItem(STORAGE_KEY_REGS); if (raw) loadedRegs = JSON.parse(raw); } catch (err) {}
       }
 
-      const protectDraft = manual === false && ui.view === 'admin' && (ui.dirty || isUserBusyTyping());
+      const protectDraft = manual === false && (ui.view === 'admin' || ui.view === 'operator') && (ui.dirty || isUserBusyTyping());
       if (!protectDraft) {
         siteConfig = loadedCfg ? deepMerge(DEFAULT_SITE_CONFIG, loadedCfg) : deepClone(DEFAULT_SITE_CONFIG);
         registrations = Array.isArray(loadedRegs) ? loadedRegs : deepClone(SAMPLE_REGISTRATIONS);
@@ -740,7 +740,7 @@
             if (remUpd) cloudState.lastRemoteUpdatedAt = remUpd;
             cloudState.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             cloudState.status = 'connected';
-            if ((ui.view === 'admin' && ui.dirty) || isUserBusyTyping()) {
+            if (((ui.view === 'admin' || ui.view === 'operator') && ui.dirty) || isUserBusyTyping()) {
               cloudState.pendingRemote = { loadedCfg: payload.new.config };
               updateCloudSignalBadges();
               return;
@@ -846,7 +846,113 @@
       showToast(result.message);
     }
 
+    /* ===== Operator menyimpan isi konten saja ===== */
+    const OPERATOR_CONTENT_KEYS = ['news', 'newsSettings', 'pojokPimpinan', 'informasiDocs', 'kamusItems', 'videos', 'mimbarItems', 'cekFaktaItems', 'kisahItems', 'kolomPendidik', 'fiqihItems', 'opiniItems', 'pages', 'programs'];
+    const PROGRAM_TEXT_FIELDS = [['tagline', 'Slogan'], ['shortDesc', 'Deskripsi singkat'], ['description', 'Profil lengkap'], ['curriculum', 'Kurikulum'], ['schedule', 'Jadwal'], ['requirements', 'Persyaratan'], ['infaqInfo', 'Infaq'], ['picName', 'Penanggung jawab'], ['picWa', 'WhatsApp PJ'], ['imageUrl', 'URL gambar sampul']];
+    let adminBase = null;
+    let operatorSnapshot = {};
+
+    function takeContentSnapshot() {
+      return Object.fromEntries(OPERATOR_CONTENT_KEYS.map((k) => [k, JSON.stringify(siteConfig[k] ?? null)]));
+    }
+
+    async function saveOperatorContent() {
+      const now = takeContentSnapshot();
+      const patch = {};
+      OPERATOR_CONTENT_KEYS.forEach((k) => { if (now[k] !== operatorSnapshot[k] && siteConfig[k] !== undefined) patch[k] = siteConfig[k]; });
+      if (!Object.keys(patch).length) return { ok: true, message: 'Tidak ada perubahan.' };
+      const { error } = await supabaseClient.rpc('operator_simpan_konten', { patch });
+      if (error) { showToast('Gagal menyimpan: ' + error.message); return { ok: false, message: 'Gagal menyimpan: ' + error.message }; }
+      operatorSnapshot = now;
+      ui.dirty = false;
+      return { ok: true, message: 'Konten tersimpan ke cloud.' };
+    }
+
+    /* ===== Isi program, cek status cloud, gabung perubahan, program ganda ===== */
+    function operatorProgramList() {
+      return `<div class="bg-white border rounded-2xl p-4 space-y-2"><h3 class="font-bold text-sm">Isi Program</h3>${(siteConfig.programs || []).map((p) => `<div class="flex justify-between items-center gap-2 border-t pt-2"><span>${esc(p.name)}</span><button type="button" data-id="${esc(p.id)}" onclick="openProgramContentEdit(this.dataset.id)" class="px-3 py-1 rounded bg-primary text-white font-bold">Edit</button></div>`).join('')}</div>`;
+    }
+
+    function openProgramContentEdit(id) {
+      const p = (siteConfig.programs || []).find((x) => x.id === id);
+      if (!p) return;
+      openModal(`<form data-id="${esc(p.id)}" onsubmit="saveProgramContent(event)" class="bg-white rounded-2xl p-5 space-y-2 text-xs">
+        <h3 class="font-bold text-base">${esc(p.name)}</h3>
+        ${PROGRAM_TEXT_FIELDS.map(([key, label]) => `<label class="block font-bold">${label}<textarea name="${key}" rows="${['description', 'curriculum', 'schedule', 'requirements', 'infaqInfo'].includes(key) ? 3 : 1}" class="w-full border rounded-lg px-2 py-1.5 font-normal">${esc(p[key] || '')}</textarea></label>`).join('')}
+        <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border font-bold">Batal</button><button class="px-4 py-2 rounded-lg bg-primary text-white font-bold">Simpan</button></div></form>`, 'max-w-2xl');
+    }
+
+    async function saveProgramContent(event) {
+      event.preventDefault();
+      const p = siteConfig.programs.find((x) => x.id === event.target.dataset.id);
+      const form = new FormData(event.target);
+      PROGRAM_TEXT_FIELDS.forEach(([key]) => { p[key] = String(form.get(key) ?? ''); });
+      const result = await saveOperatorContent();
+      if (result.ok) { closeModal(); render(); showToast(result.message); }
+    }
+
+    async function checkStatusCloud() {
+      ui.cloudStatus = [];
+      const q = ui.statusQuery.trim();
+      if (q && supabaseClient) {
+        const { data, error } = await supabaseClient.rpc('cek_status', { q });
+        if (error) showToast('Cek ke cloud gagal, menampilkan data di perangkat ini.');
+        (data || []).forEach((row) => {
+          const local = registrations.find((r) => r.id === row.nomor);
+          if (local) { local.status = row.status; local.adminNote = row.catatan || ''; }
+          else ui.cloudStatus.push({ id: row.nomor, programId: row.program_id, fullName: row.nama, guardianName: '-', whatsapp: '', status: row.status, adminNote: row.catatan || '', createdAt: '', ringkas: true });
+        });
+      }
+      render();
+    }
+
+    async function mergeOperatorChanges() {
+      if (!adminBase) return;
+      const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.TABLES.settings).select('config').eq('id', SUPABASE_CONFIG.SETTINGS_ROW_ID).maybeSingle();
+      if (error) throw error;
+      const remote = data?.config;
+      if (!remote) return;
+      OPERATOR_CONTENT_KEYS.filter((k) => k !== 'programs').forEach((k) => {
+        if (JSON.stringify(siteConfig[k] ?? null) === adminBase[k] && remote[k] !== undefined) siteConfig[k] = remote[k];
+      });
+      const base = JSON.parse(adminBase.programs) || [];
+      (siteConfig.programs || []).forEach((p) => {
+        const before = base.find((x) => x.id === p.id);
+        const theirs = (remote.programs || []).find((x) => x.id === p.id);
+        if (!before || !theirs) return;
+        PROGRAM_TEXT_FIELDS.forEach(([key]) => { if (p[key] === before[key] && theirs[key] !== undefined) p[key] = theirs[key]; });
+      });
+    }
+
+    async function tidyDuplicatePrograms() {
+      if (!supabaseClient) { showToast('Supabase belum tersambung.'); return; }
+      const { data: auth } = await supabaseClient.auth.getSession();
+      if (!auth?.session) { ui.afterLogin = tidyDuplicatePrograms; await promptCloudLogin(); return; }
+      const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const generated = (p) => /^(Cabang|Layanan\/Program Utama) Yayasan/.test(p.description || '');
+      const pairs = [];
+      for (const dup of (siteConfig.programs || []).filter(generated)) {
+        const original = siteConfig.programs.find((p) => !generated(p) && norm(p.name).startsWith(norm(dup.name)));
+        if (!original) continue;
+        const { count, error } = await supabaseClient.from(SUPABASE_CONFIG.TABLES.registrations).select('id', { count: 'exact', head: true }).eq('program_id', dup.id);
+        if (error) { showToast('Gagal memeriksa pendaftar: ' + error.message); return; }
+        if (!count && !registrations.some((r) => r.programId === dup.id)) pairs.push({ dup, original });
+      }
+      if (!pairs.length) { showToast('Tidak ada program ganda yang aman dihapus.'); return; }
+      if (!window.confirm('Program ganda berikut akan dihapus dan menunya dipindahkan:\n' + pairs.map((x) => `${x.dup.name} → ${x.original.name}`).join('\n'))) return;
+      const move = (item) => {
+        const hit = pairs.find((x) => String(item.target).split(':')[0] === x.dup.id);
+        if (item.type === 'program' && hit) item.target = hit.original.id;
+        (item.children || []).forEach(move);
+      };
+      (siteConfig.menus || []).forEach(move);
+      siteConfig.programs = siteConfig.programs.filter((p) => !pairs.some((x) => x.dup.id === p.id));
+      const result = await saveConfigToSupabase();
+      render(); showToast(result.message);
+    }
+
     async function saveConfigToSupabase() {
+      if (ui.view === 'operator') return saveOperatorContent();
       const ts = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       let localCacheFailed = false;
       try {
@@ -867,6 +973,7 @@
         cloudState.lastLocalWriteIso = nowIso;
         updateCloudSignalBadges();
         try {
+          await mergeOperatorChanges();
           const { error } = await supabaseClient.from(SUPABASE_CONFIG.TABLES.settings).upsert({
             id: SUPABASE_CONFIG.SETTINGS_ROW_ID,
             config: siteConfig,
@@ -874,6 +981,7 @@
           });
           cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           if (error) throw error;
+          adminBase = takeContentSnapshot();
           cloudState.lastRemoteUpdatedAt = nowIso;
           cloudState.lastSync = ts;
           cloudState.status = 'connected';
@@ -3624,13 +3732,15 @@ render();
 
     function renderProgramTabCek() {
       const q = ui.statusQuery.trim().toLowerCase();
-      const matches = q ? registrations.filter((r) => r.id.toLowerCase().includes(q) || r.fullName.toLowerCase().includes(q)) : [];
+      const found = (r) => r.id.toLowerCase().includes(q) || r.fullName.toLowerCase().includes(q);
+      const local = q ? registrations.filter(found) : [];
+      const matches = q ? [...local, ...(ui.cloudStatus || []).filter((c) => found(c) && !local.some((r) => r.id === c.id))] : [];
       return `
       <div class="max-w-3xl mx-auto space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
           <h2 class="kmg-section-title !text-lg">Cek Status Pendaftaran</h2>
           <p class="text-xs sm:text-sm text-slate-600">Masukkan <strong>Nomor Pendaftaran</strong> (contoh: <code class="font-mono text-primary">MDTU-2026-001</code>) atau <strong>Nama Lengkap</strong>.</p>
-          <form onsubmit="event.preventDefault(); ui.statusQuery=document.getElementById('cek-status-inp').value; render();" class="flex flex-col sm:flex-row gap-2">
+          <form onsubmit="event.preventDefault(); ui.statusQuery=document.getElementById('cek-status-inp').value; checkStatusCloud();" class="flex flex-col sm:flex-row gap-2">
             <input id="cek-status-inp" value="${esc(ui.statusQuery)}" placeholder="Nama atau Nomor Pendaftaran..." class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm" />
             <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold inline-flex items-center justify-center gap-1.5">${icon('search', 'w-4 h-4')} Cek Status</button>
           </form>
@@ -3641,7 +3751,7 @@ render();
             <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2.5"><div><div class="font-mono text-xs font-extrabold text-primary">${esc(r.id)}</div><div class="font-bold text-base text-slate-900">${esc(r.fullName)}</div></div><span class="px-3 py-1 rounded-full border text-xs font-bold ${getStatusBadgeClass(r.status)}">${esc(r.status)}</span></div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600"><div>Program: <strong class="text-slate-900">${esc(pr.shortName)}</strong></div><div>Wali: <strong class="text-slate-900">${esc(r.guardianName)}</strong></div><div>Tanggal: <strong class="text-slate-900">${formatDateIndo(r.createdAt)}</strong></div></div>
             ${r.adminNote ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900"><strong>Catatan Panitia:</strong> ${esc(r.adminNote)}</div>` : ''}
-            <div class="flex justify-end"><button type="button" onclick="printRegistrationCard('${esc(r.id)}')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold inline-flex items-center gap-1.5">${icon('printer', 'w-3.5 h-3.5')} Cetak Kartu</button></div>
+            <div class="flex justify-end" style="${r.ringkas ? 'display:none' : ''}"><button type="button" onclick="printRegistrationCard('${esc(r.id)}')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold inline-flex items-center gap-1.5">${icon('printer', 'w-3.5 h-3.5')} Cetak Kartu</button></div>
           </div>`;
         }).join('')}</div>` : `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center text-sm text-amber-900">Data "<strong>${esc(ui.statusQuery)}</strong>" belum ditemukan.</div>`) : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">Contoh pencarian: ketik <strong>Salma</strong>, <strong>TPQ-2026-001</strong>, atau <strong>DAKWAH-2026-001</strong>.</div>`}
       </div>`;
@@ -5103,7 +5213,7 @@ render();
     }
 
     function renderAdminTab4() {
-      const sub = ui.adminTab4Sub || 'berita';
+      const sub = (ui.view === 'operator' && ui.adminTab4Sub === 'kontak') ? 'berita' : (ui.adminTab4Sub || 'berita');
       const subTabs = [
         { id: 'berita', label: 'Berita & Pengaturan' },
         { id: 'pojok', label: 'Pojok & Informasi' },
@@ -5112,7 +5222,7 @@ render();
         { id: 'kontak', label: 'Kontak, Donasi, WA & Sistem' },
         { id: 'halaman', label: 'Halaman' },
       ];
-      const navBar = `<div class="flex flex-wrap gap-1.5 bg-white border rounded-2xl p-2">${subTabs.map((s) => `<button type="button" onclick="ui.adminTab4Sub='${s.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === s.id ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-emerald-50'}">${s.label}</button>`).join('')}</div>`;
+      const navBar = `<div class="flex flex-wrap gap-1.5 bg-white border rounded-2xl p-2">${subTabs.filter((s) => ui.view !== 'operator' || s.id !== 'kontak').map((s) => `<button type="button" onclick="ui.adminTab4Sub='${s.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === s.id ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-emerald-50'}">${s.label}</button>`).join('')}</div>`;
       if (sub === 'halaman') return `<div class="space-y-4">${navBar}<div class="bg-white border rounded-2xl p-5 text-xs">${pageManager()}</div></div>`;
       const c = siteConfig.contact || DEFAULT_SITE_CONFIG.contact;
       const ft = siteConfig.footer || DEFAULT_SITE_CONFIG.footer;
@@ -5424,7 +5534,7 @@ render();
       return `<div class="bg-white rounded-2xl border p-4 space-y-2">
         <div class="flex flex-wrap justify-between items-center gap-2"><h3 class="font-bold text-sm">Unduh Data Peserta per Program</h3>
         <button type="button" onclick="loadRegistrationsFromCloud()" class="px-3 py-2 rounded-xl bg-primary text-white font-bold">Muat Data dari Cloud</button></div>
-        ${row('', 'Semua program')}${(siteConfig.programs || []).map((p) => row(p.id, p.name)).join('')}${operatorPanel()}</div>`;
+        ${row('', 'Semua program')}${(siteConfig.programs || []).map((p) => row(p.id, p.name)).join('')}${operatorPanel()}${ui.view === 'admin' ? '<button type="button" onclick="tidyDuplicatePrograms()" class="px-3 py-1.5 rounded-lg border font-bold">Rapikan Program Ganda</button>' : ''}</div>`;
     }
 
     async function loadRegistrationsFromCloud() {
@@ -5614,7 +5724,9 @@ render();
       const { data: allowed } = await supabaseClient.rpc('boleh_baca_pendaftar');
       if (!allowed) { await supabaseClient.auth.signOut(); showToast('Email ini tidak terdaftar sebagai operator.'); return; }
       closeModal();
-      ui.view = 'operator'; ui.operatorSearch = ''; registrations = [];
+      await loadConfigFromSupabase(true);
+      ui.view = 'operator'; ui.operatorSearch = ''; ui.operatorTab = 'data'; registrations = [];
+      operatorSnapshot = takeContentSnapshot();
       render();
       await loadRegistrationsFromCloud();
     }
@@ -5635,9 +5747,10 @@ render();
     function renderOperatorView() {
       return `<main class="max-w-5xl mx-auto p-4 space-y-4 text-xs w-full">
         <div class="flex justify-between items-center gap-2"><h1 class="text-xl font-extrabold">Data Pendaftar (Operator)</h1><button type="button" onclick="operatorLogout()" class="px-3 py-2 rounded-lg border font-bold bg-white">Keluar</button></div>
-        ${registrationExportPanel()}
+        <div class="flex gap-2">${[['data', 'Data Pendaftar'], ['konten', 'Isi Konten']].map(([id, label]) => `<button type="button" onclick="ui.operatorTab='${id}'; render();" class="px-4 py-2 rounded-xl font-bold border ${ui.operatorTab === id ? 'bg-primary text-white' : 'bg-white'}">${label}</button>`).join('')}</div>
+        ${ui.operatorTab === 'konten' ? `<button type="button" onclick="saveOperatorContent().then((r) => showToast(r.message))" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">Simpan Konten</button>${operatorProgramList()}${renderAdminTab4()}` : `${registrationExportPanel()}
         <input placeholder="Cari nama, nomor, wali, atau program" value="${esc(ui.operatorSearch || '')}" oninput="ui.operatorSearch=this.value; document.getElementById('op-rows').innerHTML=operatorRows();" class="w-full border rounded-lg px-3 py-2 bg-white">
-        <div class="bg-white border rounded-2xl overflow-x-auto"><table class="w-full min-w-[640px]"><tbody id="op-rows">${operatorRows()}</tbody></table></div>
+        <div class="bg-white border rounded-2xl overflow-x-auto"><table class="w-full min-w-[640px]"><tbody id="op-rows">${operatorRows()}</tbody></table></div>`}
       </main>`;
     }
 
@@ -5783,6 +5896,7 @@ render();
         try { ui.previewScrollY = existingPv.contentWindow?.scrollY || 0; } catch (e) {}
       }
       syncPageSections();
+      if (ui.view === 'admin' && !ui.dirty) adminBase = takeContentSnapshot();
       applyThemeVariables();
       stopBannerAutoplay();
 
