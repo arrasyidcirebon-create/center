@@ -2217,8 +2217,8 @@ render();
       return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start" style="white-space:normal">${p.items.map((it) => {
         const text = String(it.text || '').trim();
         const short = text.length > 100 ? text.slice(0, 100).replace(/\s+/g, ' ') + '…' : text;
-        return `<article class="bg-white text-slate-800 border rounded-2xl overflow-hidden cursor-pointer" onclick="togglePageCard(this)">
-          ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="" class="w-full h-44 object-cover">` : ''}
+        return `<article class="bg-white text-slate-800 border rounded-2xl overflow-hidden cursor-pointer" onclick="event.stopPropagation(); togglePageCard(this)">
+          ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="" class="card-cover w-full h-44 object-cover">` : ''}
           <div class="p-4 space-y-1">
             <div class="text-xs text-slate-500">${esc([it.category, it.date].filter(Boolean).join(' • '))}</div>
             <h3 class="font-bold">${esc(it.title)}</h3>
@@ -2232,9 +2232,11 @@ render();
     function togglePageCard(card) {
       const open = card.classList.toggle('is-open');
       card.style.gridColumn = open ? '1 / -1' : '';
+      if (card.style.maxWidth && !card.dataset.width) card.dataset.width = card.style.maxWidth;
+      if (card.dataset.width) card.style.maxWidth = open ? '100%' : card.dataset.width;
       card.querySelector('.card-short').style.display = open ? 'none' : '';
       card.querySelector('.card-full').style.display = open ? '' : 'none';
-      const img = card.querySelector('img');
+      const img = card.querySelector(':scope > .card-cover');
       if (img) { img.style.height = open ? 'auto' : ''; }
     }
 
@@ -2278,20 +2280,23 @@ render();
     function renderPageSection(id) {
       const p = (siteConfig.pages || []).find((x) => x.id === id);
       if (!p) return '';
-      const text = String(p.content || '').replace(/\s+/g, ' ').trim();
-      const excerpt = text.length > 160 ? text.slice(0, 160) + '…' : text;
+      const text = String(p.content || '').trim();
+      const short = text.length > 120 ? text.slice(0, 120).replace(/\s+/g, ' ') + '…' : text;
       const image = p.imageUrl || (p.items || []).find((it) => it.imageUrl)?.imageUrl;
-      const count = (p.items || []).length;
       return `<section data-vt="${esc(p.id)}" id="sec-${esc(p.id)}" class="py-5" style="scroll-margin-top:80px;background:${esc(p.bg || 'transparent')};color:${esc(p.color || 'inherit')}">
         <div class="site-container px-4 sm:px-6 lg:px-8">
-          <button type="button" onclick="openCustomPage('${esc(p.id)}')" class="w-full text-left flex gap-4 items-center border rounded-2xl p-3 cursor-pointer hover:shadow-lg transition">
-            ${image ? `<img src="${esc(image)}" alt="" class="w-24 h-24 sm:w-36 object-cover rounded-xl shrink-0">` : ''}
-            <span class="block min-w-0 space-y-1">
-              <span class="block text-lg font-extrabold">${esc(p.title)}</span>
-              ${excerpt ? `<span class="block text-sm">${esc(excerpt)}</span>` : ''}
-              <span class="block text-sm font-bold underline">Selengkapnya${count ? ` (${count} informasi)` : ''} →</span>
-            </span>
-          </button>
+          <article class="bg-white text-slate-800 border rounded-2xl overflow-hidden cursor-pointer mx-auto" style="max-width:28rem" onclick="togglePageCard(this)">
+            ${image ? `<img src="${esc(image)}" alt="" class="card-cover w-full h-44 object-cover">` : ''}
+            <div class="p-4 space-y-2">
+              <h2 class="text-lg font-extrabold">${esc(p.title)}</h2>
+              <p class="card-short text-sm">${esc(short)}</p>
+              <div class="card-full space-y-4" style="display:none">
+                <p style="white-space:pre-line">${esc(text)}</p>
+                ${pageCards(p)}
+              </div>
+              <button type="button" class="text-sm font-bold underline">Baca / tutup</button>
+            </div>
+          </article>
         </div></section>`;
     }
 
@@ -6995,7 +7000,7 @@ render();
       }
       try {
         const ext = (String(file.name || '').split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
-        const bucket = SUPABASE_CONFIG.STORAGE_BUCKET || 'berkas-pendaftaran';
+        const bucket = 'musik';
         const storagePath = `site-assets/musik_${Date.now()}.${ext}`;
         const { error } = await supabaseClient.storage.from(bucket).upload(storagePath, file, {
           upsert: true,
@@ -7008,6 +7013,7 @@ render();
         return { ok: true, publicUrl: data.publicUrl, storagePath, bucket };
       } catch (err) {
         console.warn('uploadMusicToSupabaseStorage gagal:', err);
+        promptCloudLogin();
         return { ok: false, reason: err?.message || 'Gagal unggah ke Supabase Storage' };
       }
     }
