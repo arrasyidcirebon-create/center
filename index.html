@@ -2076,7 +2076,7 @@ render();
       ta.remove();
     }
 
-    function compressImageToDataUrl(file, maxW = 900, quality = 0.72) {
+    function compressImageToDataUrl(file, maxW = 900, quality = 0.72, type = 'image/jpeg') {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -2087,7 +2087,7 @@ render();
             if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
             canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            resolve(canvas.toDataURL(type, quality));
           };
           img.onerror = () => resolve('');
           img.src = e.target.result;
@@ -2099,7 +2099,7 @@ render();
 
     function renderLogoSvg(size = 40) {
       if (siteConfig.brand.logoUrl) {
-        return `<img src="${esc(siteConfig.brand.logoUrl)}" alt="Logo" onerror="this.style.display='none'" style="width:${size}px;height:${size}px" class="rounded-xl object-contain bg-white p-0.5 shadow-sm shrink-0 border border-slate-200" />`;
+        return `<img src="${esc(siteConfig.brand.logoUrl)}" alt="Logo" onerror="this.style.display='none'" style="width:${size}px;height:${size}px" class="object-contain shrink-0" />`;
       }
       return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
         <rect width="64" height="64" rx="14" fill="var(--primary)"/>
@@ -2191,6 +2191,7 @@ render();
     }
 
     /* ===== Tambahan: Menu Utama, Sub Menu & Portal ===== */
+    document.head.insertAdjacentHTML('beforeend', '<style>#header-music-slot>div{position:relative}#header-music-slot button{padding:8px;transform:none}#header-music-slot button span.whitespace-nowrap{display:none}#header-music-slot>div>div{position:absolute;top:115%;right:0;z-index:70}.tk{overflow:hidden;white-space:nowrap}.tk span{display:inline-block;padding-left:100%;animation:tk 25s linear infinite;font-weight:800;text-shadow:0 0 6px currentColor}.tk:hover span{animation-play-state:paused}@keyframes tk{to{transform:translateX(-100%)}}</style>');
     document.head.insertAdjacentHTML('beforeend', '<style>.mn-wrap{position:relative}.mn-sub{display:none;position:absolute;left:0;top:100%;min-width:220px;z-index:60}.mn-wrap:hover>.mn-sub,.mn-wrap:focus-within>.mn-sub{display:block}</style>');
 
     function subMenuButton(c) {
@@ -2745,6 +2746,7 @@ render();
 
     /** Header institucional ala kemenag.go.id */
     function renderHeader() {
+      const DEFAULT_TICKER = 'Selamat datang di Portal Yayasan Ar Rasyid Cirebon';
       const menus = (siteConfig.menus || []).filter((m) => m && m.visible);
       const t = siteConfig.theme || DEFAULT_SITE_CONFIG.theme;
       const b = siteConfig.brand || DEFAULT_SITE_CONFIG.brand;
@@ -2758,6 +2760,7 @@ render();
 
       return `
       <div id="site-chrome-top">
+      ${b.showTicker !== false && String(b.tickerText ?? DEFAULT_TICKER).trim() ? `<div class="tk py-1 text-[13px]" style="background:${esc(b.tickerBg || '#04231a')};color:${esc(b.tickerColor || '#fde047')}"><span>${esc(b.tickerText ?? DEFAULT_TICKER)}</span></div>` : ''}
       ${hasTopBar ? `
       <!-- Top institutional bar (slim) ala kemenag.go.id -->
       <div data-vt="topbar" class="relative z-20 text-emerald-100/90 text-[11px] border-b border-[#c99722]/40" style="background:var(--primary-dark);">
@@ -2797,9 +2800,10 @@ render();
             <button type="button" onclick="openGlobalSearchModal()" title="Cari di Portal" aria-label="Cari di Portal" class="w-9 h-9 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-primary hover:border-primary/40 flex items-center justify-center transition">
               ${icon('search', 'w-4 h-4')}
             </button>
+            <div id="header-music-slot"></div>
             ${renderCloudSignalHtml('header')}
             ${showAdm ? `
-              <button type="button" onclick="openAdminLoginModal()" title="Login Admin CMS (Ctrl+Shift+A)" aria-label="Login Admin" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50 hover:text-primary hover:border-primary/40 transition">
+              <button type="button" onclick="openOperatorLogin()" title="Login Operator" aria-label="Login Operator" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50 hover:text-primary hover:border-primary/40 transition">
                 ${icon('lock', 'w-4 h-4')}
               </button>` : ''}
             <button type="button" onclick="ui.mobileMenuOpen=!ui.mobileMenuOpen; render();" aria-label="Menu Navigasi" class="lg:hidden w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-50">
@@ -3513,10 +3517,7 @@ render();
         <div class="border-t border-white/10">
           <div class="site-container px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs opacity-80">
             <span>${esc(ft.copyrightText || `© ${new Date().getFullYear()} ${siteConfig.brand.name} ${siteConfig.brand.subname || ''}. Hak Cipta Dilindungi.`)}</span>
-            ${siteConfig.brand.showAdminInFooter !== false ? `
-              <button type="button" onclick="openAdminLoginModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition">
-                ${icon('lock', 'w-3.5 h-3.5')} <span>Admin CMS</span>
-              </button>` : ''}
+            <button type="button" onclick="openAdminLoginModal()" title="Admin" aria-label="Login Admin" class="p-1.5 rounded-md opacity-60 hover:opacity-100">${icon('lock', 'w-3 h-3')}</button>
           </div>
         </div>
       </footer>`;
@@ -3528,7 +3529,20 @@ render();
       const fw = siteConfig.floatingWa;
       if (ui.view === 'admin' || !fw || !fw.enabled || !siteConfig.contact?.whatsapp) { box.innerHTML = ''; return; }
       const url = `https://wa.me/${cleanPhoneWa(siteConfig.contact.whatsapp)}?text=${encodeURIComponent(fw.message || '')}`;
-      box.innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#0a5c36] hover:bg-[#063d23] text-white text-xs font-bold shadow-xl border-2 border-white transition hover:scale-105">${icon('message-circle', 'w-5 h-5 text-amber-300')}<span class="hidden sm:inline">${esc(fw.label || 'WhatsApp Center')}</span></a>`;
+      box.innerHTML = `<div class="flex flex-col items-end gap-2">
+        ${ui.waOpen ? `<div class="w-72 max-w-[85vw] bg-white text-slate-800 rounded-2xl shadow-2xl border overflow-hidden">
+          <div class="bg-[#0a5c36] text-white px-4 py-3 flex justify-between items-center text-sm font-bold"><span>WhatsApp Center</span><button type="button" onclick="ui.waOpen=false; renderFloatingWa();" aria-label="Sembunyikan">✕</button></div>
+          <div class="p-3 space-y-2 text-xs"><p>Assalamu’alaikum, tulis pesan Anda di bawah ini.</p>
+          <textarea id="wa-msg" rows="3" class="w-full border rounded-lg p-2" oninput="ui.waText=this.value">${esc(ui.waText ?? fw.message ?? '')}</textarea>
+          <button type="button" onclick="sendWaMessage()" class="w-full py-2 rounded-lg bg-[#0a5c36] text-white font-bold">Kirim via WhatsApp</button></div></div>` : ''}
+        <button type="button" onclick="ui.waOpen=!ui.waOpen; renderFloatingWa();" class="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#0a5c36] text-white text-xs font-bold shadow-xl border-2 border-white">${icon('message-circle', 'w-5 h-5')} <span>${ui.waOpen ? 'Sembunyikan' : 'WhatsApp Center'}</span></button></div>`;
+      refreshIcons();
+    }
+
+    function sendWaMessage() {
+      const text = document.getElementById('wa-msg')?.value || '';
+      window.open(`https://wa.me/${cleanPhoneWa(siteConfig.contact.whatsapp)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      ui.waOpen = false; renderFloatingWa();
     }
 
     function renderMaintenanceScreen() {
@@ -3778,8 +3792,7 @@ render();
     // BAGIAN 8: ADMIN DASHBOARD / CMS TERPADU (6 TAB LENGKAP)
     // =========================================================================
     function openAdminLoginModal() {
-      setTimeout(addOperatorLoginButton, 0);
-      if (ui.adminLoggedIn) { ui.view = 'admin'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+            if (ui.adminLoggedIn) { ui.view = 'admin'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       openModal(`<div class="p-6 space-y-5">
         <div class="text-center space-y-2"><div class="flex justify-center">${renderLogoSvg(48)}</div><h3 class="text-xl font-extrabold text-primary-dark">Login Admin CMS</h3><p class="text-xs text-slate-500">${esc(siteConfig.brand.name)} ${esc(siteConfig.brand.subname || '')}</p></div>
         <form onsubmit="submitAdminLogin(event)" class="space-y-3 text-xs">
@@ -3787,7 +3800,7 @@ render();
           <div id="admin-login-err" class="text-rose-600 font-semibold hidden"></div>
           <button type="submit" class="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm">Masuk Dashboard</button>
         </form>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-900 text-center">Default: <strong class="font-mono">admin123</strong></div>
+        
       </div>`, 'max-w-sm');
     }
 
@@ -4456,6 +4469,9 @@ render();
               <div><label class="font-bold">Monogram SVG</label><input value="${esc(b.monogram || 'أر')}" oninput="siteConfig.brand.monogram=this.value; markDirty(false);" class="w-full mt-1 border rounded-lg px-3 py-1.5 font-arabic text-base" /></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t">
+              <div class="sm:col-span-2 border rounded-xl p-3 space-y-2"><label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showTicker !== false ? 'checked' : ''} onchange="siteConfig.brand.showTicker=this.checked; markDirty(false);" /> Tampilkan Teks Berjalan Pengumuman</label>
+                <textarea rows="2" placeholder="Isi pengumuman" oninput="siteConfig.brand.tickerText=this.value; markDirty(false);" class="w-full border rounded-lg px-2 py-1.5">${esc(b.tickerText || '')}</textarea>
+                <label class="mr-3">Warna teks <input type="color" value="${esc(b.tickerColor || '#fde047')}" onchange="siteConfig.brand.tickerColor=this.value; markDirty(false);" /></label><label>Warna latar <input type="color" value="${esc(b.tickerBg || '#04231a')}" onchange="siteConfig.brand.tickerBg=this.value; markDirty(false);" /></label></div>
               <div class="sm:col-span-2"><label class="font-bold">Teks Bar Atas (kosongkan = ikuti slogan)</label><input value="${esc(b.topBarText || '')}" oninput="siteConfig.brand.topBarText=this.value; markDirty(false);" placeholder="Contoh: Portal Resmi Yayasan Ar Rasyid Cirebon" class="w-full mt-1 border rounded-lg px-3 py-1.5" /></div>
               <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showHeader !== false ? 'checked' : ''} onchange="siteConfig.brand.showHeader=this.checked; markDirty(false);" /> Tampilkan Header / Navbar</label>
               <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${b.showTopBar !== false ? 'checked' : ''} onchange="siteConfig.brand.showTopBar=this.checked; markDirty(false);" /> Tampilkan Bar Atas</label>
@@ -4534,7 +4550,7 @@ render();
       return true;
     }
 
-    async function uploadBrandLogo(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 320, 0.85); if (!url) { showToast('Gagal memproses logo.', 'error'); return; } siteConfig.brand.logoUrl = url; markDirty(false); render(); showToast('Logo berhasil diunggah.'); }
+    async function uploadBrandLogo(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 320, 0.85, 'image/png'); if (!url) { showToast('Gagal memproses logo.', 'error'); return; } siteConfig.brand.logoUrl = url; markDirty(false); render(); showToast('Logo berhasil diunggah.'); }
     async function uploadBrandFavicon(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 96, 0.85); if (!url) { showToast('Gagal memproses favicon.', 'error'); return; } siteConfig.brand.faviconUrl = url; markDirty(false); render(); showToast('Favicon berhasil diperbarui.'); }
     async function uploadGlobalBgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 1280, 0.68); if (!url) { showToast('Gagal memproses gambar.', 'error'); return; } siteConfig.background.imageUrl = url; siteConfig.background.mode = 'image'; markDirty(true); render(); showToast('Foto background menyeluruh diterapkan.'); }
     async function uploadHeroBgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 1280, 0.7); if (!url) { showToast('Gagal memproses foto hero.', 'error'); return; } siteConfig.heroServices.bgImageUrl = url; markDirty(true); render(); showToast('Foto latar hero diperbarui.'); }
@@ -7722,8 +7738,11 @@ render();
     }
 
     function renderFloatingMusic() {
-      const root = document.getElementById('floating-music-root');
+      const slot = document.getElementById('header-music-slot');
+      const floating = document.getElementById('floating-music-root');
+      const root = slot || floating;
       if (!root) return;
+      if (slot && floating) floating.innerHTML = '';
       const cfg = getMusicCfg();
       if (!cfg.enabled || cfg.showPlayer === false || ui.view === 'admin' || !String(cfg.audioUrl || '').trim()) {
         root.innerHTML = '';
