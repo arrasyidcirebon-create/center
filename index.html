@@ -2119,7 +2119,7 @@ render();
       const options = (list, value) => list.map(([v, t]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(t)}</option>`).join('');
       const type = `<select ${cls} onchange="changeMenuType(${ref}, this.value)">${options([['section', 'Section'], ['page', 'Halaman'], ['program', 'Program'], ['url', 'URL']], item.type)}</select>`;
       if (item.type === 'url') return `${type}<input value="${esc(item.target)}" oninput="${ref}.target=this.value; markDirty(false);" placeholder="https://" class="flex-1 min-w-[90px] border rounded px-2 py-1 bg-white" />`;
-      return `${type}<select ${cls} title="Halaman yang dituju" onchange="${ref}.target=this.value; markDirty(false);">${options(menuTargets(item.type), String(item.target).split(':')[0])}</select>${item.type === 'page' ? `<button type="button" onclick="createPage(${ref})" class="px-2 py-1 rounded border bg-white font-bold">+ Halaman Baru</button>` : ''}`;
+      return `${type}<select ${cls} title="Halaman yang dituju" onchange="${ref}.target=this.value; markDirty(false);">${options(menuTargets(item.type).some(([v]) => v === String(item.target).split(':')[0]) ? menuTargets(item.type) : [['', '— pilih tujuan —'], ...menuTargets(item.type)], menuTargets(item.type).some(([v]) => v === String(item.target).split(':')[0]) ? String(item.target).split(':')[0] : '')}</select>${item.type === 'page' ? `<button type="button" onclick="createPage(${ref})" class="px-2 py-1 rounded border bg-white font-bold">+ Halaman Baru</button>` : ''}`;
     }
 
     function menuTargets(type) {
@@ -2187,10 +2187,24 @@ render();
 
     function pageCards(p) {
       if (!(p.items || []).length) return '';
-      return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" style="white-space:normal">${p.items.map((it) => `<article class="bg-white text-slate-800 border rounded-2xl overflow-hidden">
-        ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="" class="w-full h-44 object-cover">` : ''}
-        <div class="p-4 space-y-1"><div class="text-xs text-slate-500">${esc([it.category, it.date].filter(Boolean).join(' • '))}</div>
-        <h3 class="font-bold">${esc(it.title)}</h3><p class="text-sm" style="white-space:pre-line">${esc(it.text)}</p></div></article>`).join('')}</div>`;
+      return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start" style="white-space:normal">${p.items.map((it) => {
+        const text = String(it.text || '').replace(/\s+/g, ' ').trim();
+        return `<details class="bg-white text-slate-800 border rounded-2xl overflow-hidden" ontoggle="this.style.gridColumn = this.open ? '1 / -1' : ''">
+          <summary class="flex gap-3 items-center p-3 cursor-pointer" style="list-style:none">
+            ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="" class="w-16 h-16 object-cover rounded-xl shrink-0">` : ''}
+            <span class="block min-w-0">
+              <span class="block font-bold text-sm">${esc(it.title)}</span>
+              <span class="block text-xs text-slate-500">${esc([it.category, it.date].filter(Boolean).join(' • '))}</span>
+              <span class="block text-xs">${esc(text.length > 60 ? text.slice(0, 60) + '…' : text)}</span>
+              <span class="block text-xs font-bold underline">Buka / tutup</span>
+            </span>
+          </summary>
+          <div class="p-4 pt-0 space-y-3">
+            ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="" class="w-full rounded-xl">` : ''}
+            <p class="text-base" style="white-space:pre-line">${esc(it.text)}</p>
+          </div>
+        </details>`;
+      }).join('')}</div>`;
     }
 
     function uploadPageImage(i, file, j) {
@@ -2233,12 +2247,20 @@ render();
     function renderPageSection(id) {
       const p = (siteConfig.pages || []).find((x) => x.id === id);
       if (!p) return '';
-      return `<section data-vt="${esc(p.id)}" id="sec-${esc(p.id)}" class="py-12" style="scroll-margin-top:80px;background:${esc(p.bg || 'transparent')};color:${esc(p.color || 'inherit')}">
-        <div class="site-container px-4 sm:px-6 lg:px-8 space-y-4">
-          <h2 class="text-2xl font-extrabold">${esc(p.title)}</h2>
-          ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="w-full max-h-96 object-cover rounded-2xl">` : ''}
-          <div style="white-space:pre-line">${esc(p.content)}</div>
-          ${pageCards(p)}
+      const text = String(p.content || '').replace(/\s+/g, ' ').trim();
+      const excerpt = text.length > 160 ? text.slice(0, 160) + '…' : text;
+      const image = p.imageUrl || (p.items || []).find((it) => it.imageUrl)?.imageUrl;
+      const count = (p.items || []).length;
+      return `<section data-vt="${esc(p.id)}" id="sec-${esc(p.id)}" class="py-5" style="scroll-margin-top:80px;background:${esc(p.bg || 'transparent')};color:${esc(p.color || 'inherit')}">
+        <div class="site-container px-4 sm:px-6 lg:px-8">
+          <button type="button" onclick="openCustomPage('${esc(p.id)}')" class="w-full text-left flex gap-4 items-center border rounded-2xl p-3 cursor-pointer hover:shadow-lg transition">
+            ${image ? `<img src="${esc(image)}" alt="" class="w-24 h-24 sm:w-36 object-cover rounded-xl shrink-0">` : ''}
+            <span class="block min-w-0 space-y-1">
+              <span class="block text-lg font-extrabold">${esc(p.title)}</span>
+              ${excerpt ? `<span class="block text-sm">${esc(excerpt)}</span>` : ''}
+              <span class="block text-sm font-bold underline">Selengkapnya${count ? ` (${count} informasi)` : ''} →</span>
+            </span>
+          </button>
         </div></section>`;
     }
 
@@ -3851,7 +3873,8 @@ render();
     function bannerStep(d){ bannerGoTo((window._pvSlide||0)+d); }
     function startBannerAutoplay(){}
     function goHome(id){ if(id){ var el=document.getElementById('sec-'+id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); else window.scrollTo({top:0,behavior:'smooth'}); } else window.scrollTo({top:0,behavior:'smooth'}); }
-    function executeMenuAction(type, target){ if(type==='section') goHome(target); else pvToast('Mode Preview — aksi menu: '+type+':'+target); }
+    function openCustomPage(){ pvToast('Mode Preview — buka lewat Lihat Web untuk membaca halaman'); }
+    function executeMenuAction(type, target){ if(type==='section' || type==='page') goHome(target); else pvToast('Mode Preview — aksi menu: '+type+':'+target); }
     function handleSmartTarget(t){ if(String(t||'').startsWith('section:')) goHome(String(t).slice(8)); else pvToast('Mode Preview — tautan: '+t); }
     function openProgramPortal(id){ pvToast('Mode Preview — gunakan tab "Program" di toolbar preview untuk melihat '+String(id||'').toUpperCase()); }
     function openGlobalSearchModal(){ pvToast('Mode Preview — Pencarian Portal'); }
