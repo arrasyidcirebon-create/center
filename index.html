@@ -2053,6 +2053,67 @@ render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    /* ===== Tambahan: Menu Utama, Sub Menu & Portal ===== */
+    document.head.insertAdjacentHTML('beforeend', '<style>.mn-wrap{position:relative}.mn-sub{display:none;position:absolute;left:0;top:100%;min-width:220px;z-index:60}.mn-wrap:hover>.mn-sub,.mn-wrap:focus-within>.mn-sub{display:block}</style>');
+
+    function subMenuButton(c) {
+      return `<button type="button" onclick="executeMenuAction('${esc(c.type)}','${esc(c.target)}',${Boolean(c.newTab)})" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-50">${esc(c.label)}</button>`;
+    }
+
+    function withSubMenu(m, button, mobile) {
+      const subs = (m.children || []).filter((c) => c.visible !== false);
+      if (!subs.length) return button;
+      const list = subs.map(subMenuButton).join('');
+      return mobile
+        ? `${button}<div class="pl-4">${list}</div>`
+        : `<div class="mn-wrap">${button}<div class="mn-sub bg-white border border-slate-200 rounded-xl shadow-lg p-1">${list}</div></div>`;
+    }
+
+    function subMenuEditor(m, i) {
+      const portalBtn = (path, kind) => `<button type="button" onclick="makeMenuPortal(${path},'${kind}')" class="px-2 py-1 rounded border bg-white font-bold">+ Portal ${kind}</button>`;
+      const rows = (m.children || []).map((c, j) => {
+        const ref = `siteConfig.menus[${i}].children[${j}]`;
+        const opt = (v, t) => `<option value="${v}" ${c.type === v ? 'selected' : ''}>${t}</option>`;
+        return `<div class="ml-6 p-2 rounded-lg border border-dashed flex flex-wrap gap-1.5 items-center">
+          <input type="checkbox" ${c.visible !== false ? 'checked' : ''} onchange="${ref}.visible=this.checked; markDirty(false);" />
+          <input value="${esc(c.label)}" oninput="${ref}.label=this.value; markDirty(false);" class="w-32 border rounded px-2 py-1 bg-white" />
+          <select onchange="${ref}.type=this.value; markDirty(false);" class="border rounded px-1.5 py-1 bg-white">${opt('section', 'Section')}${opt('program', 'Program')}${opt('url', 'URL')}</select>
+          <input value="${esc(c.target)}" oninput="${ref}.target=this.value; markDirty(false);" class="flex-1 min-w-[90px] border rounded px-2 py-1 bg-white" />
+          <button type="button" onclick="moveItem(siteConfig.menus[${i}].children,${j},-1); render();" class="w-6 h-6 rounded bg-white border">↑</button>
+          <button type="button" onclick="siteConfig.menus[${i}].children.splice(${j},1); markDirty(false); render();" class="w-6 h-6 rounded bg-rose-50 text-rose-700 border">×</button>
+          ${portalBtn(`${i},${j}`, 'Cabang')}
+        </div>`;
+      }).join('');
+      return `<div class="ml-6 flex flex-wrap gap-1.5">
+        <button type="button" onclick="addSubMenu(${i})" class="px-2 py-1 rounded bg-primary text-white font-bold">+ Sub Menu</button>
+        ${portalBtn(`${i},null`, 'Utama')}
+      </div>${rows}`;
+    }
+
+    function addSubMenu(i) {
+      const m = siteConfig.menus[i];
+      (m.children = m.children || []).push({ id: 'sm-' + Date.now(), label: 'Sub Menu Baru', type: 'section', target: 'programs', newTab: false, visible: true });
+      markDirty(false); render();
+    }
+
+    async function makeMenuPortal(i, j, kind) {
+      const item = j === null ? siteConfig.menus[i] : siteConfig.menus[i].children[j];
+      if (item.type === 'program' && getProgramById(String(item.target).split(':')[0])?.id === String(item.target).split(':')[0]) {
+        showToast('Menu ini sudah punya portal. Edit isinya di pengelolaan Program.'); return;
+      }
+      const name = item.label.trim() || 'Portal Baru', id = (name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 8) || 'portal') + '-' + Date.now().toString(36).slice(-4);
+      const desc = `${kind === 'Cabang' ? 'Cabang' : 'Layanan/Program Utama'} Yayasan Ar Rasyid: ${name}`;
+      siteConfig.programs.push({ id, shortName: name, name, tagline: desc, icon: 'star', accentColor: '#0a5c36', imageUrl: '', shortDesc: desc, description: desc, curriculum: 'Diisi oleh admin', schedule: 'Diisi oleh admin', requirements: 'Isi formulir pendaftaran', infaqInfo: '', picName: `Koordinator ${name}`, picWa: siteConfig.contact?.whatsapp || '', visible: kind === 'Utama', regOpen: true });
+      item.type = 'program'; item.target = id;
+      await saveConfigToSupabase(); render(); showToast(`Portal "${name}" dibuat.`);
+    }
+
+    function portalBranchLinks(p) {
+      const m = (siteConfig.menus || []).find((x) => x.type === 'program' && String(x.target).split(':')[0] === p.id);
+      const subs = (m?.children || []).filter((c) => c.visible !== false);
+      return subs.length ? `<div class="bg-white rounded-2xl border p-3 mb-4"><div class="font-bold text-sm px-3">Cabang & Sub Layanan</div>${subs.map(subMenuButton).join('')}</div>` : '';
+    }
+
     function executeMenuAction(type, target, newTab = false) {
       ui.mobileMenuOpen = false;
       if (type === 'section') goHome(target);
@@ -2393,10 +2454,10 @@ render();
           </button>
 
           <nav class="hidden lg:flex items-center gap-0.5 text-[12.5px] font-semibold text-slate-700">
-            ${menus.map((m) => `
+            ${menus.map((m) => withSubMenu(m, `
               <button type="button" onclick="executeMenuAction('${esc(m.type)}','${esc(m.target)}',${Boolean(m.newTab)})" class="px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-primary transition whitespace-nowrap">
                 ${esc(m.label)}
-              </button>`).join('')}
+              </button>`, false)).join('')}
           </nav>
 
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -2417,10 +2478,10 @@ render();
 
         ${ui.mobileMenuOpen ? `
           <div class="lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-lg">
-            ${menus.map((m) => `
+            ${menus.map((m) => withSubMenu(m, `
               <button type="button" onclick="executeMenuAction('${esc(m.type)}','${esc(m.target)}',${Boolean(m.newTab)})" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-emerald-50 hover:text-primary transition">
                 ${esc(m.label)}
-              </button>`).join('')}
+              </button>`, true)).join('')}
             <button type="button" onclick="openProgramPortal('mdtu','daftar')" class="w-full mt-2 py-2.5 rounded-xl bg-primary text-white text-sm font-bold inline-flex items-center justify-center gap-2">
               ${icon('clipboard-list', 'w-4 h-4 text-amber-300')} Daftar Santri Online
             </button>
@@ -3193,6 +3254,7 @@ render();
       else if (ui.programTab === 'cek') body = renderProgramTabCek(p);
       else body = renderProgramTabAplikasi(p, apps);
 
+      body = portalBranchLinks(p) + body;
       return `
       <div data-vt="programPage" class="flex-1 pb-14">
         <section class="relative overflow-hidden text-white py-9 sm:py-11" style="background:linear-gradient(135deg, ${esc(p.accentColor || '#0a5c36')}, #04321c);">
@@ -4650,7 +4712,7 @@ render();
                 <input value="${esc(m.target)}" oninput="siteConfig.menus[${i}].target=this.value; markDirty(false);" class="flex-1 min-w-[90px] border rounded px-2 py-1 font-mono bg-white text-[10px]" />
                 <button type="button" onclick="moveItem(siteConfig.menus,${i},-1)" class="w-6 h-6 rounded bg-white border">↑</button>
                 <button type="button" onclick="siteConfig.menus.splice(${i},1); markDirty(false); render();" class="w-6 h-6 rounded bg-rose-50 text-rose-700 border">×</button>
-              </div>`).join('')}</div>
+              </div>${subMenuEditor(m, i)}`).join('')}</div>
           </div>
 
           <div class="bg-white rounded-2xl border p-5 space-y-3">
