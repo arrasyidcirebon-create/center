@@ -841,6 +841,7 @@
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) { showToast('Login gagal: ' + error.message); return; }
       closeModal();
+      if (ui.afterLogin) { const next = ui.afterLogin; ui.afterLogin = null; await next(); return; }
       const result = await saveConfigToSupabase();
       showToast(result.message);
     }
@@ -901,7 +902,7 @@
       try {
         const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
         const storagePath = `${regId}/${docKey}_${Date.now()}.${ext}`;
-        const { error } = await supabaseClient.storage.from(SUPABASE_CONFIG.STORAGE_BUCKET).upload(storagePath, file, { upsert: true });
+        const { error } = await supabaseClient.storage.from(SUPABASE_CONFIG.STORAGE_BUCKET).upload(storagePath, file, { upsert: false });
         if (error) throw error;
         const { data } = supabaseClient.storage.from(SUPABASE_CONFIG.STORAGE_BUCKET).getPublicUrl(storagePath);
         return data?.publicUrl || null;
@@ -925,7 +926,7 @@
         cloudState.status = 'syncing';
         updateCloudSignalBadges();
         try {
-          const { error } = await supabaseClient.from(SUPABASE_CONFIG.TABLES.registrations).upsert({
+          const { error } = await supabaseClient.from(SUPABASE_CONFIG.TABLES.registrations)[await regWriteMethod()]({
             id: record.id,
             program_id: record.programId,
             full_name: record.fullName,
@@ -1745,7 +1746,8 @@ render();
           if (!Number.isNaN(tail) && tail > maxSeq) maxSeq = tail;
         }
       }
-      return `${base}${String(maxSeq + 1).padStart(3, '0')}`;
+      const unik = SUPABASE_CONFIG.USE_SUPABASE && supabaseClient ? '-' + Math.random().toString(36).slice(2, 6).toUpperCase() : '';
+      return `${base}${String(maxSeq + 1).padStart(3, '0')}${unik}`;
     }
 
     function getStatusBadgeClass(status) {
@@ -5366,6 +5368,7 @@ render();
           </div>
           <button type="button" onclick="exportRegistrationsCsv()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold inline-flex items-center gap-1.5">${icon('download', 'w-4 h-4')} Export CSV</button>
         </div>
+        ${registrationExportPanel()}
         <div class="bg-white rounded-2xl border overflow-x-auto">
           <table class="w-full min-w-[760px] text-xs"><thead class="bg-slate-50 border-b text-slate-600 uppercase"><tr><th class="p-3 text-left">No. Daftar</th><th class="p-3 text-left">Nama</th><th class="p-3 text-left">Program</th><th class="p-3 text-left">Wali / WA</th><th class="p-3 text-left">Status</th><th class="p-3 text-right">Aksi</th></tr></thead>
           <tbody>${list.map((r) => `<tr class="border-b hover:bg-slate-50">
@@ -5382,7 +5385,7 @@ render();
 
     function openRegDetailModal(regId) {
       const r = registrations.find((x) => x.id === regId); if (!r) return;
-      const filesHtml = Object.entries(r.files || {}).map(([k, f]) => `<a href="${esc(f.dataUrl)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl border bg-slate-50 hover:bg-emerald-50 font-bold text-primary inline-flex items-center gap-1.5">${icon('paperclip', 'w-3.5 h-3.5')} ${esc(k.toUpperCase())}: ${esc(f.name)}</a>`).join('');
+      const filesHtml = Object.entries(r.files || {}).map(([k, f]) => `<a href="${esc(f.dataUrl)}" onclick="openRegFile(event, this.href)" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl border bg-slate-50 hover:bg-emerald-50 font-bold text-primary inline-flex items-center gap-1.5">${icon('paperclip', 'w-3.5 h-3.5')} ${esc(k.toUpperCase())}: ${esc(f.name)}</a>`).join('');
       openModal(`<div class="p-6 space-y-4 text-xs">
         <div class="flex justify-between items-center border-b pb-3"><h3 class="font-bold text-base text-primary-dark">Detail Pendaftar — ${esc(r.id)}</h3><button type="button" onclick="closeModal()">${icon('x', 'w-5 h-5')}</button></div>
         ${buildRegistrationCardHtml(r)}
@@ -5402,6 +5405,192 @@ render();
 
     async function updateRegStatus(regId, newStatus) { const r = registrations.find((x) => x.id === regId); if (!r) return; r.status = newStatus; await submitRegistrationToSupabase(r); showToast(`Status ${regId} diperbarui.`); render(); }
     function deleteRegistration(regId) { openConfirmModal('Hapus Data Pendaftar?', `Data ${regId} akan dihapus permanen.`, async () => { registrations = registrations.filter((x) => x.id !== regId); try { localStorage.setItem(STORAGE_KEY_REGS, JSON.stringify(registrations)); } catch (e) {} if (SUPABASE_CONFIG.USE_SUPABASE && supabaseClient) { try { await supabaseClient.from(SUPABASE_CONFIG.TABLES.registrations).delete().eq('id', regId); } catch (e) {} } render(); }, 'Hapus'); }
+    /* ===== Unduh data peserta per program & cetak bukti ===== */
+    async function regWriteMethod() {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data?.session) return 'upsert';
+      if (ui.view === 'admin') { promptCloudLogin(); return 'upsert'; }
+      return 'insert';
+    }
+
+    function registrationExportPanel() {
+      const btn = (call, label) => `<button type="button" onclick="${call}" class="px-2.5 py-1.5 rounded-lg border bg-slate-50 font-bold text-primary">${label}</button>`;
+      const row = (id, name) => {
+        const total = registrations.filter((r) => !id || r.programId === id).length;
+        return `<div class="flex flex-wrap items-center gap-2 border-t pt-2"><span class="flex-1 min-w-[140px] font-bold">${esc(name)} (${total})</span>
+          ${btn(`downloadParticipants('${esc(id)}','csv')`, 'CSV / Excel')}${btn(`downloadParticipants('${esc(id)}','json')`, 'JSON')}${btn(`printAllCards('${esc(id)}')`, 'Cetak Bukti')}${btn(`downloadParticipantsZip('${esc(id)}')`, 'ZIP + Berkas')}</div>`;
+      };
+      return `<div class="bg-white rounded-2xl border p-4 space-y-2">
+        <div class="flex flex-wrap justify-between items-center gap-2"><h3 class="font-bold text-sm">Unduh Data Peserta per Program</h3>
+        <button type="button" onclick="loadRegistrationsFromCloud()" class="px-3 py-2 rounded-xl bg-primary text-white font-bold">Muat Data dari Cloud</button></div>
+        ${row('', 'Semua program')}${(siteConfig.programs || []).map((p) => row(p.id, p.name)).join('')}${operatorPanel()}</div>`;
+    }
+
+    async function loadRegistrationsFromCloud() {
+      if (!supabaseClient) { showToast('Supabase belum tersambung.'); return; }
+      const { data: auth } = await supabaseClient.auth.getSession();
+      if (!auth?.session) { ui.afterLogin = loadRegistrationsFromCloud; await promptCloudLogin(); return; }
+      const all = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.TABLES.registrations).select('*').order('id').range(from, from + 999);
+        if (error) { showToast('Gagal memuat: ' + error.message); return; }
+        all.push(...data);
+        if (data.length < 1000) break;
+      }
+      const cloud = mapDbRegistrations(all);
+      const ids = new Set(cloud.map((r) => r.id));
+      registrations = [...cloud, ...registrations.filter((r) => !ids.has(r.id))];
+      render();
+      showToast(`${cloud.length} data dimuat dari cloud.`);
+    }
+
+    function participantRows(programId) {
+      return registrations.filter((r) => !programId || r.programId === programId).map((r) => ({
+        nomor_daftar: r.id, kode_program: r.programId,
+        nama_program: (siteConfig.programs || []).find((p) => p.id === r.programId)?.name || r.programId,
+        tanggal_daftar: r.createdAt || '', nama_lengkap: r.fullName || '', tempat_lahir: r.birthPlace || '', tanggal_lahir: r.birthDate || '',
+        jenis_kelamin: r.gender || '', nama_wali: r.guardianName || '', whatsapp: r.whatsapp || '', alamat: r.address || '',
+        catatan_daftar: r.notes || '', status: r.status || '', catatan_panitia: r.adminNote || '', berkas: Object.keys(r.files || {}).join(' '),
+      }));
+    }
+
+    function downloadParticipants(programId, format) {
+      const rows = participantRows(programId);
+      if (!rows.length) { showToast('Belum ada data. Coba "Muat Data dari Cloud".'); return; }
+      const keys = Object.keys(rows[0]);
+      const body = format === 'json'
+        ? JSON.stringify({ sumber: 'yayasan-ar-rasyid', versi: 1, diunduh: new Date().toISOString(), peserta: rows }, null, 2)
+        : '\uFEFF' + [keys, ...rows.map((r) => keys.map((k) => r[k]))].map((line) => line.map(csvSafeCell).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([body], { type: format === 'json' ? 'application/json' : 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `peserta-${programId || 'semua'}-${new Date().toISOString().slice(0, 10)}.${format}`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function printAllCards(programId) {
+      const list = registrations.filter((r) => !programId || r.programId === programId);
+      const root = document.getElementById('print-root');
+      if (!root || !list.length) { showToast('Belum ada data untuk dicetak.'); return; }
+      root.innerHTML = list.map((r) => `<div style="break-after:page">${buildRegistrationCardHtml(r)}</div>`).join('');
+      setTimeout(() => window.print(), 200);
+    }
+
+    /* ===== Unduh ZIP berikut berkas & daftar email operator ===== */
+    function storagePathOf(url) {
+      const m = String(url).match(/\/storage\/v1\/object\/(?:public\/|sign\/)?berkas-pendaftaran\/([^?]+)/);
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+
+    async function fetchRegFile(url) {
+      const path = storagePathOf(url);
+      if (path) {
+        const { data, error } = await supabaseClient.storage.from('berkas-pendaftaran').download(path);
+        if (error) throw error;
+        return data;
+      }
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.blob();
+    }
+
+    async function openRegFile(event, url) {
+      if (!storagePathOf(url) || !supabaseClient) return;
+      event.preventDefault();
+      const win = window.open('', '_blank');
+      const { data, error } = await supabaseClient.storage.from('berkas-pendaftaran').createSignedUrl(storagePathOf(url), 300);
+      if (error) { if (win) win.close(); showToast('Berkas tidak bisa dibuka. Login dulu lewat "Muat Data dari Cloud".'); return; }
+      if (win) win.location.href = data.signedUrl;
+    }
+
+    function loadZipLibrary() {
+      if (window.JSZip) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Pustaka ZIP gagal dimuat, cek internet.'));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function downloadParticipantsZip(programId) {
+      const list = registrations.filter((r) => !programId || r.programId === programId);
+      if (!list.length) { showToast('Belum ada data. Coba "Muat Data dari Cloud".'); return; }
+      const needsLogin = list.some((r) => Object.values(r.files || {}).some((f) => storagePathOf(f.dataUrl)));
+      if (needsLogin) {
+        if (!supabaseClient) { showToast('Supabase belum tersambung.'); return; }
+        const { data } = await supabaseClient.auth.getSession();
+        if (!data?.session) { ui.afterLogin = () => downloadParticipantsZip(programId); await promptCloudLogin(); return; }
+      }
+      try {
+        showToast('Menyiapkan ZIP, mohon tunggu...');
+        await loadZipLibrary();
+        const zip = new JSZip();
+        const clean = (v) => String(v || '').replace(/[^\p{L}\p{N} _.-]+/gu, '_').slice(0, 80);
+        const rows = participantRows(programId);
+        const keys = Object.keys(rows[0]);
+        zip.file('data-peserta.csv', '\uFEFF' + [keys, ...rows.map((r) => keys.map((k) => r[k]))].map((line) => line.map(csvSafeCell).join(',')).join('\r\n'));
+        zip.file('data-peserta.json', JSON.stringify({ sumber: 'yayasan-ar-rasyid', versi: 1, peserta: rows }, null, 2));
+        const failed = [];
+        for (const r of list) {
+          for (const [key, f] of Object.entries(r.files || {})) {
+            if (!f?.dataUrl) continue;
+            const ext = clean((String(f.name || '').split('.').pop() || 'bin'));
+            try { zip.file(`berkas/${clean(r.id + '_' + r.fullName)}/${clean(key)}.${ext}`, await fetchRegFile(f.dataUrl)); }
+            catch (err) { failed.push(`${r.id} ${key}: ${err.message}`); }
+          }
+        }
+        if (failed.length) zip.file('GAGAL-DIUNDUH.txt', failed.join('\r\n'));
+        const url = URL.createObjectURL(await zip.generateAsync({ type: 'blob' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = `peserta-${programId || 'semua'}-${new Date().toISOString().slice(0, 10)}.zip`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast(failed.length ? `ZIP selesai, ${failed.length} berkas gagal (lihat GAGAL-DIUNDUH.txt).` : 'ZIP selesai diunduh.');
+      } catch (err) { showToast('Gagal membuat ZIP: ' + err.message); }
+    }
+
+    function operatorPanel() {
+      const list = (ui.operators || []).map((o) => `<div class="flex justify-between items-center gap-2"><span>${esc(o.email)}</span><button type="button" onclick="removeOperator(decodeURIComponent('${encodeURIComponent(o.email).replace(/'/g, '%27')}'))" class="px-2 py-1 rounded border bg-rose-50 text-rose-700 font-bold">Hapus</button></div>`).join('');
+      return `<div class="border-t pt-3 space-y-2"><div class="font-bold text-sm">Email Operator (diatur admin)</div>
+        <div class="flex flex-wrap gap-2"><input id="operator-email" type="email" placeholder="email operator" class="flex-1 min-w-[180px] border rounded-lg px-2 py-1.5">
+        <button type="button" onclick="addOperator()" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">Tambah</button>
+        <button type="button" onclick="loadOperators()" class="px-3 py-1.5 rounded-lg border font-bold">Tampilkan daftar</button></div>${list}</div>`;
+    }
+
+    async function withCloudSession(action) {
+      if (!supabaseClient) { showToast('Supabase belum tersambung.'); return; }
+      const { data } = await supabaseClient.auth.getSession();
+      if (!data?.session) { ui.afterLogin = action; await promptCloudLogin(); return; }
+      await action();
+    }
+
+    async function loadOperators() {
+      await withCloudSession(async () => {
+        const { data, error } = await supabaseClient.from('operator_pendaftar').select('email').order('email');
+        if (error) { showToast('Gagal memuat operator: ' + error.message); return; }
+        ui.operators = data; render();
+        if (!data.length) showToast('Daftar kosong, atau akun ini bukan super admin.');
+      });
+    }
+
+    async function addOperator() {
+      const email = (document.getElementById('operator-email')?.value || '').trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(email)) { showToast('Isi email yang benar.'); return; }
+      await withCloudSession(async () => {
+        const { error } = await supabaseClient.from('operator_pendaftar').insert({ email });
+        if (error) { showToast('Gagal menambah (hanya super admin): ' + error.message); return; }
+        await loadOperators();
+      });
+    }
+
+    async function removeOperator(email) {
+      await withCloudSession(async () => {
+        const { data, error } = await supabaseClient.from('operator_pendaftar').delete().eq('email', email).select();
+        if (error || !data.length) { showToast('Gagal menghapus (hanya super admin).'); return; }
+        await loadOperators();
+      });
+    }
+
     function csvSafeCell(v) { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }
     function exportRegistrationsCsv() {
       const headers = ['No. Daftar', 'Program', 'Nama', 'Wali', 'WhatsApp', 'Alamat', 'Status'];
