@@ -2073,12 +2073,11 @@ render();
       const portalBtn = (path, kind) => `<button type="button" onclick="makeMenuPortal(${path},'${kind}')" class="px-2 py-1 rounded border bg-white font-bold">+ Portal ${kind}</button>`;
       const rows = (m.children || []).map((c, j) => {
         const ref = `siteConfig.menus[${i}].children[${j}]`;
-        const opt = (v, t) => `<option value="${v}" ${c.type === v ? 'selected' : ''}>${t}</option>`;
+        
         return `<div class="ml-6 p-2 rounded-lg border border-dashed flex flex-wrap gap-1.5 items-center">
           <input type="checkbox" ${c.visible !== false ? 'checked' : ''} onchange="${ref}.visible=this.checked; markDirty(false);" />
           <input value="${esc(c.label)}" oninput="${ref}.label=this.value; markDirty(false);" class="w-32 border rounded px-2 py-1 bg-white" />
-          <select onchange="${ref}.type=this.value; markDirty(false);" class="border rounded px-1.5 py-1 bg-white">${opt('section', 'Section')}${opt('program', 'Program')}${opt('url', 'URL')}</select>
-          <input value="${esc(c.target)}" oninput="${ref}.target=this.value; markDirty(false);" class="flex-1 min-w-[90px] border rounded px-2 py-1 bg-white" />
+          ${menuTargetFields(ref, c)}
           <button type="button" onclick="moveItem(siteConfig.menus[${i}].children,${j},-1); render();" class="w-6 h-6 rounded bg-white border">↑</button>
           <button type="button" onclick="siteConfig.menus[${i}].children.splice(${j},1); markDirty(false); render();" class="w-6 h-6 rounded bg-rose-50 text-rose-700 border">×</button>
           ${portalBtn(`${i},${j}`, 'Cabang')}
@@ -2114,9 +2113,77 @@ render();
       return subs.length ? `<div class="bg-white rounded-2xl border p-3 mb-4"><div class="font-bold text-sm px-3">Cabang & Sub Layanan</div>${subs.map(subMenuButton).join('')}</div>` : '';
     }
 
+    /* ===== Tambahan: Halaman Tujuan & Halaman Baru ===== */
+    function menuTargetFields(ref, item) {
+      const cls = 'class="border rounded px-1.5 py-1 bg-white"';
+      const options = (list, value) => list.map(([v, t]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(t)}</option>`).join('');
+      const type = `<select ${cls} onchange="changeMenuType(${ref}, this.value)">${options([['section', 'Section'], ['page', 'Halaman'], ['program', 'Program'], ['url', 'URL']], item.type)}</select>`;
+      if (item.type === 'url') return `${type}<input value="${esc(item.target)}" oninput="${ref}.target=this.value; markDirty(false);" placeholder="https://" class="flex-1 min-w-[90px] border rounded px-2 py-1 bg-white" />`;
+      return `${type}<select ${cls} title="Halaman yang dituju" onchange="${ref}.target=this.value; markDirty(false);">${options(menuTargets(item.type), String(item.target).split(':')[0])}</select>${item.type === 'page' ? `<button type="button" onclick="createPage(${ref})" class="px-2 py-1 rounded border bg-white font-bold">+ Halaman Baru</button>` : ''}`;
+    }
+
+    function menuTargets(type) {
+      if (type === 'page') return (siteConfig.pages || []).map((p) => [p.id, p.title]);
+      if (type === 'program') return (siteConfig.programs || []).map((p) => [p.id, p.name]);
+      return [['hero', 'Beranda / Hero'], ['indeks', 'Indeks & Capaian'], ['editorial', 'Editorial'], ['news-hub', 'Berita & Informasi'], ['programs', 'Layanan & Program'], ['kamus-video', 'Video'], ['edukasi', 'Artikel & Edukasi'], ['kontributor', 'Kontributor'], ['ekosistem', 'Ekosistem'], ['about', 'Profil'], ['contact', 'Kontak']];
+    }
+
+    function changeMenuType(item, type) {
+      item.type = type;
+      item.target = type === 'url' ? '' : (menuTargets(type)[0]?.[0] || '');
+      markDirty(false); render();
+    }
+
+    function createPage(item) {
+      const page = { id: 'hal-' + Date.now().toString(36), title: item?.label || 'Halaman Baru', content: '', imageUrl: '' };
+      (siteConfig.pages = siteConfig.pages || []).push(page);
+      if (item) { item.type = 'page'; item.target = page.id; }
+      markDirty(false); render();
+    }
+
+    function pageManager() {
+      const rows = (siteConfig.pages || []).map((p, i) => `<details class="border rounded-lg p-2 bg-slate-50"><summary class="font-bold cursor-pointer">${esc(p.title)}</summary>
+        <div class="space-y-2 pt-2">
+          <input value="${esc(p.title)}" oninput="siteConfig.pages[${i}].title=this.value; markDirty(false);" placeholder="Judul halaman" class="w-full border rounded px-2 py-1 bg-white" />
+          <textarea rows="6" oninput="siteConfig.pages[${i}].content=this.value; markDirty(false);" placeholder="Isi halaman" class="w-full border rounded px-2 py-1 bg-white">${esc(p.content)}</textarea>
+          <input value="${esc(p.imageUrl)}" oninput="siteConfig.pages[${i}].imageUrl=this.value; markDirty(false);" placeholder="URL gambar (opsional)" class="w-full border rounded px-2 py-1 bg-white" />
+          <input type="file" accept="image/*" onchange="uploadPageImage(${i}, this.files[0])" />
+          <button type="button" onclick="if(confirm('Hapus halaman ini?')){siteConfig.pages.splice(${i},1); markDirty(false); render();}" class="px-2 py-1 rounded border bg-rose-50 text-rose-700">Hapus halaman</button>
+        </div></details>`).join('');
+      return `<div class="border-t pt-3 space-y-2"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">Halaman Buatan</h3><button type="button" onclick="createPage()" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Buat Halaman</button></div>${rows}</div>`;
+    }
+
+    function uploadPageImage(i, file) {
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1200 / img.width), c = document.createElement('canvas');
+        c.width = img.width * k; c.height = img.height * k;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        siteConfig.pages[i].imageUrl = c.toDataURL('image/jpeg', 0.8);
+        URL.revokeObjectURL(img.src);
+        markDirty(false); render();
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function openCustomPage(id) {
+      ui.activePageId = id; ui.view = 'page'; ui.mobileMenuOpen = false;
+      render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCustomPage() {
+      const p = (siteConfig.pages || []).find((x) => x.id === ui.activePageId);
+      return `<article class="site-container px-4 sm:px-6 lg:px-8 py-8 space-y-4">
+        <button type="button" onclick="goHome()" class="font-bold text-sm">← Kembali ke Beranda</button>
+        ${p ? `<h1 class="text-3xl font-extrabold">${esc(p.title)}</h1>${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="w-full rounded-2xl">` : ''}<div style="white-space:pre-line">${esc(p.content)}</div>` : '<p>Halaman tidak ditemukan.</p>'}
+      </article>`;
+    }
+
     function executeMenuAction(type, target, newTab = false) {
       ui.mobileMenuOpen = false;
       if (type === 'section') goHome(target);
+      else if (type === 'page') openCustomPage(target);
       else if (type === 'program') {
         const parts = String(target).split(':');
         openProgramPortal(parts[0], parts[1] || 'profil');
@@ -4708,11 +4775,10 @@ render();
               <div class="p-2 rounded-lg bg-slate-50 border flex flex-wrap gap-1.5 items-center">
                 <input type="checkbox" ${m.visible !== false ? 'checked' : ''} onchange="siteConfig.menus[${i}].visible=this.checked; markDirty(false);" />
                 <input value="${esc(m.label)}" oninput="siteConfig.menus[${i}].label=this.value; markDirty(false);" class="w-24 border rounded px-2 py-1 font-bold bg-white" />
-                <select onchange="siteConfig.menus[${i}].type=this.value; markDirty(false);" class="border rounded px-1.5 py-1 bg-white"><option value="section" ${m.type === 'section' ? 'selected' : ''}>Section</option><option value="program" ${m.type === 'program' ? 'selected' : ''}>Program</option><option value="url" ${m.type === 'url' ? 'selected' : ''}>URL</option></select>
-                <input value="${esc(m.target)}" oninput="siteConfig.menus[${i}].target=this.value; markDirty(false);" class="flex-1 min-w-[90px] border rounded px-2 py-1 font-mono bg-white text-[10px]" />
+                ${menuTargetFields(`siteConfig.menus[${i}]`, m)}
                 <button type="button" onclick="moveItem(siteConfig.menus,${i},-1)" class="w-6 h-6 rounded bg-white border">↑</button>
                 <button type="button" onclick="siteConfig.menus.splice(${i},1); markDirty(false); render();" class="w-6 h-6 rounded bg-rose-50 text-rose-700 border">×</button>
-              </div>${subMenuEditor(m, i)}`).join('')}</div>
+              </div>${subMenuEditor(m, i)}`).join('')}${pageManager()}</div>
           </div>
 
           <div class="bg-white rounded-2xl border p-5 space-y-3">
@@ -5284,6 +5350,8 @@ render();
         appEl.innerHTML = renderAdminDashboard();
       } else if (siteConfig.maintenance?.enabled && !ui.adminLoggedIn) {
         appEl.innerHTML = renderMaintenanceScreen();
+      } else if (ui.view === 'page') {
+        appEl.innerHTML = `${renderHeader()}<main id="main-content" class="flex-1">${renderCustomPage()}</main>${renderFooter()}`;
       } else if (ui.view === 'program') {
         appEl.innerHTML = `${renderHeader()}<main id="main-content" class="flex-1">${renderProgramPortal()}</main>${renderFooter()}`;
       } else {
