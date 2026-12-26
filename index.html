@@ -2187,24 +2187,28 @@ render();
 
     function pageCards(p) {
       if (!(p.items || []).length) return '';
-      return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start" style="white-space:normal">${p.items.map((it) => {
-        const text = String(it.text || '').replace(/\s+/g, ' ').trim();
-        return `<details class="bg-white text-slate-800 border rounded-2xl overflow-hidden" ontoggle="this.style.gridColumn = this.open ? '1 / -1' : ''">
-          <summary class="flex gap-3 items-center p-3 cursor-pointer" style="list-style:none">
-            ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="" class="w-16 h-16 object-cover rounded-xl shrink-0">` : ''}
-            <span class="block min-w-0">
-              <span class="block font-bold text-sm">${esc(it.title)}</span>
-              <span class="block text-xs text-slate-500">${esc([it.category, it.date].filter(Boolean).join(' • '))}</span>
-              <span class="block text-xs">${esc(text.length > 60 ? text.slice(0, 60) + '…' : text)}</span>
-              <span class="block text-xs font-bold underline">Buka / tutup</span>
-            </span>
-          </summary>
-          <div class="p-4 pt-0 space-y-3">
-            ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="" class="w-full rounded-xl">` : ''}
-            <p class="text-base" style="white-space:pre-line">${esc(it.text)}</p>
-          </div>
-        </details>`;
+      return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start" style="white-space:normal">${p.items.map((it) => {
+        const text = String(it.text || '').trim();
+        const short = text.length > 100 ? text.slice(0, 100).replace(/\s+/g, ' ') + '…' : text;
+        return `<article class="bg-white text-slate-800 border rounded-2xl overflow-hidden cursor-pointer" onclick="togglePageCard(this)">
+          ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="" class="w-full h-44 object-cover">` : ''}
+          <div class="p-4 space-y-1">
+            <div class="text-xs text-slate-500">${esc([it.category, it.date].filter(Boolean).join(' • '))}</div>
+            <h3 class="font-bold">${esc(it.title)}</h3>
+            <p class="text-sm card-short">${esc(short)}</p>
+            <p class="text-base card-full" style="display:none;white-space:pre-line">${esc(text)}</p>
+            <button type="button" class="text-xs font-bold underline">Baca / tutup</button>
+          </div></article>`;
       }).join('')}</div>`;
+    }
+
+    function togglePageCard(card) {
+      const open = card.classList.toggle('is-open');
+      card.style.gridColumn = open ? '1 / -1' : '';
+      card.querySelector('.card-short').style.display = open ? 'none' : '';
+      card.querySelector('.card-full').style.display = open ? '' : 'none';
+      const img = card.querySelector('img');
+      if (img) { img.style.height = open ? 'auto' : ''; }
     }
 
     function uploadPageImage(i, file, j) {
@@ -2423,6 +2427,22 @@ render();
               </button>`).join('')}
           </div>
         </div>`, 'max-w-xl');
+    }
+
+    function openNewsReader(newsId) {
+      const n = (siteConfig.news || []).find((x) => String(x.id) === String(newsId));
+      if (!n) { showToast('Berita tidak ditemukan.'); return; }
+      openModal(`<div class="bg-white rounded-2xl overflow-hidden">
+        <div class="flex items-center justify-between gap-3 p-4 border-b">
+          <div class="text-xs font-bold text-slate-500">${esc([n.category, n.date ? formatDateIndo(n.date, true) : ''].filter(Boolean).join(' • '))}</div>
+          <button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-lg border font-bold text-sm">Tutup</button>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${esc(n.title)}</h2>
+          ${n.imageUrl ? `<img src="${esc(n.imageUrl)}" alt="" class="w-full rounded-xl">` : ''}
+          <div class="text-sm leading-relaxed text-slate-700" style="white-space:pre-line">${esc(n.content || n.excerpt || '')}</div>
+        </div>
+      </div>`);
     }
 
     function openInfoDocModal(docId) {
