@@ -7,7 +7,11 @@
   <meta id="meta-description" name="description" content="Portal resmi terpadu Yayasan Ar Rasyid Cirebon bergaya kelembagaan modern: berita, layanan unggulan, TPQ, MDTU/Diniyah, dakwah, sosial, e-Raport, dan administrasi online." />
   <meta id="meta-og-title" property="og:title" content="Yayasan Ar Rasyid Cirebon — Portal Resmi" />
   <meta id="meta-og-description" property="og:description" content="Portal resmi terpadu Yayasan Ar Rasyid Cirebon: berita, layanan unggulan, TPQ, MDTU/Diniyah, dakwah, sosial, e-Raport, dan administrasi online." />
-  <meta id="meta-og-image" property="og:image" content="" />
+  <meta id="meta-og-image" property="og:image" content="https://gllnjbcikqwnaonjhqzr.supabase.co/storage/v1/object/public/musik/preview.jpg" />
+  <meta property="og:url" content="https://arrasyidcirebon-create.github.io/center/" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:type" content="website" />
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a5c36'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23f5c451' font-size='28' font-weight='700'%3E%D8%A3%D8%B1%3C/text%3E%3C/svg%3E" />
 
@@ -951,6 +955,29 @@
       render(); showToast(result.message);
     }
 
+    /* ===== Gambar pratinjau link (WA) otomatis dari banner pertama ===== */
+    let lastPreviewSource = '';
+    async function updateSharePreview() {
+      const banner = (siteConfig.banners || []).find((b) => b && b.visible !== false && b.imageUrl);
+      if (!banner || banner.imageUrl === lastPreviewSource || !supabaseClient?.storage) return;
+      try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('gambar tidak bisa dibaca')); img.src = banner.imageUrl; });
+        const c = document.createElement('canvas');
+        c.width = 1200; c.height = 630;
+        const g = c.getContext('2d');
+        g.fillStyle = '#08382d'; g.fillRect(0, 0, 1200, 630);
+        const k = Math.min(1200 / img.width, 630 / img.height);
+        g.drawImage(img, (1200 - img.width * k) / 2, (630 - img.height * k) / 2, img.width * k, img.height * k);
+        const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.8));
+        const { error } = await supabaseClient.storage.from('musik').upload('preview.jpg', blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '300' });
+        if (error) throw error;
+        lastPreviewSource = banner.imageUrl;
+        showToast('Gambar pratinjau link WA diperbarui dari banner.');
+      } catch (err) { showToast('Pratinjau WA belum diperbarui: ' + err.message); }
+    }
+
     async function saveConfigToSupabase() {
       if (ui.view === 'operator') return saveOperatorContent();
       const ts = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -982,6 +1009,7 @@
           cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           if (error) throw error;
           adminBase = takeContentSnapshot();
+          updateSharePreview();
           cloudState.lastRemoteUpdatedAt = nowIso;
           cloudState.lastSync = ts;
           cloudState.status = 'connected';
