@@ -2106,6 +2106,23 @@ render();
       ta.remove();
     }
 
+    /* ===== Gambar tajam untuk layar PC: ke Storage bila sudah login cloud ===== */
+    async function sharpImage(file) {
+      try {
+        const { data } = supabaseClient?.auth ? await supabaseClient.auth.getSession() : { data: null };
+        if (data?.session) {
+          const sharp = await compressImageToDataUrl(file, 2560, 0.92);
+          if (!sharp) return '';
+          const blob = await (await fetch(sharp)).blob();
+          const path = `gambar/${Date.now()}.jpg`;
+          const { error } = await supabaseClient.storage.from('musik').upload(path, blob, { contentType: 'image/jpeg' });
+          if (error) throw error;
+          return supabaseClient.storage.from('musik').getPublicUrl(path).data.publicUrl;
+        }
+      } catch (err) { console.warn('Unggah gambar ke Storage gagal:', err); }
+      return compressImageToDataUrl(file, 1920, 0.86);
+    }
+
     function compressImageToDataUrl(file, maxW = 900, quality = 0.72, type = 'image/jpeg') {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -4583,13 +4600,13 @@ render();
 
     async function uploadBrandLogo(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 320, 0.85, 'image/png'); if (!url) { showToast('Gagal memproses logo.', 'error'); return; } siteConfig.brand.logoUrl = url; markDirty(false); render(); showToast('Logo berhasil diunggah.'); }
     async function uploadBrandFavicon(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 96, 0.85); if (!url) { showToast('Gagal memproses favicon.', 'error'); return; } siteConfig.brand.faviconUrl = url; markDirty(false); render(); showToast('Favicon berhasil diperbarui.'); }
-    async function uploadGlobalBgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 1280, 0.68); if (!url) { showToast('Gagal memproses gambar.', 'error'); return; } siteConfig.background.imageUrl = url; siteConfig.background.mode = 'image'; markDirty(true); render(); showToast('Foto background menyeluruh diterapkan.'); }
-    async function uploadHeroBgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 1280, 0.7); if (!url) { showToast('Gagal memproses foto hero.', 'error'); return; } siteConfig.heroServices.bgImageUrl = url; markDirty(true); render(); showToast('Foto latar hero diperbarui.'); }
+    async function uploadGlobalBgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await sharpImage(f); if (!url) { showToast('Gagal memproses gambar.', 'error'); return; } siteConfig.background.imageUrl = url; siteConfig.background.mode = 'image'; markDirty(true); render(); showToast('Foto background menyeluruh diterapkan.'); }
+    async function uploadHeroBgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await sharpImage(f); if (!url) { showToast('Gagal memproses foto hero.', 'error'); return; } siteConfig.heroServices.bgImageUrl = url; markDirty(true); render(); showToast('Foto latar hero diperbarui.'); }
     async function uploadOgImage(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; const url = await compressImageToDataUrl(f, 1200, 0.72); if (!url) { showToast('Gagal memproses gambar OG.', 'error'); return; } siteConfig.seo.ogImageUrl = url; markDirty(false); render(); showToast('Gambar OG preview disimpan.'); }
 
     async function applyBannerImageFile(file, targetIdx = null) {
       if (!validateImageFile(file)) return;
-      const dataUrl = await compressImageToDataUrl(file, 1280, 0.74);
+      const dataUrl = await sharpImage(file);
       if (!dataUrl) { showToast('Gagal membaca file gambar banner.', 'error'); return; }
       if (!Array.isArray(siteConfig.banners)) siteConfig.banners = [];
       if (targetIdx !== null && siteConfig.banners[targetIdx]) {
