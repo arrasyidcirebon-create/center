@@ -958,8 +958,10 @@
     /* ===== Gambar pratinjau link (WA) otomatis dari banner pertama ===== */
     let lastPreviewSource = '';
     async function updateSharePreview() {
-      const banner = (siteConfig.banners || []).find((b) => b && b.visible !== false && b.imageUrl);
-      if (!banner || banner.imageUrl === lastPreviewSource || !supabaseClient?.storage) return;
+      const heroImage = siteConfig.heroServices?.bgImageUrl;
+      const banner = (siteConfig.banners || []).find((b) => b && b.visible !== false && b.imageUrl) || (heroImage ? { imageUrl: heroImage } : null);
+      if (!banner) { showToast('Pratinjau WA: belum ada gambar banner atau latar hero.'); return; }
+      if (banner.imageUrl === lastPreviewSource || !supabaseClient?.storage) return;
       try {
         const img = new Image();
         img.crossOrigin = 'anonymous';
