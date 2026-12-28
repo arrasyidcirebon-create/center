@@ -3293,11 +3293,30 @@ render();
     }
 
     /** 6. Kamus Keagamaan & Galeri Video (ala kemenag.go.id) */
+    /* ===== Album kegiatan (tautan TeraBox / penyimpanan lain) ===== */
+    function renderAlbumLinks() {
+      const list = (siteConfig.albums || []).filter((a) => /^https:\/\//i.test(String(a.url || '').trim()));
+      if (!list.length) return '';
+      return `<div class="space-y-3"><h2 class="text-xl font-extrabold">Album Kegiatan</h2><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">${list.map((a) => `<a href="${esc(a.url.trim())}" target="_blank" rel="noopener noreferrer" class="bg-white text-slate-800 border rounded-2xl p-4 flex items-center gap-3 hover:shadow-lg transition">
+        ${icon('image', 'w-8 h-8 shrink-0')}<span><span class="block font-bold text-sm">${esc(a.title || 'Kegiatan')}</span><span class="block text-xs font-bold underline">Lihat Album Lengkap →</span></span></a>`).join('')}</div></div>`;
+    }
+
+    function albumEditor() {
+      if (ui.view === 'operator') return '';
+      const rows = (siteConfig.albums || []).map((a, i) => `<div class="flex flex-wrap gap-2">
+        <input value="${esc(a.title)}" oninput="siteConfig.albums[${i}].title=this.value; markDirty(false);" placeholder="Nama kegiatan" class="w-52 border rounded-lg px-2 py-1.5">
+        <input value="${esc(a.url)}" oninput="siteConfig.albums[${i}].url=this.value; markDirty(false);" placeholder="https:// tautan album TeraBox" class="flex-1 min-w-[200px] border rounded-lg px-2 py-1.5">
+        <button type="button" onclick="siteConfig.albums.splice(${i},1); markDirty(false); render();" class="px-3 rounded-lg border bg-rose-50 text-rose-700 font-bold">Hapus</button></div>`).join('');
+      return `<div class="bg-white rounded-2xl border p-5 space-y-2 mb-5 text-xs"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">Album Kegiatan</h3>
+        <button type="button" onclick="(siteConfig.albums = siteConfig.albums || []).push({title:'',url:''}); markDirty(false); render();" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">+ Tambah Album</button></div>${rows}</div>`;
+    }
+
     function renderKamusAndVideoSection() {
       const vids = siteConfig.videos || DEFAULT_SITE_CONFIG.videos;
       return `
       <section data-vt="kamusVideo" id="sec-kamus-video" class="kmg-section-bg border-y border-slate-200/80 py-12">
         <div class="site-container px-4 sm:px-6 lg:px-8 space-y-10">
+          ${renderAlbumLinks()}
           <!-- Kamus Keagamaan -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-5 sm:p-6">
             <div class="lg:col-span-4 space-y-2">
@@ -5341,7 +5360,7 @@ render();
           </div>
         </div>`;
       } else if (sub === 'kamus') {
-        content = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        content = `${albumEditor()}<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white rounded-2xl border p-5 space-y-3">
             <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Kamus Keagamaan (${siteConfig.kamusItems.length})</h3><button type="button" onclick="siteConfig.kamusItems.unshift({term:'Istilah Baru',def:'Pengertian singkat...'}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
             <div class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">${siteConfig.kamusItems.map((k, i) => `
