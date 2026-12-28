@@ -2515,6 +2515,7 @@ render();
         window.open(`https://wa.me/${wa}?text=${encodeURIComponent(siteConfig.floatingWa?.message || '')}`, '_blank', 'noopener,noreferrer');
         return;
       }
+      if (t.startsWith('page:')) { openPageMenu(t.slice(5)); return; }
       if (t.startsWith('app:')) { launchProgramApp(t.slice(4)); return; }
       if (t.startsWith('section:')) { goHome(t.slice(8)); return; }
       if (t.startsWith('program:')) { executeMenuAction('program', t.slice(8)); return; }
@@ -3637,6 +3638,77 @@ render();
       </div>`;
     }
 
+    /* ===== Pilihan tujuan otomatis & kartu pengumuman pendaftaran ===== */
+    function targetSelect(it, i) {
+      const groups = [
+        ['Portal program', (siteConfig.programs || []).map((p) => [`program:${p.id}`, p.name])],
+        ['Langsung daftar', (siteConfig.programs || []).map((p) => [`program:${p.id}:daftar`, 'Daftar ' + p.name])],
+        ['Aplikasi', (siteConfig.programs || []).flatMap((p) => (p.apps || []).map((a) => [`app:${a.id}`, `${a.name || a.title || a.id} (${p.shortName || p.name})`]))],
+        ['Bagian beranda', menuTargets('section').map(([v, t]) => [`section:${v}`, t])],
+        ['Halaman buatan', (siteConfig.pages || []).map((p) => [`page:${p.id}`, p.title])],
+        ['Lainnya', [['wa:center', 'WhatsApp Center']]],
+      ];
+      const value = String(it.target || '');
+      const known = groups.some(([, list]) => list.some(([v]) => v === value));
+      return `<select class="w-48 border rounded px-1.5 py-1 bg-white" title="Tujuan" onchange="setServiceTarget(${i}, this.value)">
+        ${known ? '' : `<option value="${esc(value)}" selected>${esc(value || '— pilih tujuan —')}</option>`}
+        ${groups.map(([label, list]) => `<optgroup label="${label}">${list.map(([v, t]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}
+        <option value="__url">Tautan lain (https://)…</option></select>`;
+    }
+
+    function setServiceTarget(i, value) {
+      const item = siteConfig.heroServices.items[i];
+      if (value === '__url') {
+        const url = (window.prompt('Alamat aplikasi atau situs (https://…)', 'https://') || '').trim();
+        if (!/^https:\/\/.+/i.test(url)) { render(); return; }
+        item.target = url; item.external = true;
+      } else { item.target = value; item.external = false; }
+      markDirty(false); render();
+    }
+
+    function renderPromoCard() {
+      const pr = siteConfig.promo;
+      if (!pr?.show || ui.promoClosed) return '';
+      return `<div style="position:relative;height:0;z-index:25"><div style="position:absolute;top:10px;left:0;right:0;padding:0 12px;pointer-events:none">
+        <div class="mx-auto flex items-center gap-2 bg-white text-slate-800 rounded-2xl shadow-2xl border-2 border-amber-400 p-2 pl-3" style="max-width:34rem;pointer-events:auto">
+          <button type="button" onclick="openPromoChooser()" class="flex-1 min-w-0 flex items-center gap-3 text-left">
+            <span class="min-w-0 flex-1"><span class="block font-extrabold text-sm text-[#0a5c36]">${esc(pr.title || 'Saatnya PPDB!')}</span><span class="block text-[11px] truncate">${esc(pr.text || 'Pilih program pendidikan')}</span></span>
+            <span class="shrink-0 px-3 py-1.5 rounded-lg bg-[#0a5c36] text-white text-xs font-bold">${esc(pr.button || 'Daftar')}</span></button>
+          <button type="button" onclick="ui.promoClosed=true; render();" aria-label="Tutup pengumuman" class="w-7 h-7 rounded-full bg-slate-100 font-bold text-xs shrink-0">✕</button>
+        </div></div></div>`;
+    }
+
+    function promoPrograms() {
+      const chosen = siteConfig.promo?.programs || [];
+      return (siteConfig.programs || []).filter((p) => p.visible !== false && (!chosen.length || chosen.includes(p.id)));
+    }
+
+    function openPromoChooser() {
+      openModal(`<div class="p-5 space-y-3">
+        <div class="flex justify-between items-start gap-3"><h3 class="font-extrabold text-base">${esc(siteConfig.promo?.title || 'Pilih Program')}</h3><button type="button" onclick="closeModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button></div>
+        <p class="text-xs text-slate-600">Pilih program yang akan didaftari.</p>
+        ${promoPrograms().map((p) => `<button type="button" data-id="${esc(p.id)}" onclick="closeModal(); openProgramPortal(this.dataset.id, '${p.regOpen === false ? 'profil' : 'daftar'}')" class="w-full flex justify-between items-center gap-3 border rounded-xl px-4 py-3 text-left text-sm font-bold hover:bg-emerald-50"><span>${esc(p.name)}</span><span>${p.regOpen === false ? 'Info' : '→'}</span></button>`).join('')}
+      </div>`, 'max-w-md');
+    }
+
+    function promoEditor() {
+      const pr = siteConfig.promo || {};
+      const init = '(siteConfig.promo = siteConfig.promo || {})';
+      const field = (key, label) => `<input value="${esc(pr[key] || '')}" oninput="${init}.${key}=this.value; markDirty(false);" placeholder="${label}" class="w-full border rounded-lg px-2 py-1.5">`;
+      return `<div class="border-2 border-amber-300 rounded-xl p-3 space-y-2 mb-3 text-xs">
+        <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${pr.show ? 'checked' : ''} onchange="${init}.show=this.checked; ui.promoClosed=false; markDirty(false); render();"> Tampilkan Kartu Pengumuman di atas banner</label>
+        ${field('title', 'Judul, mis. Saatnya PPDB Program Pendidikan')}${field('text', 'Keterangan singkat')}${field('button', 'Tulisan tombol, mis. Daftar')}
+        <div class="font-bold">Program yang ditawarkan (tidak ada yang dicentang = semua)</div>
+        <div class="flex flex-wrap gap-3">${(siteConfig.programs || []).map((p) => `<label class="flex items-center gap-1"><input type="checkbox" data-id="${esc(p.id)}" ${(pr.programs || []).includes(p.id) ? 'checked' : ''} onchange="togglePromoProgram(this.dataset.id, this.checked)"> ${esc(p.shortName || p.name)}</label>`).join('')}</div></div>`;
+    }
+
+    function togglePromoProgram(id, on) {
+      const pr = (siteConfig.promo = siteConfig.promo || {});
+      pr.programs = (pr.programs || []).filter((x) => x !== id);
+      if (on) pr.programs.push(id);
+      markDirty(false);
+    }
+
     function renderHomePage() {
       const renderers = {
         hero: renderHeroLayananSection,
@@ -3651,7 +3723,7 @@ render();
         about: renderAboutSection,
         contact: renderContactSection,
       };
-      return (siteConfig.sections || [])
+      return renderPromoCard() + (siteConfig.sections || [])
         .filter((s) => s.visible && (renderers[s.id] || String(s.id).startsWith('hal-')))
         .map((s) => renderers[s.id] ? renderers[s.id]() : renderPageSection(s.id))
         .join('');
@@ -5116,13 +5188,14 @@ render();
 
           <!-- C. Daftar Item Kartu Layanan Unggulan -->
           <div class="pt-2 border-t space-y-3">
+            ${promoEditor()}
             <div class="flex justify-between items-center"><h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-700">C. Daftar Item Layanan Unggulan (${(hs.items || []).length})</h4><button type="button" onclick="siteConfig.heroServices.items.push({code:'BARU',title:'Layanan Baru',icon:'star',color:'#0a5c36',target:'section:programs',external:false}); markDirty(false); render();" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${(hs.items || []).map((it, i) => `
             <div class="p-2.5 rounded-xl bg-slate-50 border flex flex-wrap gap-1.5 items-center">
               <button type="button" onclick="openIconPickerModal((ic)=>{siteConfig.heroServices.items[${i}].icon=ic; markDirty(false); render();})" class="w-8 h-8 rounded bg-white border flex items-center justify-center shrink-0" title="Pilih Ikon">${icon(it.icon || 'star', 'w-4 h-4 text-primary')}</button>
               <input value="${esc(it.code)}" oninput="siteConfig.heroServices.items[${i}].code=this.value; markDirty(false);" class="w-20 border rounded px-2 py-1 font-bold bg-white" placeholder="Kode" />
               <input value="${esc(it.title)}" oninput="siteConfig.heroServices.items[${i}].title=this.value; markDirty(false);" class="flex-1 min-w-[100px] border rounded px-2 py-1 bg-white" placeholder="Judul" />
-              <input value="${esc(it.target)}" oninput="siteConfig.heroServices.items[${i}].target=this.value; markDirty(false);" class="w-32 border rounded px-2 py-1 font-mono bg-white text-[10px]" placeholder="app:/program:/https://" />
+              ${targetSelect(it, i)}
               <input type="color" value="${esc(it.color || '#0a5c36')}" oninput="siteConfig.heroServices.items[${i}].color=this.value; markDirty(false);" class="w-7 h-7 border rounded cursor-pointer" />
               <button type="button" onclick="moveItem(siteConfig.heroServices.items,${i},-1)" class="w-7 h-7 rounded bg-white border">↑</button>
               <button type="button" onclick="siteConfig.heroServices.items.splice(${i},1); markDirty(false); render();" class="w-7 h-7 rounded bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center">${icon('trash-2', 'w-3.5 h-3.5')}</button>
