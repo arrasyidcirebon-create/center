@@ -3278,9 +3278,12 @@ render();
               const appCount = (siteConfig.programApps || []).filter((a) => a.programId === p.id && a.active).length;
               return `
               <div class="bg-white rounded-2xl border border-slate-200 hover:border-primary/50 hover:shadow-lg transition overflow-hidden flex flex-col">
-                <div style="aspect-ratio:8/3;background:${esc(p.accentColor || '#0a5c36')}">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" onerror="this.style.display='none'" class="w-full h-full object-cover" />` : ''}</div>
-                <div class="p-4 flex-1 flex flex-col gap-3">
-                  <h3 class="font-bold text-[15px] text-slate-900 leading-snug flex-1">${esc(p.name)}</h3>
+                <div class="flex items-center gap-3 px-3 py-3 text-white" style="min-height:120px;background:${p.imageUrl ? `linear-gradient(90deg, rgba(4,40,26,.85), rgba(4,40,26,.5) 60%, rgba(4,40,26,.15)), url('${esc(p.imageUrl)}') center/cover no-repeat` : `linear-gradient(135deg, ${esc(p.accentColor || '#0a5c36')}, #04321c)`}">
+                  <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 text-amber-300">${icon(p.icon || 'star', 'w-5 h-5')}</div>
+                  <div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-widest text-amber-300">${esc(p.shortName)}</div>
+                  <h3 class="font-extrabold text-[15px] leading-snug">${esc(p.name)}</h3></div>
+                </div>
+                <div class="p-4 flex-1 flex flex-col justify-end gap-3">
                   <div class="flex flex-col gap-2 pt-2 border-t border-slate-100">
                     <button type="button" onclick="openProgramPortal('${esc(p.id)}','profil')" class="w-full py-2 rounded-lg bg-primary hover:opacity-95 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
                       Buka Portal Program ${icon('arrow-right', 'w-3.5 h-3.5')}
