@@ -5289,7 +5289,7 @@ render();
       </div>`;
     }
 
-    async function uploadProgramPhoto(inp, pIdx) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f) || !siteConfig.programs[pIdx]) return; siteConfig.programs[pIdx].imageUrl = await compressImageToDataUrl(f, 800, 0.72); markDirty(false); render(); showToast('Foto program disimpan.'); }
+    async function uploadProgramPhoto(inp, pIdx) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f) || !siteConfig.programs[pIdx]) return; siteConfig.programs[pIdx].imageUrl = await sharpImage(f); markDirty(false); render(); showToast('Foto program disimpan.'); }
     async function uploadAboutPhoto(inp) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f)) return; siteConfig.about.imageUrl = await compressImageToDataUrl(f, 480, 0.78); markDirty(false); render(); showToast('Foto profil disimpan.'); }
     async function uploadVideoThumb(inp, vIdx) { const f = inp.files?.[0]; inp.value = ''; if (!validateImageFile(f) || !siteConfig.videos[vIdx]) return; siteConfig.videos[vIdx].thumbUrl = await compressImageToDataUrl(f, 640, 0.72); markDirty(false); render(); showToast('Thumbnail video disimpan.'); }
 
