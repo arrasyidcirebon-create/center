@@ -3278,19 +3278,9 @@ render();
               const appCount = (siteConfig.programApps || []).filter((a) => a.programId === p.id && a.active).length;
               return `
               <div class="bg-white rounded-2xl border border-slate-200 hover:border-primary/50 hover:shadow-lg transition overflow-hidden flex flex-col">
-                ${p.imageUrl ? `<div class="h-32 overflow-hidden bg-slate-100 relative"><img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" onerror="this.style.display='none'" class="w-full h-full object-cover" /><div class="absolute inset-x-0 bottom-0 h-1" style="background:${esc(p.accentColor || '#0a5c36')}"></div></div>` : `<div class="h-1.5" style="background:${esc(p.accentColor || '#0a5c36')}"></div>`}
-                <div class="p-5 flex-1 flex flex-col gap-3">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0 shadow-sm" style="background:${esc(p.accentColor || '#0a5c36')}">
-                      ${icon(p.icon || 'star', 'w-5 h-5')}
-                    </div>
-                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Pilar ${idx + 1}${ps.showAppCount !== false ? ` • ${appCount} App` : ''}</span>
-                  </div>
-                  <div>
-                    <div class="text-[10.5px] font-extrabold uppercase tracking-wide" style="color:${esc(p.accentColor || '#0a5c36')}">${esc(p.shortName)}</div>
-                    <h3 class="font-bold text-[15px] text-slate-900 mt-0.5 leading-snug">${esc(p.name)}</h3>
-                  </div>
-                  <p class="text-xs text-slate-600 leading-relaxed flex-1">${esc(p.shortDesc)}</p>
+                <div style="aspect-ratio:16/9;background:${esc(p.accentColor || '#0a5c36')}">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" onerror="this.style.display='none'" class="w-full h-full object-cover" />` : ''}</div>
+                <div class="p-4 flex-1 flex flex-col gap-3">
+                  <h3 class="font-bold text-[15px] text-slate-900 leading-snug flex-1">${esc(p.name)}</h3>
                   <div class="flex flex-col gap-2 pt-2 border-t border-slate-100">
                     <button type="button" onclick="openProgramPortal('${esc(p.id)}','profil')" class="w-full py-2 rounded-lg bg-primary hover:opacity-95 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
                       Buka Portal Program ${icon('arrow-right', 'w-3.5 h-3.5')}
@@ -3683,6 +3673,7 @@ render();
       else body = renderProgramTabAplikasi(p, apps);
 
       body = portalBranchLinks(p) + body;
+      if (ui.programTab === 'profil' && p.imageUrl) body = `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" class="w-full h-auto rounded-2xl mb-5 mx-auto" style="max-width:56rem" />` + body;
       return `
       <div data-vt="programPage" class="flex-1 pb-14">
         <section class="relative overflow-hidden text-white py-9 sm:py-11" style="background:linear-gradient(135deg, ${esc(p.accentColor || '#0a5c36')}, #04321c);">
