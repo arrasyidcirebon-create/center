@@ -980,6 +980,22 @@
       } catch (err) { showToast('Pratinjau WA belum diperbarui: ' + err.message); }
     }
 
+    /* ===== Jelaskan penyebab simpan ditolak ===== */
+    async function explainDenied(err) {
+      if (ui.view !== 'admin' || !supabaseClient?.auth) return;
+      const { data } = await supabaseClient.auth.getSession();
+      if (!data?.session) { await promptCloudLogin(); return; }
+      const email = data.session.user?.email || '(tanpa email)';
+      const { data: isAdmin, error } = await supabaseClient.rpc('is_admin');
+      if (!error && !isAdmin) {
+        window.alert(`Akun ${email} BUKAN super admin menurut Supabase. Login ulang dengan email admin, atau perbaiki fungsi is_admin di SQL Editor.`);
+        await supabaseClient.auth.signOut();
+        await promptCloudLogin();
+        return;
+      }
+      window.alert(`Ditolak untuk akun ${email}.\n${error ? 'Fungsi is_admin belum ada.' : 'Akun ini admin, tetapi aturan tulis site_settings belum ada.'}\nPesan: ${err?.message || err}`);
+    }
+
     async function saveConfigToSupabase() {
       if (ui.view === 'operator') return saveOperatorContent();
       const ts = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1022,7 +1038,7 @@
         } catch (err) {
           cloudState.latencyMs = Math.max(1, Math.round(performance.now() - t0));
           setCloudErrorState(err, 'Gagal simpan ke Supabase');
-          promptCloudLogin();
+          explainDenied(err);
           if (localCacheFailed) {
             return { ok: false, mode: 'local', message: `Gagal simpan (${ts}) • Memori lokal penuh & ${cloudState.detail}` };
           }
