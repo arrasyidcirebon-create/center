@@ -3673,11 +3673,11 @@ render();
       else body = renderProgramTabAplikasi(p, apps);
 
       body = portalBranchLinks(p) + body;
-      if (ui.programTab === 'profil' && p.imageUrl) body = `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" class="w-full h-auto rounded-2xl mb-5 mx-auto" style="max-width:56rem" />` + body;
+      
       return `
       <div data-vt="programPage" class="flex-1 pb-14">
-        <section class="relative overflow-hidden text-white py-9 sm:py-11" style="background:linear-gradient(135deg, ${esc(p.accentColor || '#0a5c36')}, #04321c);">
-          <div class="absolute inset-0 islamic-pattern opacity-60"></div>
+        <section class="relative overflow-hidden text-white ${p.imageUrl ? 'py-4' : 'py-9 sm:py-11'}" style="background:linear-gradient(135deg, ${esc(p.accentColor || '#0a5c36')}, #04321c);">
+          ${p.imageUrl ? `<div class="absolute inset-0" style="background:url('${esc(p.imageUrl)}') center/cover;filter:blur(24px) brightness(.5);transform:scale(1.15)"></div>` : '<div class="absolute inset-0 islamic-pattern opacity-60"></div>'}
           <div class="relative z-10 site-container px-4 sm:px-6 lg:px-8 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <button type="button" onclick="goHome('programs')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold">${icon('arrow-left', 'w-4 h-4')} Beranda</button>
@@ -3686,7 +3686,8 @@ render();
                   <button type="button" onclick="openProgramPortal('${esc(o.id)}','${esc(ui.programTab)}')" class="px-3 py-1 rounded-lg text-[11px] font-bold ${o.id === p.id ? 'bg-[#c99722] text-white' : 'bg-white/10 hover:bg-white/20 text-white'}">${esc(o.shortName)}</button>`).join('')}
               </div>
             </div>
-            <div class="flex items-center gap-4">
+            ${p.imageUrl ? `<h1 class="sr-only">${esc(p.name)}</h1><img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" class="block mx-auto rounded-2xl shadow-2xl" style="width:auto;height:auto;max-width:100%;max-height:max(300px, 62vh)" />` : ''}
+            <div class="${p.imageUrl ? 'hidden' : 'flex'} items-center gap-4">
               <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 text-amber-300">${icon(p.icon || 'star', 'w-7 h-7')}</div>
               <div>
                 <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Portal Program • ${esc(p.shortName)}</div>
