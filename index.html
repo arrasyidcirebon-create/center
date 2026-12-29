@@ -3599,11 +3599,7 @@ render();
       if (ui.view === 'admin' || !fw || !fw.enabled || !siteConfig.contact?.whatsapp) { box.innerHTML = ''; return; }
       const url = `https://wa.me/${cleanPhoneWa(siteConfig.contact.whatsapp)}?text=${encodeURIComponent(fw.message || '')}`;
       box.innerHTML = `<div class="flex flex-col items-end gap-2">
-        ${ui.waOpen ? `<div class="w-72 max-w-[85vw] bg-white text-slate-800 rounded-2xl shadow-2xl border overflow-hidden">
-          <div class="bg-[#0a5c36] text-white px-4 py-3 flex justify-between items-center text-sm font-bold"><span>WhatsApp Center</span><button type="button" onclick="ui.waOpen=false; renderFloatingWa();" aria-label="Sembunyikan">✕</button></div>
-          <div class="p-3 space-y-2 text-xs"><p>Assalamu’alaikum, tulis pesan Anda di bawah ini.</p>
-          <textarea id="wa-msg" rows="3" class="w-full border rounded-lg p-2" oninput="ui.waText=this.value">${esc(ui.waText ?? fw.message ?? '')}</textarea>
-          <button type="button" onclick="sendWaMessage()" class="w-full py-2 rounded-lg bg-[#0a5c36] text-white font-bold">Kirim via WhatsApp</button></div></div>` : ''}
+        ${ui.waOpen ? csChatPanel() : ''}
         ${ui.waOpen ? '' : `<button type="button" onclick="ui.waOpen=true; renderFloatingWa();" title="WhatsApp Center" aria-label="WhatsApp Center" class="pl-3 pr-2 py-2.5 rounded-l-full bg-[#0a5c36] text-white shadow-lg border-2 border-r-0 border-white" style="margin-right:-1.25rem">${icon('message-circle', 'w-5 h-5')}</button>`}</div>`;
       refreshIcons();
     }
@@ -3821,6 +3817,62 @@ render();
       field.dispatchEvent(new Event('change', { bubbles: true }));
       markDirty(false);
       showToast('Foto disisipkan. Simpan seperti biasa.');
+    }
+
+    /* ===== Chat CS: balasan otomatis, lalu diteruskan ke petugas lewat WhatsApp ===== */
+    function csFaq() {
+      return siteConfig.csFaq || [
+        { q: 'Cara daftar', a: 'Pilih program di beranda, buka tab Pendaftaran, isi formulirnya, lalu simpan Nomor Pendaftaran Anda.' },
+        { q: 'Cek status', a: 'Buka program yang didaftari, pilih tab Cek Status, lalu masukkan Nomor Pendaftaran.' },
+        { q: 'Biaya atau infaq', a: 'Rincian infaq ada di tab Profil pada tiap program. Untuk kepastian, lanjutkan ke petugas kami.' },
+      ];
+    }
+
+    function csChatPanel() {
+      const bubble = (m) => `<div class="flex ${m.me ? 'justify-end' : 'justify-start'}"><div class="px-3 py-2 rounded-2xl" style="max-width:85%;white-space:pre-line;background:${m.me ? '#d9fdd3' : '#ffffff'}">${esc(m.text)}</div></div>`;
+      const log = [{ me: false, text: 'Assalamu’alaikum. Ada yang bisa kami bantu? Pilih pertanyaan atau ketik di bawah.' }, ...(ui.chat || [])];
+      return `<div class="w-80 max-w-[88vw] bg-white text-slate-800 rounded-2xl shadow-2xl border overflow-hidden text-xs">
+        <div class="bg-[#0a5c36] text-white px-4 py-3 flex justify-between items-center"><span><b class="text-sm">Layanan CS</b><br><span class="opacity-80">Balasan otomatis • petugas via WhatsApp</span></span><button type="button" onclick="ui.waOpen=false; renderFloatingWa();" aria-label="Sembunyikan">✕</button></div>
+        <div id="cs-log" class="p-3 space-y-2" style="max-height:40vh;overflow-y:auto;background:#efeae2">${log.map(bubble).join('')}</div>
+        <div class="p-2 flex flex-wrap gap-1.5">${csFaq().map((f, i) => `<button type="button" onclick="csAsk(${i})" class="px-2.5 py-1 rounded-full border border-emerald-600 text-emerald-800 font-bold">${esc(f.q)}</button>`).join('')}</div>
+        <div class="p-2 flex gap-2 border-t"><input id="cs-input" placeholder="Tulis pesan…" class="flex-1 min-w-0 border rounded-full px-3 py-2" onkeydown="if(event.key==='Enter') csSend()"><button type="button" onclick="csSend()" class="px-3 rounded-full bg-[#0a5c36] text-white font-bold">Kirim</button></div>
+        <button type="button" onclick="csToWhatsApp()" class="w-full py-2.5 font-bold text-white" style="background:#128c4a">Lanjutkan ke Petugas (WhatsApp)</button></div>`;
+    }
+
+    function csRefresh() {
+      renderFloatingWa();
+      const log = document.getElementById('cs-log');
+      if (log) log.scrollTop = log.scrollHeight;
+    }
+
+    function csAsk(i) {
+      const item = csFaq()[i];
+      (ui.chat = ui.chat || []).push({ me: true, text: item.q }, { me: false, text: item.a });
+      csRefresh();
+    }
+
+    function csSend() {
+      const text = (document.getElementById('cs-input')?.value || '').trim();
+      if (!text) return;
+      const words = text.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
+      const hit = csFaq().find((f) => words.some((w) => f.q.toLowerCase().includes(w)));
+      (ui.chat = ui.chat || []).push({ me: true, text }, { me: false, text: hit ? hit.a : 'Pertanyaan ini perlu dijawab petugas. Tekan “Lanjutkan ke Petugas” di bawah.' });
+      csRefresh();
+      document.getElementById('cs-input')?.focus();
+    }
+
+    function csToWhatsApp() {
+      const mine = (ui.chat || []).filter((m) => m.me).map((m) => m.text);
+      const text = ['Assalamu’alaikum, saya ingin bertanya.', ...mine].join('\n');
+      window.open(`https://wa.me/${cleanPhoneWa(siteConfig.contact.whatsapp)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function csEditor() {
+      if (ui.view === 'operator') return '';
+      const init = '(siteConfig.csFaq = siteConfig.csFaq || csFaq())';
+      return `<div class="bg-white border rounded-2xl p-4 space-y-2 text-xs"><div class="flex justify-between items-center"><b class="text-sm">Jawaban Otomatis Chat CS</b><button type="button" onclick="${init}.push({q:'Pertanyaan baru',a:''}); markDirty(false); render();" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+        ${csFaq().map((f, i) => `<div class="space-y-1 border-t pt-2"><div class="flex gap-2"><input value="${esc(f.q)}" oninput="${init}[${i}].q=this.value; markDirty(false);" class="flex-1 border rounded px-2 py-1 font-bold"><button type="button" onclick="${init}.splice(${i},1); markDirty(false); render();" class="px-2 rounded border bg-rose-50 text-rose-700">Hapus</button></div>
+          <textarea rows="2" oninput="${init}[${i}].a=this.value; markDirty(false);" class="w-full border rounded px-2 py-1">${esc(f.a)}</textarea></div>`).join('')}</div>`;
     }
 
     function renderHomePage() {
@@ -5503,7 +5555,8 @@ render();
         { id: 'kontak', label: 'Kontak, Donasi, WA & Sistem' },
         { id: 'halaman', label: 'Halaman' },
       ];
-      const navBar = `<div class="flex flex-wrap gap-1.5 bg-white border rounded-2xl p-2">${subTabs.filter((s) => ui.view !== 'operator' || s.id !== 'kontak').map((s) => `<button type="button" onclick="ui.adminTab4Sub='${s.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === s.id ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-emerald-50'}">${s.label}</button>`).join('')}</div>`;
+      let navBar = `<div class="flex flex-wrap gap-1.5 bg-white border rounded-2xl p-2">${subTabs.filter((s) => ui.view !== 'operator' || s.id !== 'kontak').map((s) => `<button type="button" onclick="ui.adminTab4Sub='${s.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === s.id ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-emerald-50'}">${s.label}</button>`).join('')}</div>`;
+      if (sub === 'kontak') navBar += csEditor();
       if (sub === 'halaman') return `<div class="space-y-4">${navBar}<div class="bg-white border rounded-2xl p-5 text-xs">${pageManager()}</div></div>`;
       const c = siteConfig.contact || DEFAULT_SITE_CONFIG.contact;
       const ft = siteConfig.footer || DEFAULT_SITE_CONFIG.footer;
