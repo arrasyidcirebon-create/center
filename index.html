@@ -2515,6 +2515,7 @@ render();
         window.open(`https://wa.me/${wa}?text=${encodeURIComponent(siteConfig.floatingWa?.message || '')}`, '_blank', 'noopener,noreferrer');
         return;
       }
+      if (t.startsWith('multi:')) { openMultiChooser(t.slice(6)); return; }
       if (t.startsWith('page:')) { openPageMenu(t.slice(5)); return; }
       if (t.startsWith('app:')) { launchProgramApp(t.slice(4)); return; }
       if (t.startsWith('section:')) { goHome(t.slice(8)); return; }
@@ -3021,7 +3022,7 @@ render();
               
               ${(hs.items || []).map((item) => `
                 <button data-vt="serviceCard" type="button" onclick="handleSmartTarget('${esc(item.target)}', ${Boolean(item.external)})" class="app-grid-tile group rounded-xl border border-slate-300/40 hover:border-primary/50 hover:shadow-md p-3 flex flex-col items-center text-center gap-2 transition min-h-[112px]">
-                  ${item.image ? `<img src="${esc(item.image)}" alt="" class="w-full rounded-lg object-cover" style="aspect-ratio:4/3" />` : `<div class="w-11 h-11 rounded-xl text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition shrink-0" style="background:${esc(item.color || '#0a5c36')}">
+                  ${item.image ? `<img src="${esc(item.image)}" alt="" class="w-11 h-11 rounded-xl object-cover shadow-sm shrink-0" style="width:44px;height:44px" />` : `<div class="w-11 h-11 rounded-xl text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition shrink-0" style="background:${esc(item.color || '#0a5c36')}">
                     ${icon(item.icon || 'grid-2x2', 'w-5 h-5')}
                   </div>`}
                   <div class="leading-tight min-w-0 w-full">
@@ -3137,19 +3138,9 @@ render();
           <!-- Kolom Kanan: Sorotan Utama + 4 Berita Sorotan -->
           <div class="lg:col-span-8 space-y-4">
             ${headline ? `
-              <article onclick="openNewsReader('${esc(headline.id)}')" class="cursor-pointer group relative rounded-2xl overflow-hidden shadow-md border border-slate-200 bg-slate-900 min-h-[260px] sm:min-h-[300px] flex flex-col justify-end">
-                ${headline.imageUrl
-                  ? `<img src="${esc(headline.imageUrl)}" alt="${esc(headline.title)}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" />`
-                  : `<div class="absolute inset-0 hero-gradient islamic-pattern"></div><div class="absolute top-6 right-8 text-white/15">${icon('newspaper', 'w-32 h-32')}</div>`}
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-900/45 to-transparent"></div>
-                <div class="relative z-10 p-5 sm:p-7 text-white space-y-2">
-                  <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                    <span class="px-2.5 py-0.5 rounded bg-[#c99722] text-white uppercase tracking-wide">${esc(headline.category)}</span>
-                    <span class="text-slate-200 inline-flex items-center gap-1">${icon('calendar', 'w-3 h-3')} ${formatDateIndo(headline.date, true)}</span>
-                  </div>
-                  <h2 class="font-extrabold text-xl sm:text-2xl leading-snug group-hover:text-amber-300 transition">${esc(headline.title)}</h2>
-                  <p class="text-xs sm:text-sm text-slate-200 line-clamp-2 max-w-2xl">${esc(headline.excerpt)}</p>
-                </div>
+              <article onclick="openNewsReader('${esc(headline.id)}')" class="cursor-pointer rounded-2xl overflow-hidden shadow-md border border-slate-200 bg-white flex flex-col">
+                ${headline.imageUrl ? `<img src="${esc(headline.imageUrl)}" alt="${esc(headline.title)}" class="w-full h-auto" />` : `<div class="islamic-pattern w-full" style="aspect-ratio:16/9;background:#064e3b"></div>`}
+                <h2 class="p-4 font-extrabold text-base sm:text-lg leading-snug text-slate-900">${esc(headline.title)}</h2>
               </article>` : ''}
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -3644,6 +3635,9 @@ render();
     function targetSelect(it, i) {
       const groups = [
         ['Portal program', (siteConfig.programs || []).map((p) => [`program:${p.id}`, p.name])],
+        ['Profil program', (siteConfig.programs || []).map((p) => [`program:${p.id}:profil`, 'Profil ' + p.name])],
+        ['Cek status', (siteConfig.programs || []).map((p) => [`program:${p.id}:cek`, 'Cek status ' + p.name])],
+        ['Aplikasi program', (siteConfig.programs || []).map((p) => [`program:${p.id}:aplikasi`, 'Aplikasi ' + p.name])],
         ['Langsung daftar', (siteConfig.programs || []).map((p) => [`program:${p.id}:daftar`, 'Daftar ' + p.name])],
         ['Aplikasi', (siteConfig.programs || []).flatMap((p) => (p.apps || []).map((a) => [`app:${a.id}`, `${a.name || a.title || a.id} (${p.shortName || p.name})`]))],
         ['Bagian beranda', menuTargets('section').map(([v, t]) => [`section:${v}`, t])],
@@ -3655,7 +3649,7 @@ render();
       return `<select class="w-48 border rounded px-1.5 py-1 bg-white" title="Tujuan" onchange="setServiceTarget(${i}, this.value)">
         ${known ? '' : `<option value="${esc(value)}" selected>${esc(value || '— pilih tujuan —')}</option>`}
         ${groups.map(([label, list]) => `<optgroup label="${label}">${list.map(([v, t]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}
-        <option value="__url">Tautan lain (https://)…</option></select>`;
+        <option value="__url">Tautan lain (https://)…</option></select>${multiEditor(groups, i)}`;
     }
 
     function setServiceTarget(i, value) {
@@ -3715,6 +3709,118 @@ render();
       if (!file || !validateImageFile(file)) return;
       siteConfig.heroServices.items[i].image = await compressImageToDataUrl(file, 500, 0.82);
       markDirty(false); render();
+    }
+
+    /* ===== Satu kotak layanan, beberapa pilihan ===== */
+    function multiEditor(groups, i) {
+      const list = siteConfig.heroServices.items[i].choices || [];
+      return `<div class="w-full flex flex-wrap items-center gap-1.5">
+        <select class="border rounded px-1.5 py-1 bg-white" onchange="addChoice(${i}, this.value, this.options[this.selectedIndex].text)"><option value="">+ Tambah pilihan kartu…</option>
+        ${groups.map(([label, opts]) => `<optgroup label="${label}">${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select>
+        ${list.map((c, j) => `<button type="button" onclick="removeChoice(${i},${j})" class="px-2 py-1 rounded-full border bg-emerald-50">${esc(c.label)} ✕</button>`).join('')}</div>`;
+    }
+
+    function addChoice(i, target, label) {
+      if (!target) return;
+      const item = siteConfig.heroServices.items[i];
+      item.uid = item.uid || 'k' + Date.now().toString(36);
+      (item.choices = item.choices || []).push({ target, label });
+      item.target = 'multi:' + item.uid; item.external = false;
+      markDirty(false); render();
+    }
+
+    function removeChoice(i, j) {
+      const item = siteConfig.heroServices.items[i];
+      item.choices.splice(j, 1);
+      if (!item.choices.length) item.target = 'section:programs';
+      markDirty(false); render();
+    }
+
+    function openMultiChooser(uid) {
+      const item = (siteConfig.heroServices.items || []).find((x) => x.uid === uid);
+      if (!item?.choices?.length) return;
+      openModal(`<div class="p-5 space-y-3"><div class="flex justify-between items-center gap-3"><h3 class="font-extrabold text-base">${esc(item.title || item.code)}</h3><button type="button" onclick="closeModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button></div>
+        <div class="grid grid-cols-2 gap-3">${item.choices.map((c, j) => {
+          const [type, id] = c.target.split(':');
+          const p = type === 'program' ? (siteConfig.programs || []).find((x) => x.id === id) : null;
+          return `<button type="button" onclick="pickChoice('${esc(uid)}', ${j})" class="rounded-xl overflow-hidden border text-left hover:shadow-lg transition">
+            <span class="${p?.imageUrl ? '' : 'islamic-pattern'} block w-full" style="aspect-ratio:16/9;background:${p?.imageUrl ? `url('${esc(p.imageUrl)}') center/cover` : esc(p?.accentColor || '#0a5c36')}"></span>
+            <span class="block px-2 py-2 text-xs font-bold">${esc(c.label)}</span></button>`;
+        }).join('')}</div></div>`, 'max-w-md');
+    }
+
+    function pickChoice(uid, j) {
+      const choice = siteConfig.heroServices.items.find((x) => x.uid === uid).choices[j];
+      closeModal();
+      handleSmartTarget(choice.target, /^https?:/.test(choice.target));
+    }
+
+    /* ===== Foto di sela-sela teks: tulis [foto:alamat] atau pakai tombol Sisipkan Foto ===== */
+    const PHOTO_MARK = /\[foto:([^\]\s]+)\]/g;
+
+    function photoSource(key) {
+      if (/^https:\/\//i.test(key)) return key;
+      const data = (siteConfig.photos || {})[key];
+      return /^data:image\//.test(data || '') ? data : '';
+    }
+
+    function showInlinePhotos(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.nodeValue.includes('[foto:') && !node.parentElement.closest('textarea, input, script, style, [contenteditable]')) nodes.push(node);
+      }
+      nodes.forEach((node) => {
+        const parts = node.nodeValue.split(PHOTO_MARK);
+        const box = document.createDocumentFragment();
+        parts.forEach((part, k) => {
+          if (k % 2 === 0) { box.append(part.replace(/\[foto:[^\]]*$/, '')); return; }
+          const src = photoSource(part);
+          if (!src) return;
+          const img = document.createElement('img');
+          img.src = src; img.alt = '';
+          img.style.cssText = 'display:block;max-width:100%;height:auto;margin:10px auto;border-radius:12px';
+          box.append(img);
+        });
+        node.replaceWith(box);
+      });
+    }
+
+    ['app', 'modal-root'].forEach((id) => {
+      const root = document.getElementById(id);
+      if (!root) return;
+      new MutationObserver(() => showInlinePhotos(root)).observe(root, { childList: true, subtree: true });
+      showInlinePhotos(root);
+    });
+
+    let photoField = null;
+    document.addEventListener('focusin', (event) => {
+      if (event.target.tagName !== 'TEXTAREA' || ui.view !== 'admin') return;
+      photoField = event.target;
+      if (document.getElementById('btn-sisip-foto')) return;
+      document.body.insertAdjacentHTML('beforeend', '<label id="btn-sisip-foto" style="position:fixed;left:12px;bottom:12px;z-index:300;background:#0a5c36;color:#fff;padding:10px 14px;border-radius:999px;font:700 13px sans-serif;cursor:pointer;box-shadow:0 4px 16px #0006">📷 Sisipkan Foto<input type="file" accept="image/*" style="display:none" onchange="insertPhoto(this)"></label>');
+    });
+
+    async function insertPhoto(input) {
+      const file = input.files?.[0];
+      input.value = '';
+      const field = photoField;
+      if (!file || !validateImageFile(file)) return;
+      if (!field?.isConnected) { showToast('Klik dulu di kotak teks yang mau diberi foto.'); return; }
+      const source = await sharpImage(file);
+      if (!source) { showToast('Foto gagal diproses.'); return; }
+      let key = source;
+      if (source.startsWith('data:')) {
+        key = 'f' + Date.now().toString(36);
+        (siteConfig.photos = siteConfig.photos || {})[key] = source;
+      }
+      const at = field.selectionStart ?? field.value.length;
+      field.value = field.value.slice(0, at) + `\n[foto:${key}]\n` + field.value.slice(field.selectionEnd ?? at);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+      markDirty(false);
+      showToast('Foto disisipkan. Simpan seperti biasa.');
     }
 
     function renderHomePage() {
