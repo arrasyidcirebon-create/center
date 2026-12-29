@@ -3017,11 +3017,12 @@ render();
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3">
+              ${renderPromoTile()}
               ${(hs.items || []).map((item) => `
                 <button data-vt="serviceCard" type="button" onclick="handleSmartTarget('${esc(item.target)}', ${Boolean(item.external)})" class="app-grid-tile group rounded-xl border border-slate-300/40 hover:border-primary/50 hover:shadow-md p-3 flex flex-col items-center text-center gap-2 transition min-h-[112px]">
-                  <div class="w-11 h-11 rounded-xl text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition shrink-0" style="background:${esc(item.color || '#0a5c36')}">
+                  ${item.image ? `<img src="${esc(item.image)}" alt="" class="w-full rounded-lg object-cover" style="aspect-ratio:4/3" />` : `<div class="w-11 h-11 rounded-xl text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition shrink-0" style="background:${esc(item.color || '#0a5c36')}">
                     ${icon(item.icon || 'grid-2x2', 'w-5 h-5')}
-                  </div>
+                  </div>`}
                   <div class="leading-tight min-w-0 w-full">
                     <div class="text-[11px] font-extrabold tracking-tight truncate" style="color:var(--app-card-text, #0f172a);">${esc(item.code)}</div>
                     <div class="text-[10.5px] font-medium opacity-85 line-clamp-2 mt-0.5" style="color:var(--app-card-text, #0f172a);">${esc(item.title)}</div>
@@ -3666,20 +3667,6 @@ render();
       markDirty(false); render();
     }
 
-    function renderPromoCard() {
-      const pr = siteConfig.promo;
-      if (!pr?.show || ui.promoClosed) return '';
-      const look = promoLook(pr);
-      return `<div style="position:relative;height:0;z-index:25"><div class="site-container px-3 sm:px-6 lg:px-8" style="position:absolute;top:10px;left:0;right:0;pointer-events:none">
-        <style>@keyframes promo-denyut{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,.8)}50%{box-shadow:0 0 0 7px rgba(250,204,21,0)}}@media (prefers-reduced-motion:reduce){.promo-k{animation:none!important}}</style>
-        <div class="promo-k ${look.cls} inline-flex items-center gap-2 rounded-full pl-4 pr-2 py-2.5 border-2 border-yellow-300" style="${look.bg}max-width:100%;pointer-events:auto;animation:promo-denyut 1.8s infinite">
-          <button type="button" onclick="openPromoChooser()" title="${esc(pr.text || '')}" class="min-w-0 flex items-center gap-2 text-left">
-            <span class="truncate font-extrabold text-sm sm:text-base" style="color:${esc(look.text)};text-shadow:0 1px 2px rgba(0,0,0,.35)">📢 ${esc(pr.title || 'Saatnya PPDB!')}</span>
-            <span class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold" style="background:${look.btnBg};color:${look.btnText}">${esc(pr.button || 'Daftar')} →</span></button>
-          <button type="button" onclick="ui.promoClosed=true; render();" aria-label="Tutup pengumuman" class="w-7 h-7 rounded-full text-xs font-bold shrink-0" style="color:${esc(look.text)}">✕</button>
-        </div></div></div>`;
-    }
-
     function promoLook(pr) {
       const looks = {
         mega: { cls: 'islamic-pattern', bg: '', text: '#fde68a', btnBg: '#facc15', btnText: '#064e3b' },
@@ -3699,6 +3686,32 @@ render();
         ${pr.theme === 'kustom' ? color('bgColor', 'Latar', '#065f46') + color('textColor', 'Tulisan', '#ffffff') : ''}</div>`;
     }
 
+    function renderPromoTile() {
+      const pr = siteConfig.promo;
+      if (!pr?.show) return '';
+      const look = promoLook(pr);
+      const bg = pr.image ? `background:linear-gradient(0deg, rgba(0,0,0,.7), rgba(0,0,0,0) 65%), url('${esc(pr.image)}') center/cover;` : look.bg;
+      const color = pr.image ? '#ffffff' : look.text;
+      return `<button type="button" onclick="openPromoChooser()" class="${pr.image ? '' : look.cls} col-span-2 rounded-xl border-2 border-yellow-300 p-3 flex flex-col justify-end items-start text-left shadow-md hover:shadow-xl transition" style="${bg}min-height:130px;color:${esc(color)}">
+        <span class="font-extrabold text-sm leading-tight">${esc(pr.title || 'Saatnya PPDB!')}</span>
+        ${pr.text ? `<span class="text-[11px] opacity-90">${esc(pr.text)}</span>` : ''}
+        <span class="mt-1 px-3 py-1 rounded-full text-[11px] font-extrabold" style="background:${look.btnBg};color:${look.btnText}">${esc(pr.button || 'Daftar')} →</span></button>`;
+    }
+
+    async function setPromoImage(input) {
+      const file = input.files?.[0];
+      if (!file || !validateImageFile(file)) return;
+      (siteConfig.promo = siteConfig.promo || {}).image = await compressImageToDataUrl(file, 900, 0.82);
+      markDirty(false); render();
+    }
+
+    async function setServiceImage(input, i) {
+      const file = input.files?.[0];
+      if (!file || !validateImageFile(file)) return;
+      siteConfig.heroServices.items[i].image = await compressImageToDataUrl(file, 500, 0.82);
+      markDirty(false); render();
+    }
+
     function promoPrograms() {
       const chosen = siteConfig.promo?.programs || [];
       return (siteConfig.programs || []).filter((p) => p.visible !== false && (!chosen.length || chosen.includes(p.id)));
@@ -3708,7 +3721,9 @@ render();
       openModal(`<div class="p-5 space-y-3">
         <div class="flex justify-between items-start gap-3"><h3 class="font-extrabold text-base">${esc(siteConfig.promo?.title || 'Pilih Program')}</h3><button type="button" onclick="closeModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button></div>
         <p class="text-xs text-slate-600">Pilih program yang akan didaftari.</p>
-        ${promoPrograms().map((p) => `<button type="button" data-id="${esc(p.id)}" onclick="closeModal(); openProgramPortal(this.dataset.id, '${p.regOpen === false ? 'profil' : 'daftar'}')" class="w-full flex justify-between items-center gap-3 border rounded-xl px-4 py-3 text-left text-sm font-bold hover:bg-emerald-50"><span>${esc(p.name)}</span><span>${p.regOpen === false ? 'Info' : '→'}</span></button>`).join('')}
+        <div class="grid grid-cols-2 gap-3">${promoPrograms().map((p) => `<button type="button" data-id="${esc(p.id)}" onclick="closeModal(); openProgramPortal(this.dataset.id, '${p.regOpen === false ? 'profil' : 'daftar'}')" class="rounded-xl overflow-hidden border text-left hover:shadow-lg transition">
+          <span class="${p.imageUrl ? '' : 'islamic-pattern'} block w-full" style="aspect-ratio:16/9;background:${p.imageUrl ? `url('${esc(p.imageUrl)}') center/cover` : esc(p.accentColor || '#0a5c36')}"></span>
+          <span class="block px-2 py-2 text-xs font-bold">${esc(p.name)}${p.regOpen === false ? ' (info)' : ''}</span></button>`).join('')}</div>
       </div>`, 'max-w-md');
     }
 
@@ -3717,8 +3732,8 @@ render();
       const init = '(siteConfig.promo = siteConfig.promo || {})';
       const field = (key, label) => `<input value="${esc(pr[key] || '')}" oninput="${init}.${key}=this.value; markDirty(false);" placeholder="${label}" class="w-full border rounded-lg px-2 py-1.5">`;
       return `<div class="border-2 border-amber-300 rounded-xl p-3 space-y-2 mb-3 text-xs">
-        <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${pr.show ? 'checked' : ''} onchange="${init}.show=this.checked; ui.promoClosed=false; markDirty(false); render();"> Tampilkan Kartu Pengumuman di atas banner</label>
-        ${field('title', 'Judul, mis. Saatnya PPDB Program Pendidikan')}${field('text', 'Keterangan singkat')}${field('button', 'Tulisan tombol, mis. Daftar')}${promoColorFields(pr, init)}
+        <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${pr.show ? 'checked' : ''} onchange="${init}.show=this.checked; ui.promoClosed=false; markDirty(false); render();"> Tampilkan Kartu Pengumuman (ukuran ganda, paling kiri di Layanan Unggulan)</label>
+        ${field('title', 'Judul, mis. Saatnya PPDB Program Pendidikan')}${field('text', 'Keterangan singkat')}${field('button', 'Tulisan tombol, mis. Daftar')}${promoColorFields(pr, init)}<div class="flex items-center gap-2"><b>Gambar kartu</b><input type="file" accept="image/*" onchange="setPromoImage(this)">${pr.image ? `<button type="button" onclick="siteConfig.promo.image=''; markDirty(false); render();" class="px-2 py-1 rounded border">Hapus gambar</button>` : ''}</div>
         <div class="font-bold">Program yang ditawarkan (tidak ada yang dicentang = semua)</div>
         <div class="flex flex-wrap gap-3">${(siteConfig.programs || []).map((p) => `<label class="flex items-center gap-1"><input type="checkbox" data-id="${esc(p.id)}" ${(pr.programs || []).includes(p.id) ? 'checked' : ''} onchange="togglePromoProgram(this.dataset.id, this.checked)"> ${esc(p.shortName || p.name)}</label>`).join('')}</div></div>`;
     }
@@ -3744,7 +3759,7 @@ render();
         about: renderAboutSection,
         contact: renderContactSection,
       };
-      return renderPromoCard() + (siteConfig.sections || [])
+      return (siteConfig.sections || [])
         .filter((s) => s.visible && (renderers[s.id] || String(s.id).startsWith('hal-')))
         .map((s) => renderers[s.id] ? renderers[s.id]() : renderPageSection(s.id))
         .join('');
@@ -5216,7 +5231,7 @@ render();
               <button type="button" onclick="openIconPickerModal((ic)=>{siteConfig.heroServices.items[${i}].icon=ic; markDirty(false); render();})" class="w-8 h-8 rounded bg-white border flex items-center justify-center shrink-0" title="Pilih Ikon">${icon(it.icon || 'star', 'w-4 h-4 text-primary')}</button>
               <input value="${esc(it.code)}" oninput="siteConfig.heroServices.items[${i}].code=this.value; markDirty(false);" class="w-20 border rounded px-2 py-1 font-bold bg-white" placeholder="Kode" />
               <input value="${esc(it.title)}" oninput="siteConfig.heroServices.items[${i}].title=this.value; markDirty(false);" class="flex-1 min-w-[100px] border rounded px-2 py-1 bg-white" placeholder="Judul" />
-              ${targetSelect(it, i)}
+              ${targetSelect(it, i)}<label class="px-2 py-1 rounded border bg-white font-bold cursor-pointer">${it.image ? 'Ganti gambar' : '+ Gambar'}<input type="file" accept="image/*" class="hidden" onchange="setServiceImage(this, ${i})"></label>${it.image ? `<button type="button" onclick="siteConfig.heroServices.items[${i}].image=''; markDirty(false); render();" class="px-2 py-1 rounded border">Tanpa gambar</button>` : ''}
               <input type="color" value="${esc(it.color || '#0a5c36')}" oninput="siteConfig.heroServices.items[${i}].color=this.value; markDirty(false);" class="w-7 h-7 border rounded cursor-pointer" />
               <button type="button" onclick="moveItem(siteConfig.heroServices.items,${i},-1)" class="w-7 h-7 rounded bg-white border">↑</button>
               <button type="button" onclick="siteConfig.heroServices.items.splice(${i},1); markDirty(false); render();" class="w-7 h-7 rounded bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center">${icon('trash-2', 'w-3.5 h-3.5')}</button>
