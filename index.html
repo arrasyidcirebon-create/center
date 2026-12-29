@@ -8278,5 +8278,30 @@ document.addEventListener('load', (event) => {
   stage.style.setProperty('--rasio', img.naturalWidth + ' / ' + img.naturalHeight);
 }, true);
 </script>
+<script>
+/* Musik saat situs dibuka: langsung bunyi bila browser mengizinkan, bila tidak tampilkan tombol masuk */
+(() => {
+  let tries = 0;
+  const timer = setInterval(() => {
+    const cfg = getMusicCfg();
+    const ready = ui.view === 'home' && cfg.enabled !== false && cfg.autoplay !== false && String(cfg.audioUrl || '').trim();
+    if (musicState.playing || ++tries > 8) return clearInterval(timer);
+    if (!ready || tries < 2) return;
+    clearInterval(timer);
+    startBgMusic(false);
+    setTimeout(() => {
+      if (musicState.playing && !musicState.waitingGesture) return;
+      document.body.insertAdjacentHTML('beforeend', `<div id="layar-masuk" style="position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(3,30,20,.88);padding:20px">
+        <div style="text-align:center;color:#fff;max-width:340px;font-family:inherit"><div style="font-size:20px;font-weight:800;margin-bottom:6px">${esc(siteConfig.brand.name || 'Selamat Datang')}</div><div style="margin-bottom:18px">Assalamu’alaikum, selamat datang.</div>
+        <button id="masuk-musik" type="button" style="background:#facc15;color:#064e3b;font-weight:800;border:0;border-radius:999px;padding:13px 28px;cursor:pointer">🔊 Buka Portal</button><br>
+        <button id="masuk-hening" type="button" style="background:none;border:0;color:#fff;text-decoration:underline;margin-top:14px;cursor:pointer">Masuk tanpa musik</button></div></div>`);
+      const close = () => document.getElementById('layar-masuk').remove();
+      document.getElementById('masuk-musik').onclick = () => { close(); startBgMusic(true); };
+      document.getElementById('masuk-hening').onclick = () => { close(); musicState.waitingGesture = false; setTimeout(() => stopBgMusicIfAny(), 100); };
+    }, 700);
+  }, 700);
+  function stopBgMusicIfAny() { pauseBgMusic(); }
+})();
+</script>
 </body>
 </html>
