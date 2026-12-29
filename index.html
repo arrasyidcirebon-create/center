@@ -3839,6 +3839,57 @@ render();
         <button type="button" onclick="csToWhatsApp()" class="w-full py-2.5 font-bold text-white" style="background:#128c4a">Lanjutkan ke Petugas (WhatsApp)</button></div>`;
     }
 
+    /* ===== Mencari jawaban di seluruh isi situs (hanya mengutip, tidak mengarang) ===== */
+    const CS_STOP = new Set('apa apakah bagaimana gimana kapan dimana mana berapa siapa yang dan di ke dari untuk dengan ini itu ada saya kami anda mau ingin bisa boleh tolong info informasi tentang kah dong ya nya min kak pak bu assalamualaikum halo'.split(' '));
+    const csWords = (t) => String(t || '').toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9]+/).map((w) => w.length > 5 ? w.replace(/(nya|kah|lah)$/, '') : w).filter((w) => w.length > 1 && !CS_STOP.has(w));
+
+    function csCorpus() {
+      const docs = [];
+      const add = (title, topic, body) => {
+        const clean = String(body || '').replace(/\[foto:[^\]]*\]/g, '').replace(/<[^>]+>/g, ' ').trim();
+        if (clean) docs.push({ title, topic, body: clean });
+      };
+      (siteConfig.programs || []).filter((p) => p.visible !== false).forEach((p) => {
+        const name = `${p.name} ${p.shortName || ''}`;
+        [['Profil', p.description || p.shortDesc], ['Kurikulum / materi', p.curriculum], ['Jadwal waktu jam', p.schedule], ['Persyaratan syarat daftar', p.requirements], ['Infaq biaya bayar', p.infaqInfo], ['Penanggung jawab kontak', [p.picName, p.picWa].filter(Boolean).join(' ')]]
+          .forEach(([topic, body]) => add(`${topic.split(' ')[0]} ${p.name}`, `${name} ${topic}`, body));
+      });
+      (siteConfig.news || []).forEach((n) => add(n.title, `${n.title} ${n.category} berita`, n.content || n.excerpt));
+      (siteConfig.pages || []).forEach((g) => {
+        add(g.title, g.title, g.content);
+        (g.items || []).forEach((it) => add(it.title, `${g.title} ${it.title}`, it.text));
+      });
+      ['informasiDocs', 'pojokPimpinan', 'mimbarItems', 'cekFaktaItems', 'kisahItems', 'kolomPendidik', 'fiqihItems', 'opiniItems', 'kamusItems', 'videos'].forEach((key) => {
+        (siteConfig[key] || []).forEach((x) => {
+          const title = x.title || x.question || x.term || '';
+          add(title, title, x.content || x.answer || x.summary || x.definition || x.meaning || x.excerpt || x.desc || x.description);
+        });
+      });
+      const c = siteConfig.contact || {};
+      add('Alamat', 'alamat lokasi sekretariat letak', c.address);
+      add('Kontak', 'kontak telepon nomor whatsapp email', [c.phone, c.whatsapp, c.email].filter(Boolean).join('\n'));
+      return docs;
+    }
+
+    function csAnswer(question) {
+      const words = [...new Set(csWords(question))];
+      if (!words.length) return '';
+      const hasWord = (list, w) => list.some((x) => x === w || (w.length > 3 && x.startsWith(w)));
+      const faq = csFaq().find((f) => f.a && words.filter((w) => hasWord(csWords(f.q), w)).length === words.length);
+      if (faq) return faq.a;
+      let best = null;
+      csCorpus().forEach((doc) => {
+        const topic = csWords(doc.topic), body = csWords(doc.body);
+        const hits = words.filter((w) => hasWord(topic, w) || hasWord(body, w));
+        const score = hits.reduce((n, w) => n + (hasWord(topic, w) ? 3 : 1), 0);
+        // minimal dua pertiga kata penting harus ditemukan agar tidak asal menjawab
+        if (hits.length >= Math.ceil(words.length * 0.66) && score >= 3 && (!best || score > best.score)) best = { doc, score };
+      });
+      if (!best) return '';
+      const body = best.doc.body.length > 450 ? best.doc.body.slice(0, 450).replace(/\s+\S*$/, '') + '…' : best.doc.body;
+      return `${best.doc.title}\n\n${body}`;
+    }
+
     function csRefresh() {
       renderFloatingWa();
       const log = document.getElementById('cs-log');
@@ -3854,9 +3905,8 @@ render();
     function csSend() {
       const text = (document.getElementById('cs-input')?.value || '').trim();
       if (!text) return;
-      const words = text.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
-      const hit = csFaq().find((f) => words.some((w) => f.q.toLowerCase().includes(w)));
-      (ui.chat = ui.chat || []).push({ me: true, text }, { me: false, text: hit ? hit.a : 'Pertanyaan ini perlu dijawab petugas. Tekan “Lanjutkan ke Petugas” di bawah.' });
+      const reply = csAnswer(text);
+      (ui.chat = ui.chat || []).push({ me: true, text }, { me: false, text: reply || 'Maaf, informasi itu belum tertera di situs. Tekan “Lanjutkan ke Petugas” di bawah untuk bertanya lewat WhatsApp.' });
       csRefresh();
       document.getElementById('cs-input')?.focus();
     }
@@ -3990,11 +4040,11 @@ render();
             <div class="sm:col-span-2"><label class="block font-bold text-slate-700 mb-1">Catatan Tambahan</label><input id="reg-notes" placeholder="Jilid Iqro / kelas asal / keterangan lain" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5" /></div>
           </div>
           <div class="pt-3 border-t space-y-2"><div class="font-bold text-slate-700 text-xs">Upload Berkas (Opsional)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              ${[['foto', 'Pas Foto 3x4', 'image'], ['kk', 'Kartu Keluarga', 'file-text'], ['akta', 'Akta Kelahiran', 'file-check-2']].map(([k, lbl, ic]) => `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              ${[['ktp', 'KTP (pendaftar / wali)', 'id-card'], ['foto', 'Pas Foto 3x4', 'image'], ['kk', 'Kartu Keluarga', 'file-text'], ['akta', 'Akta Kelahiran', 'file-check-2']].map(([k, lbl, ic]) => `
                 <label class="border-2 border-dashed border-slate-300 hover:border-primary rounded-xl p-3 text-center cursor-pointer bg-slate-50 block">
                   <div class="flex justify-center text-primary mb-1">${icon(ic, 'w-5 h-5')}</div>
-                  <div class="font-bold">${lbl}</div>
+                  <div class="font-bold">${lbl}</div><div class="text-[10px] font-bold text-amber-700">Opsional</div>
                   <div id="prev-reg-${k}" class="text-[10px] text-slate-500 mt-1 truncate">Pilih JPG/PNG/PDF</div>
                   <input type="file" accept="image/*,.pdf" class="hidden" onchange="handleProgramRegFile(this,'${k}')" />
                 </label>`).join('')}
