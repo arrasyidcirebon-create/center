@@ -3925,6 +3925,54 @@ render();
           <textarea rows="2" oninput="${init}[${i}].a=this.value; markDirty(false);" class="w-full border rounded px-2 py-1">${esc(f.a)}</textarea></div>`).join('')}</div>`;
     }
 
+    /* ===== Kamera untuk berkas pendaftaran ===== */
+    let cameraStream = null;
+
+    function closeCamera() {
+      cameraStream?.getTracks().forEach((t) => t.stop());
+      cameraStream = null;
+      document.getElementById('layar-kamera')?.remove();
+    }
+
+    function cameraFallback(key) {
+      const input = document.createElement('input');
+      input.type = 'file'; input.accept = 'image/*'; input.capture = 'environment';
+      input.onchange = () => handleProgramRegFile(input, key);
+      input.click();
+    }
+
+    async function openCamera(key, facing = 'environment') {
+      if (!navigator.mediaDevices?.getUserMedia) { cameraFallback(key); return; }
+      closeCamera();
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      } catch (err) {
+        showToast('Kamera tidak bisa dibuka. Izinkan akses kamera, atau gunakan Pilih File.');
+        return;
+      }
+      const button = 'border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer';
+      document.body.insertAdjacentHTML('beforeend', `<div id="layar-kamera" style="position:fixed;inset:0;z-index:500;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px">
+        <video autoplay playsinline muted style="max-width:100%;max-height:75vh;border-radius:12px"></video>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button type="button" id="cam-jepret" style="${button};background:#facc15;color:#064e3b">📸 Ambil Foto</button>
+          <button type="button" id="cam-balik" style="${button};background:#fff;color:#000">🔄 Ganti Kamera</button>
+          <button type="button" id="cam-tutup" style="${button};background:#b91c1c;color:#fff">✕ Batal</button></div></div>`);
+      const video = document.querySelector('#layar-kamera video');
+      video.srcObject = cameraStream;
+      document.getElementById('cam-tutup').onclick = closeCamera;
+      document.getElementById('cam-balik').onclick = () => openCamera(key, facing === 'user' ? 'environment' : 'user');
+      document.getElementById('cam-jepret').onclick = () => {
+        if (!video.videoWidth) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        canvas.toBlob((blob) => {
+          closeCamera();
+          handleProgramRegFile({ files: [new File([blob], `${key}-kamera.jpg`, { type: 'image/jpeg' })], value: '' }, key);
+        }, 'image/jpeg', 0.85);
+      };
+    }
+
     function renderHomePage() {
       const renderers = {
         hero: renderHeroLayananSection,
@@ -4042,12 +4090,15 @@ render();
           <div class="pt-3 border-t space-y-2"><div class="font-bold text-slate-700 text-xs">Upload Berkas (Opsional)</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               ${[['ktp', 'KTP (pendaftar / wali)', 'id-card'], ['foto', 'Pas Foto 3x4', 'image'], ['kk', 'Kartu Keluarga', 'file-text'], ['akta', 'Akta Kelahiran', 'file-check-2']].map(([k, lbl, ic]) => `
-                <label class="border-2 border-dashed border-slate-300 hover:border-primary rounded-xl p-3 text-center cursor-pointer bg-slate-50 block">
+                <div class="border-2 border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50">
                   <div class="flex justify-center text-primary mb-1">${icon(ic, 'w-5 h-5')}</div>
                   <div class="font-bold">${lbl}</div><div class="text-[10px] font-bold text-amber-700">Opsional</div>
                   <div id="prev-reg-${k}" class="text-[10px] text-slate-500 mt-1 truncate">Pilih JPG/PNG/PDF</div>
-                  <input type="file" accept="image/*,.pdf" class="hidden" onchange="handleProgramRegFile(this,'${k}')" />
-                </label>`).join('')}
+                  <div class="flex flex-col gap-1.5 mt-2">
+                    <button type="button" onclick="openCamera('${k}')" class="py-1.5 rounded-lg bg-primary text-white font-bold">📷 Kamera</button>
+                    <label class="py-1.5 rounded-lg border bg-white font-bold cursor-pointer block">📁 Pilih File<input type="file" accept="image/*,.pdf" class="hidden" onchange="handleProgramRegFile(this,'${k}')" /></label>
+                  </div>
+                </div>`).join('')}
             </div>
           </div>
           <div class="pt-3 flex justify-end gap-2">
