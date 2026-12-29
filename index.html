@@ -3017,7 +3017,7 @@ render();
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3">
-              ${renderPromoTile()}
+              ${renderSlideTile()}
               ${(hs.items || []).map((item) => `
                 <button data-vt="serviceCard" type="button" onclick="handleSmartTarget('${esc(item.target)}', ${Boolean(item.external)})" class="app-grid-tile group rounded-xl border border-slate-300/40 hover:border-primary/50 hover:shadow-md p-3 flex flex-col items-center text-center gap-2 transition min-h-[112px]">
                   ${item.image ? `<img src="${esc(item.image)}" alt="" class="w-full rounded-lg object-cover" style="aspect-ratio:4/3" />` : `<div class="w-11 h-11 rounded-xl text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition shrink-0" style="background:${esc(item.color || '#0a5c36')}">
@@ -3667,41 +3667,45 @@ render();
       markDirty(false); render();
     }
 
-    function promoLook(pr) {
-      const looks = {
-        mega: { cls: 'islamic-pattern', bg: '', text: '#fde68a', btnBg: '#facc15', btnText: '#064e3b' },
-        merah: { cls: '', bg: 'background:linear-gradient(90deg,#b91c1c,#ea580c);', text: '#fef08a', btnBg: '#fde047', btnText: '#991b1b' },
-        kuning: { cls: '', bg: 'background:linear-gradient(90deg,#facc15,#fde047);', text: '#7f1d1d', btnBg: '#b91c1c', btnText: '#ffffff' },
-      };
-      if (pr.theme !== 'kustom') return looks[pr.theme] || looks.mega;
-      const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : d);
-      const bg = hex(pr.bgColor, '#065f46'), text = hex(pr.textColor, '#ffffff');
-      return { cls: '', bg: `background:${bg};`, text, btnBg: text, btnText: bg };
+    function renderSlideTile() {
+      const list = (siteConfig.slides || []).filter((x) => x.image);
+      if (!list.length) return '';
+      return `<div class="sl-kotak col-span-2 relative overflow-hidden rounded-xl shadow-md" style="min-height:140px;background:#064e3b">
+        ${list.map((x, i) => `<div class="sl-foto" style="position:absolute;inset:0;opacity:${i ? 0 : 1};transition:opacity .8s"><img src="${esc(x.image)}" alt="${esc(x.title || 'Foto kegiatan')}" style="width:100%;height:100%;object-fit:cover">
+          ${x.title ? `<div class="text-[11px] font-bold" style="position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)">${esc(x.title)}</div>` : ''}</div>`).join('')}
+      </div>`;
     }
 
-    function promoColorFields(pr, init) {
-      const themes = [['mega', 'Hijau Mega Mendung'], ['merah', 'Merah'], ['kuning', 'Kuning'], ['kustom', 'Warna sendiri']];
-      const color = (key, label, d) => `<label class="flex items-center gap-1">${label} <input type="color" value="${esc(pr[key] || d)}" onchange="${init}.${key}=this.value; markDirty(false); render();"></label>`;
-      return `<div class="flex flex-wrap items-center gap-3"><label class="font-bold">Warna kartu <select onchange="${init}.theme=this.value; markDirty(false); render();" class="border rounded px-2 py-1 bg-white font-normal">${themes.map(([v, t]) => `<option value="${v}" ${(pr.theme || 'mega') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        ${pr.theme === 'kustom' ? color('bgColor', 'Latar', '#065f46') + color('textColor', 'Tulisan', '#ffffff') : ''}</div>`;
+    setInterval(() => {
+      if (document.hidden) return;
+      document.querySelectorAll('.sl-kotak').forEach((box) => {
+        const photos = box.querySelectorAll('.sl-foto');
+        if (photos.length < 2) return;
+        const now = Number(box.dataset.n || 0), next = (now + 1) % photos.length;
+        photos[now].style.opacity = 0; photos[next].style.opacity = 1; box.dataset.n = next;
+      });
+    }, 3500);
+
+    function slideEditor() {
+      const list = siteConfig.slides || [];
+      return `<div class="border-2 border-amber-300 rounded-xl p-3 space-y-2 mb-3 text-xs">
+        <div class="flex justify-between items-center gap-2"><b>Slide Foto (kotak ganda, paling kiri)</b><label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer">+ Upload Foto<input type="file" accept="image/*" multiple class="hidden" onchange="addSlides(this)"></label></div>
+        <div class="text-slate-500">Maksimal 8 foto, mendatar. Berganti otomatis.</div>
+        ${list.map((x, i) => `<div class="flex items-center gap-2"><img src="${esc(x.image)}" alt="" style="width:64px;height:40px;object-fit:cover;border-radius:6px">
+          <input value="${esc(x.title || '')}" oninput="siteConfig.slides[${i}].title=this.value; markDirty(false);" placeholder="Judul kecil (boleh kosong)" class="flex-1 min-w-[120px] border rounded px-2 py-1">
+          <button type="button" onclick="moveItem(siteConfig.slides,${i},-1); render();" class="px-2 py-1 rounded border">↑</button>
+          <button type="button" onclick="siteConfig.slides.splice(${i},1); markDirty(false); render();" class="px-2 py-1 rounded border bg-rose-50 text-rose-700">Hapus</button></div>`).join('')}</div>`;
     }
 
-    function renderPromoTile() {
-      const pr = siteConfig.promo;
-      if (!pr?.show) return '';
-      const look = promoLook(pr);
-      const bg = pr.image ? `background:linear-gradient(0deg, rgba(0,0,0,.7), rgba(0,0,0,0) 65%), url('${esc(pr.image)}') center/cover;` : look.bg;
-      const color = pr.image ? '#ffffff' : look.text;
-      return `<button type="button" onclick="openPromoChooser()" class="${pr.image ? '' : look.cls} col-span-2 rounded-xl border-2 border-yellow-300 p-3 flex flex-col justify-end items-start text-left shadow-md hover:shadow-xl transition" style="${bg}min-height:130px;color:${esc(color)}">
-        <span class="font-extrabold text-sm leading-tight">${esc(pr.title || 'Saatnya PPDB!')}</span>
-        ${pr.text ? `<span class="text-[11px] opacity-90">${esc(pr.text)}</span>` : ''}
-        <span class="mt-1 px-3 py-1 rounded-full text-[11px] font-extrabold" style="background:${look.btnBg};color:${look.btnText}">${esc(pr.button || 'Daftar')} →</span></button>`;
-    }
-
-    async function setPromoImage(input) {
-      const file = input.files?.[0];
-      if (!file || !validateImageFile(file)) return;
-      (siteConfig.promo = siteConfig.promo || {}).image = await compressImageToDataUrl(file, 900, 0.82);
+    async function addSlides(input) {
+      const files = [...(input.files || [])];
+      siteConfig.slides = siteConfig.slides || [];
+      for (const file of files) {
+        if (siteConfig.slides.length >= 8) { showToast('Maksimal 8 foto.'); break; }
+        if (!validateImageFile(file)) continue;
+        const image = await compressImageToDataUrl(file, 900, 0.8);
+        if (image) siteConfig.slides.push({ image, title: '' });
+      }
       markDirty(false); render();
     }
 
@@ -3710,39 +3714,6 @@ render();
       if (!file || !validateImageFile(file)) return;
       siteConfig.heroServices.items[i].image = await compressImageToDataUrl(file, 500, 0.82);
       markDirty(false); render();
-    }
-
-    function promoPrograms() {
-      const chosen = siteConfig.promo?.programs || [];
-      return (siteConfig.programs || []).filter((p) => p.visible !== false && (!chosen.length || chosen.includes(p.id)));
-    }
-
-    function openPromoChooser() {
-      openModal(`<div class="p-5 space-y-3">
-        <div class="flex justify-between items-start gap-3"><h3 class="font-extrabold text-base">${esc(siteConfig.promo?.title || 'Pilih Program')}</h3><button type="button" onclick="closeModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button></div>
-        <p class="text-xs text-slate-600">Pilih program yang akan didaftari.</p>
-        <div class="grid grid-cols-2 gap-3">${promoPrograms().map((p) => `<button type="button" data-id="${esc(p.id)}" onclick="closeModal(); openProgramPortal(this.dataset.id, '${p.regOpen === false ? 'profil' : 'daftar'}')" class="rounded-xl overflow-hidden border text-left hover:shadow-lg transition">
-          <span class="${p.imageUrl ? '' : 'islamic-pattern'} block w-full" style="aspect-ratio:16/9;background:${p.imageUrl ? `url('${esc(p.imageUrl)}') center/cover` : esc(p.accentColor || '#0a5c36')}"></span>
-          <span class="block px-2 py-2 text-xs font-bold">${esc(p.name)}${p.regOpen === false ? ' (info)' : ''}</span></button>`).join('')}</div>
-      </div>`, 'max-w-md');
-    }
-
-    function promoEditor() {
-      const pr = siteConfig.promo || {};
-      const init = '(siteConfig.promo = siteConfig.promo || {})';
-      const field = (key, label) => `<input value="${esc(pr[key] || '')}" oninput="${init}.${key}=this.value; markDirty(false);" placeholder="${label}" class="w-full border rounded-lg px-2 py-1.5">`;
-      return `<div class="border-2 border-amber-300 rounded-xl p-3 space-y-2 mb-3 text-xs">
-        <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${pr.show ? 'checked' : ''} onchange="${init}.show=this.checked; ui.promoClosed=false; markDirty(false); render();"> Tampilkan Kartu Pengumuman (ukuran ganda, paling kiri di Layanan Unggulan)</label>
-        ${field('title', 'Judul, mis. Saatnya PPDB Program Pendidikan')}${field('text', 'Keterangan singkat')}${field('button', 'Tulisan tombol, mis. Daftar')}${promoColorFields(pr, init)}<div class="flex items-center gap-2"><b>Gambar kartu</b><input type="file" accept="image/*" onchange="setPromoImage(this)">${pr.image ? `<button type="button" onclick="siteConfig.promo.image=''; markDirty(false); render();" class="px-2 py-1 rounded border">Hapus gambar</button>` : ''}</div>
-        <div class="font-bold">Program yang ditawarkan (tidak ada yang dicentang = semua)</div>
-        <div class="flex flex-wrap gap-3">${(siteConfig.programs || []).map((p) => `<label class="flex items-center gap-1"><input type="checkbox" data-id="${esc(p.id)}" ${(pr.programs || []).includes(p.id) ? 'checked' : ''} onchange="togglePromoProgram(this.dataset.id, this.checked)"> ${esc(p.shortName || p.name)}</label>`).join('')}</div></div>`;
-    }
-
-    function togglePromoProgram(id, on) {
-      const pr = (siteConfig.promo = siteConfig.promo || {});
-      pr.programs = (pr.programs || []).filter((x) => x !== id);
-      if (on) pr.programs.push(id);
-      markDirty(false);
     }
 
     function renderHomePage() {
@@ -5224,7 +5195,7 @@ render();
 
           <!-- C. Daftar Item Kartu Layanan Unggulan -->
           <div class="pt-2 border-t space-y-3">
-            ${promoEditor()}
+            ${slideEditor()}
             <div class="flex justify-between items-center"><h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-700">C. Daftar Item Layanan Unggulan (${(hs.items || []).length})</h4><button type="button" onclick="siteConfig.heroServices.items.push({code:'BARU',title:'Layanan Baru',icon:'star',color:'#0a5c36',target:'section:programs',external:false}); markDirty(false); render();" class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${(hs.items || []).map((it, i) => `
             <div class="p-2.5 rounded-xl bg-slate-50 border flex flex-wrap gap-1.5 items-center">
