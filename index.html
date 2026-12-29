@@ -3669,14 +3669,34 @@ render();
     function renderPromoCard() {
       const pr = siteConfig.promo;
       if (!pr?.show || ui.promoClosed) return '';
+      const look = promoLook(pr);
       return `<div style="position:relative;height:0;z-index:25"><div class="site-container px-3 sm:px-6 lg:px-8" style="position:absolute;top:10px;left:0;right:0;pointer-events:none">
         <style>@keyframes promo-denyut{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,.8)}50%{box-shadow:0 0 0 7px rgba(250,204,21,0)}}@media (prefers-reduced-motion:reduce){.promo-k{animation:none!important}}</style>
-        <div class="promo-k inline-flex items-center gap-1 rounded-full pl-3 pr-1 py-1 border-2 border-yellow-300" style="background:linear-gradient(90deg,#dc2626,#ea580c);max-width:100%;pointer-events:auto;animation:promo-denyut 1.8s infinite">
+        <div class="promo-k ${look.cls} inline-flex items-center gap-2 rounded-full pl-4 pr-2 py-2.5 border-2 border-yellow-300" style="${look.bg}max-width:100%;pointer-events:auto;animation:promo-denyut 1.8s infinite">
           <button type="button" onclick="openPromoChooser()" title="${esc(pr.text || '')}" class="min-w-0 flex items-center gap-2 text-left">
-            <span class="truncate font-extrabold text-xs sm:text-sm text-yellow-200">📢 ${esc(pr.title || 'Saatnya PPDB!')}</span>
-            <span class="shrink-0 px-2.5 py-1 rounded-full bg-yellow-300 text-red-800 text-[11px] font-extrabold">${esc(pr.button || 'Daftar')} →</span></button>
-          <button type="button" onclick="ui.promoClosed=true; render();" aria-label="Tutup pengumuman" class="w-6 h-6 rounded-full text-white text-xs font-bold shrink-0">✕</button>
+            <span class="truncate font-extrabold text-sm sm:text-base" style="color:${esc(look.text)};text-shadow:0 1px 2px rgba(0,0,0,.35)">📢 ${esc(pr.title || 'Saatnya PPDB!')}</span>
+            <span class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold" style="background:${look.btnBg};color:${look.btnText}">${esc(pr.button || 'Daftar')} →</span></button>
+          <button type="button" onclick="ui.promoClosed=true; render();" aria-label="Tutup pengumuman" class="w-7 h-7 rounded-full text-xs font-bold shrink-0" style="color:${esc(look.text)}">✕</button>
         </div></div></div>`;
+    }
+
+    function promoLook(pr) {
+      const looks = {
+        mega: { cls: 'islamic-pattern', bg: '', text: '#fde68a', btnBg: '#facc15', btnText: '#064e3b' },
+        merah: { cls: '', bg: 'background:linear-gradient(90deg,#b91c1c,#ea580c);', text: '#fef08a', btnBg: '#fde047', btnText: '#991b1b' },
+        kuning: { cls: '', bg: 'background:linear-gradient(90deg,#facc15,#fde047);', text: '#7f1d1d', btnBg: '#b91c1c', btnText: '#ffffff' },
+      };
+      if (pr.theme !== 'kustom') return looks[pr.theme] || looks.mega;
+      const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : d);
+      const bg = hex(pr.bgColor, '#065f46'), text = hex(pr.textColor, '#ffffff');
+      return { cls: '', bg: `background:${bg};`, text, btnBg: text, btnText: bg };
+    }
+
+    function promoColorFields(pr, init) {
+      const themes = [['mega', 'Hijau Mega Mendung'], ['merah', 'Merah'], ['kuning', 'Kuning'], ['kustom', 'Warna sendiri']];
+      const color = (key, label, d) => `<label class="flex items-center gap-1">${label} <input type="color" value="${esc(pr[key] || d)}" onchange="${init}.${key}=this.value; markDirty(false); render();"></label>`;
+      return `<div class="flex flex-wrap items-center gap-3"><label class="font-bold">Warna kartu <select onchange="${init}.theme=this.value; markDirty(false); render();" class="border rounded px-2 py-1 bg-white font-normal">${themes.map(([v, t]) => `<option value="${v}" ${(pr.theme || 'mega') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        ${pr.theme === 'kustom' ? color('bgColor', 'Latar', '#065f46') + color('textColor', 'Tulisan', '#ffffff') : ''}</div>`;
     }
 
     function promoPrograms() {
@@ -3698,7 +3718,7 @@ render();
       const field = (key, label) => `<input value="${esc(pr[key] || '')}" oninput="${init}.${key}=this.value; markDirty(false);" placeholder="${label}" class="w-full border rounded-lg px-2 py-1.5">`;
       return `<div class="border-2 border-amber-300 rounded-xl p-3 space-y-2 mb-3 text-xs">
         <label class="flex items-center gap-2 font-bold"><input type="checkbox" ${pr.show ? 'checked' : ''} onchange="${init}.show=this.checked; ui.promoClosed=false; markDirty(false); render();"> Tampilkan Kartu Pengumuman di atas banner</label>
-        ${field('title', 'Judul, mis. Saatnya PPDB Program Pendidikan')}${field('text', 'Keterangan singkat')}${field('button', 'Tulisan tombol, mis. Daftar')}
+        ${field('title', 'Judul, mis. Saatnya PPDB Program Pendidikan')}${field('text', 'Keterangan singkat')}${field('button', 'Tulisan tombol, mis. Daftar')}${promoColorFields(pr, init)}
         <div class="font-bold">Program yang ditawarkan (tidak ada yang dicentang = semua)</div>
         <div class="flex flex-wrap gap-3">${(siteConfig.programs || []).map((p) => `<label class="flex items-center gap-1"><input type="checkbox" data-id="${esc(p.id)}" ${(pr.programs || []).includes(p.id) ? 'checked' : ''} onchange="togglePromoProgram(this.dataset.id, this.checked)"> ${esc(p.shortName || p.name)}</label>`).join('')}</div></div>`;
     }
