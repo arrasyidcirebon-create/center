@@ -2988,7 +2988,8 @@ render();
       <section id="${isPreview ? 'hero-preview-box' : 'sec-hero'}" class="relative overflow-x-clip border-b border-slate-200/80 ${isPreview ? 'rounded-xl overflow-hidden' : 'kmg-section-bg'}">
         ${showHeroBanner ? `
           ${isFullBleed && hs.bannerPosition !== 'below' ? bannerBlock : ''}
-          <div data-vt="hero" class="hero-gradient relative ${heroPadCls}" style="${heroInnerBg}">
+          <div data-vt="hero" class="hero-gradient relative ${heroPadCls}" style="${heroInnerBg}${!isPreview && (siteConfig.slides || []).some((x) => x.image) ? 'min-height:clamp(300px, 31vw, 560px);' : ''}">
+            ${isPreview ? '' : renderSlideLayer()}
             ${hs.bgImageUrl ? `<div class="absolute inset-0 pointer-events-none" style="background:${hexToRgba(hs.bgOverlayColor || '#04321c', showAnyText ? (hs.bgOverlayOpacity ?? 0.52) : 0)};"></div>` : ''}
             ${heroPattern !== 'none' && (showAnyText || !hs.bgImageUrl) ? `<div class="absolute inset-0 pointer-events-none" style="background-image:${heroPattern}; background-repeat:repeat;"></div>` : ''}
             <div class="${isPreview ? 'w-full' : 'site-container px-4 sm:px-6 lg:px-8'} relative z-10">
@@ -3017,7 +3018,7 @@ render();
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3">
-              ${renderSlideTile()}
+              
               ${(hs.items || []).map((item) => `
                 <button data-vt="serviceCard" type="button" onclick="handleSmartTarget('${esc(item.target)}', ${Boolean(item.external)})" class="app-grid-tile group rounded-xl border border-slate-300/40 hover:border-primary/50 hover:shadow-md p-3 flex flex-col items-center text-center gap-2 transition min-h-[112px]">
                   ${item.image ? `<img src="${esc(item.image)}" alt="" class="w-full rounded-lg object-cover" style="aspect-ratio:4/3" />` : `<div class="w-11 h-11 rounded-xl text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition shrink-0" style="background:${esc(item.color || '#0a5c36')}">
@@ -3667,12 +3668,12 @@ render();
       markDirty(false); render();
     }
 
-    function renderSlideTile() {
+    function renderSlideLayer() {
       const list = (siteConfig.slides || []).filter((x) => x.image);
       if (!list.length) return '';
-      return `<div class="sl-kotak col-span-2 relative overflow-hidden rounded-xl shadow-md" style="min-height:140px;background:#064e3b">
-        ${list.map((x, i) => `<div class="sl-foto" style="position:absolute;inset:0;opacity:${i ? 0 : 1};transition:opacity .8s"><img src="${esc(x.image)}" alt="${esc(x.title || 'Foto kegiatan')}" style="width:100%;height:100%;object-fit:cover">
-          ${x.title ? `<div class="text-[11px] font-bold" style="position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)">${esc(x.title)}</div>` : ''}</div>`).join('')}
+      return `<div class="sl-kotak pointer-events-none" style="position:absolute;inset:0;overflow:hidden;background:#064e3b">
+        ${list.map((x, i) => `<div class="sl-foto" style="position:absolute;inset:0;opacity:${i ? 0 : 1};transition:opacity 1s"><img src="${esc(x.image)}" alt="${esc(x.title || 'Foto kegiatan')}" style="width:100%;height:100%;object-fit:cover">
+          ${x.title ? `<span class="text-[11px] font-bold rounded-full" style="position:absolute;top:10px;right:12px;padding:4px 10px;color:#fff;background:rgba(0,0,0,.55)">${esc(x.title)}</span>` : ''}</div>`).join('')}
       </div>`;
     }
 
@@ -3689,8 +3690,8 @@ render();
     function slideEditor() {
       const list = siteConfig.slides || [];
       return `<div class="border-2 border-amber-300 rounded-xl p-3 space-y-2 mb-3 text-xs">
-        <div class="flex justify-between items-center gap-2"><b>Slide Foto (kotak ganda, paling kiri)</b><label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer">+ Upload Foto<input type="file" accept="image/*" multiple class="hidden" onchange="addSlides(this)"></label></div>
-        <div class="text-slate-500">Maksimal 8 foto, mendatar. Berganti otomatis.</div>
+        <div class="flex justify-between items-center gap-2"><b>Slide Foto Hero (penuh sampai tepi layar)</b><label class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold cursor-pointer">+ Upload Foto<input type="file" accept="image/*" multiple class="hidden" onchange="addSlides(this)"></label></div>
+        <div class="text-slate-500">Maksimal 6 foto, ukuran 1920 × 600. Berganti otomatis.</div>
         ${list.map((x, i) => `<div class="flex items-center gap-2"><img src="${esc(x.image)}" alt="" style="width:64px;height:40px;object-fit:cover;border-radius:6px">
           <input value="${esc(x.title || '')}" oninput="siteConfig.slides[${i}].title=this.value; markDirty(false);" placeholder="Judul kecil (boleh kosong)" class="flex-1 min-w-[120px] border rounded px-2 py-1">
           <button type="button" onclick="moveItem(siteConfig.slides,${i},-1); render();" class="px-2 py-1 rounded border">↑</button>
@@ -3701,9 +3702,9 @@ render();
       const files = [...(input.files || [])];
       siteConfig.slides = siteConfig.slides || [];
       for (const file of files) {
-        if (siteConfig.slides.length >= 8) { showToast('Maksimal 8 foto.'); break; }
+        if (siteConfig.slides.length >= 6) { showToast('Maksimal 6 foto.'); break; }
         if (!validateImageFile(file)) continue;
-        const image = await compressImageToDataUrl(file, 900, 0.8);
+        const image = await compressImageToDataUrl(file, 1600, 0.8);
         if (image) siteConfig.slides.push({ image, title: '' });
       }
       markDirty(false); render();
