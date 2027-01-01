@@ -8,43 +8,12 @@
   <meta id="meta-og-title" property="og:title" content="Yayasan Ar Rasyid Cirebon — Portal Resmi" />
   <meta id="meta-og-description" property="og:description" content="Portal resmi terpadu Yayasan Ar Rasyid Cirebon: berita, layanan unggulan, TPQ, MDTU/Diniyah, dakwah, sosial, e-Raport, dan administrasi online." />
   <meta id="meta-og-image" property="og:image" content="https://gllnjbcikqwnaonjhqzr.supabase.co/storage/v1/object/public/musik/preview.jpg" />
-  <meta property="og:url" content="https://arrasyidcirebon.github.io/center/" />
-  <link rel="canonical" href="https://arrasyidcirebon.github.io/center/" id="canonical-link" />
-  <meta property="og:site_name" content="Yayasan Ar Rasyid Cirebon" />
-  <meta id="meta-og-image-secure" property="og:image:secure_url" content="https://gllnjbcikqwnaonjhqzr.supabase.co/storage/v1/object/public/musik/preview.jpg" />
-  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:url" content="https://arrasyidcirebon-create.github.io/center/" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Yayasan Ar Rasyid Cirebon — Portal Resmi" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta id="meta-twitter-title" name="twitter:title" content="Yayasan Ar Rasyid Cirebon — Portal Resmi" />
-  <meta id="meta-twitter-description" name="twitter:description" content="Portal resmi terpadu Yayasan Ar Rasyid Cirebon: berita, layanan unggulan, TPQ, MDTU/Diniyah, dakwah, sosial, e-Raport, dan administrasi online." />
-  <meta id="meta-twitter-image" name="twitter:image" content="https://gllnjbcikqwnaonjhqzr.supabase.co/storage/v1/object/public/musik/preview.jpg" />
   <meta property="og:type" content="website" />
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a5c36'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23f5c451' font-size='28' font-weight='700'%3E%D8%A3%D8%B1%3C/text%3E%3C/svg%3E" />
-
-  <!-- Pengalih otomatis alamat lama (arrasyidcirebon-create.github.io/center/) ke alamat resmi -->
-  <script>
-    (function () {
-      'use strict';
-      var RESMI = 'https://arrasyidcirebon.github.io/center/';
-      var HOST_LAMA = ['arrasyidcirebon-create.github.io'];
-      try {
-        var loc = window.location;
-        if (loc.protocol !== 'http:' && loc.protocol !== 'https:') return;
-        var host = String(loc.hostname || '').toLowerCase();
-        if (HOST_LAMA.indexOf(host) === -1) return;
-        var query = String(loc.search || '');
-        if (/(?:^|[?&])noredirect=1(?:&|$)/.test(query.replace(/^\?/, ''))) return;
-        var path = String(loc.pathname || '/');
-        var sisa;
-        if (path === '/center' || path === '/center/') { sisa = ''; }
-        else if (path.indexOf('/center/') === 0) { sisa = path.slice('/center/'.length); }
-        else { return; }
-        loc.replace(RESMI + sisa + query + String(loc.hash || ''));
-      } catch (err) {}
-    })();
-  </script>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1561,6 +1530,27 @@ render();
         { id: 'op-2', author: 'Pemuda Remaja Masjid', title: 'Masjid Ramah Generasi Muda: Ruang Belajar, Olahraga & Dakwah', date: '2026-12-15', content: 'Ketika masjid membuka ruang kegiatan positif yang kreatif, generasi muda akan betah memakmurkannya.' },
         { id: 'op-3', author: 'Pemerhati Sosial', title: 'Membangun Ekosistem Data Pendidikan Islam dari Tingkat Desa', date: '2026-12-07', content: 'Pendataan santri dan riwayat capaian belajar yang rapi menjadi fondasi pengambilan kebijakan beasiswa dan pembinaan berkelanjutan.' },
       ],
+      // Pengaturan Pita Ekosistem (judul, warna, kolom, gaya kotak)
+      ecosystemSettings: {
+        eyebrow: 'Tautan Ekosistem Pendidikan & Layanan',
+        title: 'Aplikasi Pendukung & Mitra Resmi',
+        bgColor: '#022c22',
+        bgGradEnd: '',
+        textColor: '#ffffff',
+        eyebrowColor: '#fcd34d',
+        subtitleColor: '',
+        columnsMobile: 2,
+        columnsTablet: 4,
+        columnsDesktop: 7,
+        paddingY: 40,
+        showPattern: true,
+        showIcons: true,
+        tileStyle: 'glass',
+        tileBgColor: '#ffffff',
+        tileOpacity: 0.10,
+        tileBorderColor: '',
+        tileRadiusPx: 12,
+      },
       // Ekosistem Aplikasi Bawah (ala MOOC Pintar, Quran Digital, EMIS, Simdumas, Lapor)
       ecosystemApps: [
         { title: 'e-Raport MDTU', subtitle: 'Rapor & Tahfidz', icon: 'file-text', color: '#0a5c36', target: 'app:app-erapor-mdtu', external: false },
@@ -2012,19 +2002,7 @@ render();
       const ogDesc = document.getElementById('meta-og-description');
       if (ogDesc && seo.metaDescription) ogDesc.setAttribute('content', seo.metaDescription);
       const ogImg = document.getElementById('meta-og-image');
-      const nextOgImage = (seo.ogImageUrl || '').trim();
-      // Jangan mengosongkan og:image statis bila admin belum mengisi URL preview.
-      if (nextOgImage) {
-        if (ogImg) ogImg.setAttribute('content', nextOgImage);
-        const ogImgSecure = document.getElementById('meta-og-image-secure');
-        if (ogImgSecure) ogImgSecure.setAttribute('content', nextOgImage);
-        const twImg = document.getElementById('meta-twitter-image');
-        if (twImg) twImg.setAttribute('content', nextOgImage);
-      }
-      const twTitle = document.getElementById('meta-twitter-title');
-      if (twTitle) twTitle.setAttribute('content', title);
-      const twDesc = document.getElementById('meta-twitter-description');
-      if (twDesc && seo.metaDescription) twDesc.setAttribute('content', seo.metaDescription);
+      if (ogImg) ogImg.setAttribute('content', seo.ogImageUrl || '');
       const fav = document.getElementById('dynamic-favicon');
       if (fav && siteConfig.brand.faviconUrl) fav.setAttribute('href', siteConfig.brand.faviconUrl);
     }
@@ -3465,27 +3443,90 @@ render();
       </section>`;
     }
 
+    /** Validasi warna: nilai konfigurasi tidak boleh menyuntikkan CSS/HTML */
+    function safeEcoColor(val, fallback = '') {
+      const s = String(val ?? '').trim();
+      if (!s) return fallback;
+      if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s)) return s;
+      if (/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(?:0|1|0?\.\d+)\s*)?\)$/.test(s)) return s;
+      if (/^hsla?\(\s*[\d.]{1,6}(?:deg)?\s*,\s*[\d.]+%\s*,\s*[\d.]+%\s*(,\s*(?:0|1|0?\.\d+)\s*)?\)$/.test(s)) return s;
+      if (/^[a-zA-Z]{3,20}$/.test(s)) return s;
+      return fallback;
+    }
+
+    /** Gabungan pengaturan pita ekosistem saat ini dengan nilai bawaan */
+    function ecosystemConfig() {
+      const def = DEFAULT_SITE_CONFIG.ecosystemSettings || {};
+      const cur = (siteConfig && siteConfig.ecosystemSettings) || {};
+      return { ...def, ...cur };
+    }
+
     /** 9. Pita Ekosistem Digital (ala MOOC Pintar, Quran Digital, EMIS, Simdumas, Lapor) */
     function renderPartnerAppsRibbon() {
-      const apps = siteConfig.ecosystemApps || DEFAULT_SITE_CONFIG.ecosystemApps;
+      const apps = (Array.isArray(siteConfig.ecosystemApps) && siteConfig.ecosystemApps.length)
+        ? siteConfig.ecosystemApps
+        : (DEFAULT_SITE_CONFIG.ecosystemApps || []);
+      const es = ecosystemConfig();
+      const intIn = (v, lo, hi, fb) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fb; };
+      const bg = safeEcoColor(es.bgColor, '#022c22');
+      const gradEnd = safeEcoColor(es.bgGradEnd, '');
+      const txtCol = safeEcoColor(es.textColor, '#ffffff');
+      const eyebrowCol = safeEcoColor(es.eyebrowColor, '');
+      const subCol = safeEcoColor(es.subtitleColor, '');
+      const tileBg = safeEcoColor(es.tileBgColor, '#ffffff');
+      const tileBd = safeEcoColor(es.tileBorderColor, '');
+      const tileOp = Math.min(1, Math.max(0, Number(es.tileOpacity ?? 0.10)));
+      const radius = intIn(es.tileRadiusPx, 0, 40, 12);
+      const padY = intIn(es.paddingY, 0, 160, 40);
+      const colM = intIn(es.columnsMobile, 1, 4, 2);
+      const colT = intIn(es.columnsTablet, 1, 6, 4);
+      const colD = intIn(es.columnsDesktop, 1, 8, 7);
+      const solid = es.tileStyle === 'solid';
+      const tileCss = solid
+        ? `background-color:${hexToRgba(tileBg, 1)};border-color:${tileBd ? hexToRgba(tileBd, 1) : 'transparent'};`
+        : `background-color:${hexToRgba(tileBg, tileOp)};border-color:${tileBd ? hexToRgba(tileBd, Math.min(1, Math.max(0.15, tileOp + 0.05))) : 'rgba(255,255,255,0.15)'};`;
+      const g = siteConfig.appearanceGlobal || {};
+      const patCol = safeEcoColor(g.patternColor, '#f5c451');
+      const patOp = Math.min(0.45, Math.max(0, Number.isFinite(Number(g.patternOpacity)) ? Number(g.patternOpacity) : 0.10));
+      const layers = [];
+      const reps = [];
+      const sizes = [];
+      if (es.showPattern !== false && g.showGlobalPattern !== false) { layers.push(safeIslamicSvgUrl(patCol, patOp)); reps.push('repeat'); sizes.push('auto'); }
+      if (gradEnd) { layers.push(`linear-gradient(135deg, ${bg}, ${gradEnd})`); reps.push('no-repeat'); sizes.push('cover'); }
+      const bgCss = layers.length
+        ? `background-color:${bg};background-image:${layers.join(', ')};background-repeat:${reps.join(', ')};background-size:${sizes.join(', ')};`
+        : `background-color:${bg};background-image:none;`;
+      const secCss = `${bgCss}color:${txtCol};padding-top:${padY}px;padding-bottom:${padY}px;--eco-col-m:${colM};--eco-col-t:${colT};--eco-col-d:${colD};`;
+      const showIcons = es.showIcons !== false;
+      const tiles = apps.map((a) => {
+        const tgt = String((a && a.target) ?? '');
+        const isExt = Boolean(a && a.external);
+        const icCol = safeEcoColor(a && a.color, '#0a5c36');
+        return `
+              <button type="button" data-eco-tile="1" onclick="handleSmartTarget(${esc(JSON.stringify(tgt))}, ${isExt})" class="eco-tile hover:brightness-110 border backdrop-blur-sm p-3 text-center flex flex-col items-center gap-2 transition" style="${tileCss}border-radius:${radius}px;">
+                ${showIcons ? `<div class="w-10 h-10 rounded-lg text-white flex items-center justify-center shadow" style="background:${esc(icCol)}">${icon((a && a.icon) || 'globe', 'w-5 h-5')}</div>` : ''}
+                <div class="leading-tight">
+                  <div class="font-bold text-[11.5px]">${esc((a && a.title) || '')}</div>
+                  <div class="text-[10px] text-emerald-100/75"${subCol ? ` style="color:${esc(subCol)}"` : ''}>${esc((a && a.subtitle) || '')}</div>
+                </div>
+              </button>`;
+      }).join('');
       return `
-      <section data-vt="ekosistem" id="sec-ekosistem" class="py-10 bg-emerald-950 text-white islamic-pattern">
+      <style>
+        #sec-ekosistem .eco-grid { grid-template-columns: repeat(var(--eco-col-m, 2), minmax(0, 1fr)); }
+        @media (min-width: 640px) { #sec-ekosistem .eco-grid { grid-template-columns: repeat(var(--eco-col-t, 4), minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { #sec-ekosistem .eco-grid { grid-template-columns: repeat(var(--eco-col-d, 7), minmax(0, 1fr)); } }
+      </style>
+      <section data-vt="ekosistem" id="sec-ekosistem" class="py-10 bg-emerald-950 text-white" style="${esc(secCss)}">
         <div class="site-container px-4 sm:px-6 lg:px-8 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-[10.5px] font-bold uppercase tracking-widest text-amber-300">Tautan Ekosistem Pendidikan &amp; Layanan</div>
-              <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">Aplikasi Pendukung &amp; Mitra Resmi</h2>
+              <div class="text-[10.5px] font-bold uppercase tracking-widest text-amber-300"${eyebrowCol ? ` style="color:${esc(eyebrowCol)}"` : ''}>${esc(es.eyebrow || '')}</div>
+              <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">${esc(es.title || '')}</h2>
             </div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            ${apps.map((a) => `
-              <button type="button" onclick="handleSmartTarget('${esc(a.target)}', ${Boolean(a.external)})" class="bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-sm rounded-xl p-3 text-center flex flex-col items-center gap-2 transition">
-                <div class="w-10 h-10 rounded-lg text-white flex items-center justify-center shadow" style="background:${esc(a.color || '#0a5c36')}">${icon(a.icon || 'globe', 'w-5 h-5')}</div>
-                <div class="leading-tight">
-                  <div class="font-bold text-[11.5px]">${esc(a.title)}</div>
-                  <div class="text-[10px] text-emerald-100/75">${esc(a.subtitle)}</div>
-                </div>
-              </button>`).join('')}
+          <div class="eco-grid grid gap-3">
+            ${tiles}
           </div>
         </div>
       </section>`;
@@ -5166,6 +5207,68 @@ render();
       render();
     }
 
+    /** ===== Helper Pengaturan Pita Ekosistem (Tab 2) ===== */
+    function adminEcoSettings() {
+      const def = DEFAULT_SITE_CONFIG.ecosystemSettings || {};
+      if (!siteConfig.ecosystemSettings || typeof siteConfig.ecosystemSettings !== 'object') {
+        siteConfig.ecosystemSettings = deepClone(def);
+      }
+      const cur = siteConfig.ecosystemSettings;
+      Object.keys(def).forEach((k) => { if (cur[k] === undefined || cur[k] === null) cur[k] = deepClone(def[k]); });
+      return cur;
+    }
+
+    function adminEcoSet(prop, value) {
+      const es = adminEcoSettings();
+      es[prop] = value;
+      markDirty(false);
+    }
+
+    function adminEcoApps() {
+      if (!Array.isArray(siteConfig.ecosystemApps)) siteConfig.ecosystemApps = deepClone(DEFAULT_SITE_CONFIG.ecosystemApps);
+      return siteConfig.ecosystemApps;
+    }
+
+    function adminEcoAppSet(idx, prop, value) {
+      const apps = adminEcoApps();
+      if (!apps[idx]) return;
+      apps[idx][prop] = value;
+      markDirty(false);
+    }
+
+    function adminEcoAppAdd() {
+      const apps = adminEcoApps();
+      apps.push({ title: 'Aplikasi Baru', subtitle: 'Keterangan', icon: 'globe', color: '#0a5c36', target: 'https://', external: true });
+      markDirty(false); render();
+    }
+
+    function adminEcoAppRemove(idx) {
+      const apps = adminEcoApps();
+      if (!(idx >= 0 && idx < apps.length)) return;
+      apps.splice(idx, 1);
+      markDirty(false); render();
+    }
+
+    function adminEcoAppMove(idx, dir) {
+      const apps = adminEcoApps();
+      const t = idx + dir;
+      if (!(t >= 0 && t < apps.length)) return;
+      const tmp = apps[idx]; apps[idx] = apps[t]; apps[t] = tmp;
+      markDirty(false); render();
+    }
+
+    function adminEcoToggleSection() {
+      const sec = (siteConfig.sections || []).find((s) => s.id === 'ekosistem');
+      if (!sec) return;
+      sec.visible = !sec.visible;
+      markDirty(false); render();
+    }
+
+    function scrollToAdminEcoCard() {
+      const el = document.getElementById('admin-eco-card');
+      if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function renderAdminTab2() {
       const hs = { ...DEFAULT_SITE_CONFIG.heroServices, ...(siteConfig.heroServices || {}) };
       siteConfig.heroServices = hs;
@@ -5179,6 +5282,8 @@ render();
       const tk = siteConfig.ticker || DEFAULT_SITE_CONFIG.ticker;
       const menus = siteConfig.menus || [];
       const eco = siteConfig.ecosystemApps || [];
+      const es = adminEcoSettings();
+      const ecoSec = (siteConfig.sections || []).find((s) => s.id === 'ekosistem') || null;
       const flTr = Math.min(100, Math.max(0, Number(hs.floatingBgTransparency ?? 75)));
       const flAlphaPct = Math.round(100 - flTr);
       const flBlur = Math.max(0, Math.min(32, Number(hs.floatingBlurPx ?? 12)));
@@ -5561,16 +5666,93 @@ render();
           </div>
 
           <div class="bg-white rounded-2xl border p-5 space-y-3">
-            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-primary-dark">Ekosistem Aplikasi Pendukung Bawah (${eco.length})</h3><button type="button" onclick="siteConfig.ecosystemApps.push({title:'Aplikasi',subtitle:'Keterangan',icon:'globe',color:'#0a5c36',target:'https://',external:true}); markDirty(false); render();" class="px-3 py-1 rounded-lg bg-primary text-white font-bold">+ Tambah</button></div>
+            <div class="flex justify-between items-center gap-2">
+              <h3 class="font-bold text-sm text-primary-dark">Ekosistem Aplikasi Pendukung Bawah (${eco.length})</h3>
+              <button type="button" onclick="scrollToAdminEcoCard()" class="px-3 py-1 rounded-lg bg-primary text-white font-bold text-[11px] whitespace-nowrap">Buka Pengaturan</button>
+            </div>
             <div class="space-y-1.5 max-h-72 overflow-y-auto">${eco.map((a, i) => `
-              <div class="p-2 rounded-lg bg-slate-50 border flex flex-wrap gap-1.5 items-center">
-                <button type="button" onclick="openIconPickerModal((ic)=>{siteConfig.ecosystemApps[${i}].icon=ic; markDirty(false); render();})" class="w-7 h-7 rounded bg-white border flex items-center justify-center">${icon(a.icon || 'globe', 'w-3.5 h-3.5 text-primary')}</button>
-                <input value="${esc(a.title)}" oninput="siteConfig.ecosystemApps[${i}].title=this.value; markDirty(false);" class="w-28 border rounded px-2 py-1 font-bold bg-white" />
-                <input value="${esc(a.subtitle)}" oninput="siteConfig.ecosystemApps[${i}].subtitle=this.value; markDirty(false);" class="w-24 border rounded px-2 py-1 bg-white" />
-                <input value="${esc(a.target)}" oninput="siteConfig.ecosystemApps[${i}].target=this.value; markDirty(false);" class="flex-1 min-w-[90px] border rounded px-2 py-1 font-mono bg-white text-[10px]" />
-                <input type="color" value="${esc(a.color || '#0a5c36')}" oninput="siteConfig.ecosystemApps[${i}].color=this.value; markDirty(false);" class="w-7 h-7 border rounded cursor-pointer" />
-                <button type="button" onclick="siteConfig.ecosystemApps.splice(${i},1); markDirty(false); render();" class="w-6 h-6 rounded bg-rose-50 text-rose-700 border">×</button>
+              <div class="p-2 rounded-lg bg-slate-50 border flex items-center gap-2">
+                <span class="w-7 h-7 rounded bg-white border flex items-center justify-center shrink-0">${icon(a.icon || 'globe', 'w-3.5 h-3.5 text-primary')}</span>
+                <span class="font-bold truncate flex-1">${esc(a.title || '')}</span>
+                <span class="text-[10px] text-slate-500 truncate max-w-[45%]">${esc(a.subtitle || '')}</span>
               </div>`).join('')}</div>
+            <p class="text-[10.5px] text-slate-500">Judul, warna, jumlah kolom, gaya kotak, dan daftar tautan diatur pada kartu <strong>Tautan Ekosistem Pendidikan &amp; Layanan</strong> di bagian bawah halaman ini.</p>
+          </div>
+        </div>
+
+        <!-- 6. Kartu Pengaturan: Tautan Ekosistem Pendidikan & Layanan -->
+        <div id="admin-eco-card" class="bg-white rounded-2xl border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div>
+              <h3 class="font-bold text-sm text-primary-dark">Tautan Ekosistem Pendidikan &amp; Layanan</h3>
+              <p class="text-[10.5px] text-slate-500">Aplikasi Pendukung &amp; Mitra Resmi — atur judul pita, warna, jumlah kolom, gaya kotak, dan setiap tautan.</p>
+            </div>
+            <label class="px-2.5 py-1 rounded-lg bg-slate-50 border text-[11px] font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap"><input type="checkbox" ${ecoSec && ecoSec.visible ? 'checked' : ''} onchange="adminEcoToggleSection()" /> Tampilkan pita di beranda</label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">Label kecil (eyebrow)</span>
+              <input value="${esc(es.eyebrow)}" oninput="adminEcoSet('eyebrow', this.value)" class="w-full border rounded-lg px-3 py-2" /></label>
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">Judul Pita</span>
+              <input value="${esc(es.title)}" oninput="adminEcoSet('title', this.value)" class="w-full border rounded-lg px-3 py-2" /></label>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">${[['bgColor', 'Warna Latar Pita', '#022c22'], ['bgGradEnd', 'Warna Gradasi (opsional)', '#065f46'], ['textColor', 'Warna Teks Judul', '#ffffff'], ['eyebrowColor', 'Warna Label Kecil', '#fcd34d'], ['subtitleColor', 'Warna Keterangan', '#a7f3d0'], ['tileBgColor', 'Warna Kotak Tautan', '#ffffff'], ['tileBorderColor', 'Garis Tepi Kotak', '#ffffff']].map(([prop, lbl, ph]) => `
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">${lbl}</span>
+              <span class="flex gap-1.5 items-center">
+                <input type="color" value="${esc(safeEcoColor(es[prop], ph))}" oninput="adminEcoSet('${prop}', this.value); this.nextElementSibling.value = this.value;" class="w-8 h-8 border rounded cursor-pointer shrink-0" />
+                <input value="${esc(es[prop] || '')}" oninput="adminEcoSet('${prop}', this.value)" placeholder="${ph}" class="flex-1 min-w-0 border rounded px-2 py-1 font-mono text-[10px]" />
+              </span>
+            </label>`).join('')}</div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">Kolom di ponsel</span>
+              <select onchange="adminEcoSet('columnsMobile', Number(this.value))" class="w-full border rounded-lg px-2 py-2">${[1, 2, 3, 4].map((n) => `<option value="${n}" ${Number(es.columnsMobile) === n ? 'selected' : ''}>${n} kolom</option>`).join('')}</select></label>
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">Kolom di tablet</span>
+              <select onchange="adminEcoSet('columnsTablet', Number(this.value))" class="w-full border rounded-lg px-2 py-2">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${Number(es.columnsTablet) === n ? 'selected' : ''}>${n} kolom</option>`).join('')}</select></label>
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">Kolom di desktop</span>
+              <select onchange="adminEcoSet('columnsDesktop', Number(this.value))" class="w-full border rounded-lg px-2 py-2">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}" ${Number(es.columnsDesktop) === n ? 'selected' : ''}>${n} kolom</option>`).join('')}</select></label>
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">Jarak atas-bawah (px)</span>
+              <input type="number" min="0" max="160" step="4" value="${Number(es.paddingY) || 0}" oninput="adminEcoSet('paddingY', Number(this.value))" class="w-full border rounded-lg px-3 py-2" /></label>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 items-start">
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">Gaya kotak tautan</span>
+              <select onchange="adminEcoSet('tileStyle', this.value)" class="w-full border rounded-lg px-2 py-2">
+                <option value="glass" ${es.tileStyle === 'glass' ? 'selected' : ''}>Kaca transparan</option>
+                <option value="solid" ${es.tileStyle === 'solid' ? 'selected' : ''}>Warna penuh</option>
+              </select></label>
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">Kepekatan kotak (%)</span>
+              <input type="number" min="0" max="100" step="1" value="${Math.round(Math.min(1, Math.max(0, Number(es.tileOpacity ?? 0.1))) * 100)}" oninput="adminEcoSet('tileOpacity', Math.min(1, Math.max(0, Number(this.value) / 100)))" class="w-full border rounded-lg px-3 py-2" /></label>
+            <label class="space-y-1 block"><span class="font-bold text-[11px] text-slate-700">Sudut kotak (px)</span>
+              <input type="number" min="0" max="40" step="1" value="${Number(es.tileRadiusPx) || 0}" oninput="adminEcoSet('tileRadiusPx', Number(this.value))" class="w-full border rounded-lg px-3 py-2" /></label>
+            <div class="space-y-1.5">
+              <label class="px-2.5 py-1.5 rounded-lg bg-slate-50 border text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"><input type="checkbox" ${es.showPattern !== false ? 'checked' : ''} onchange="adminEcoSet('showPattern', this.checked)" /> Motif Islami</label>
+              <label class="px-2.5 py-1.5 rounded-lg bg-slate-50 border text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"><input type="checkbox" ${es.showIcons !== false ? 'checked' : ''} onchange="adminEcoSet('showIcons', this.checked)" /> Ikon aplikasi</label>
+            </div>
+          </div>
+
+          <div class="border-t pt-3 space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <h4 class="font-bold text-[11.5px] text-primary-dark">Daftar Tautan (${eco.length})</h4>
+              <button type="button" onclick="adminEcoAppAdd()" class="px-3 py-1 rounded-lg bg-primary text-white font-bold text-[11px]">+ Tambah Tautan</button>
+            </div>
+            <div class="space-y-1.5 max-h-80 overflow-y-auto">${eco.map((a, i) => `
+              <div class="p-2 rounded-lg bg-slate-50 border flex flex-wrap gap-1.5 items-center">
+                <button type="button" title="Pilih ikon" onclick="openIconPickerModal((ic) => { adminEcoAppSet(${i}, 'icon', ic); render(); })" class="w-7 h-7 rounded bg-white border flex items-center justify-center">${icon(a.icon || 'globe', 'w-3.5 h-3.5 text-primary')}</button>
+                <input value="${esc(a.title || '')}" oninput="adminEcoAppSet(${i}, 'title', this.value)" placeholder="Nama aplikasi" class="w-32 border rounded px-2 py-1 font-bold bg-white" />
+                <input value="${esc(a.subtitle || '')}" oninput="adminEcoAppSet(${i}, 'subtitle', this.value)" placeholder="Keterangan" class="w-28 border rounded px-2 py-1 bg-white" />
+                <input value="${esc(a.target || '')}" oninput="adminEcoAppSet(${i}, 'target', this.value)" placeholder="https:// atau app:xxx" class="flex-1 min-w-[110px] border rounded px-2 py-1 font-mono bg-white text-[10px]" />
+                <select title="Jenis tautan" onchange="adminEcoAppSet(${i}, 'external', this.value === '1')" class="border rounded px-1.5 py-1 bg-white text-[10px]">
+                  <option value="0" ${a.external ? '' : 'selected'}>Internal</option>
+                  <option value="1" ${a.external ? 'selected' : ''}>Eksternal</option>
+                </select>
+                <input type="color" title="Warna kotak ikon" value="${esc(safeEcoColor(a.color, '#0a5c36'))}" oninput="adminEcoAppSet(${i}, 'color', this.value)" class="w-7 h-7 border rounded cursor-pointer" />
+                <button type="button" title="Naikkan" onclick="adminEcoAppMove(${i}, -1)" class="w-7 h-7 rounded bg-white border flex items-center justify-center">${icon('arrow-up', 'w-3.5 h-3.5')}</button>
+                <button type="button" title="Turunkan" onclick="adminEcoAppMove(${i}, 1)" class="w-7 h-7 rounded bg-white border flex items-center justify-center">${icon('arrow-down', 'w-3.5 h-3.5')}</button>
+                <button type="button" title="Hapus tautan" onclick="adminEcoAppRemove(${i})" class="w-7 h-7 rounded bg-rose-50 text-rose-700 border text-xs font-bold">×</button>
+              </div>`).join('')}</div>
+            <p class="text-[10.5px] text-slate-500">Tautan internal memakai awalan <code>app:</code>, <code>section:</code>, atau <code>wa:</code>. Tautan eksternal dibuka di tab baru.</p>
           </div>
         </div>
       </div>`;
